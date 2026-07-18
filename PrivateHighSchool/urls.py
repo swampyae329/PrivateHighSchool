@@ -16,10 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from schools.views import school_list, school_detail
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', school_list, name='school_list'),
-    path('school/<slug:slug>/', school_detail, name='school_detail'),
+
 ]
