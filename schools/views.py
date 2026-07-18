@@ -34,7 +34,7 @@ def school_list(request):
         'school_type': school_type,
         'gender_profile': gender_profile,
     }
-    return render(request, "schools/templates/school_list.html", context)
+    return render(request, "school_list.html", context)
 
 
 def school_detail(request, slug):
@@ -50,4 +50,4 @@ def school_detail(request, slug):
         'reviews': reviews,
         'average_rating': round(average_rating, 1),
     }
-    return render(request, "schools/templates/school_detail.html", context)
+    return render(request, "school_details.html", context)
