@@ -1,0 +1,80 @@
+@media(max-width:991px){
+
+.top-bar{
+
+display:none;
+
+}
+
+}
+@media(max-width:768px){
+
+
+.hero-content h1{
+
+    font-size:38px;
+
+}
+
+
+.hero-content p{
+
+    font-size:15px;
+
+}
+
+
+.hero-buttons{
+
+    flex-direction:column;
+
+}
+
+
+.hero-statistics{
+
+    position:relative;
+
+    bottom:auto;
+
+    margin-top:50px;
+
+}
+
+
+.hero-section{
+
+    min-height:auto;
+
+    padding:120px 0 50px;
+
+}
+
+
+}
+
+@media(max-width:991px){
+
+
+.about-content h2{
+
+    font-size:34px;
+
+}
+
+
+.about-image img{
+
+    height:450px;
+
+}
+
+
+.experience-box{
+
+    right:10px;
+
+}
+
+
+}

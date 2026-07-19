@@ -1,0 +1,255 @@
+/* ==========================
+      HERO SECTION
+========================== */
+
+
+.hero-section{
+
+    position:relative;
+
+    min-height:90vh;
+
+    background-image:url("../images/hero/school.jpg");
+
+    background-size:cover;
+
+    background-position:center;
+
+    display:flex;
+
+    align-items:center;
+
+    color:white;
+
+}
+
+
+
+.hero-overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+    linear-gradient(
+        rgba(15,23,42,.75),
+        rgba(15,23,42,.65)
+    );
+
+}
+
+
+
+.hero-content{
+
+    position:relative;
+
+    max-width:750px;
+
+    z-index:2;
+
+}
+
+
+
+.hero-subtitle{
+
+
+    display:inline-block;
+
+    background:rgba(255,255,255,.15);
+
+    padding:8px 20px;
+
+    border-radius:50px;
+
+    font-size:15px;
+
+    margin-bottom:20px;
+
+}
+
+
+
+.hero-content h1{
+
+
+    font-size:58px;
+
+    line-height:1.2;
+
+    font-weight:700;
+
+    margin-bottom:25px;
+
+
+}
+
+
+
+.hero-content p{
+
+
+    font-size:18px;
+
+    line-height:1.8;
+
+    color:#e2e8f0;
+
+    margin-bottom:35px;
+
+
+}
+
+
+/* Buttons */
+
+
+.hero-buttons{
+
+    display:flex;
+
+    gap:20px;
+
+}
+
+
+
+.primary-btn,
+.secondary-btn{
+
+
+    padding:14px 32px;
+
+    border-radius:50px;
+
+    font-weight:600;
+
+    transition:.3s;
+
+}
+
+
+
+.primary-btn{
+
+
+    background:var(--accent);
+
+    color:white;
+
+}
+
+
+
+.primary-btn:hover{
+
+    transform:translateY(-4px);
+
+    color:white;
+
+}
+
+
+
+.secondary-btn{
+
+
+    border:2px solid white;
+
+    color:white;
+
+
+}
+
+
+
+.secondary-btn:hover{
+
+
+    background:white;
+
+    color:var(--dark);
+
+
+}
+
+
+
+/* Statistics */
+
+
+.hero-statistics{
+
+
+    position:absolute;
+
+    bottom:-70px;
+
+    width:100%;
+
+    z-index:5;
+
+
+}
+
+
+
+.stat-box{
+
+
+    background:white;
+
+    color:var(--dark);
+
+    padding:30px 20px;
+
+    text-align:center;
+
+    border-radius:15px;
+
+    box-shadow:0 15px 40px rgba(0,0,0,.12);
+
+
+}
+
+
+
+.stat-box i{
+
+
+    font-size:35px;
+
+    color:var(--primary);
+
+    margin-bottom:15px;
+
+
+}
+
+
+
+.stat-box h3{
+
+
+    font-size:35px;
+
+    font-weight:700;
+
+    margin:0;
+
+
+}
+
+
+
+.stat-box p{
+
+
+    margin:0;
+
+    color:#64748b;
+
+
+}
