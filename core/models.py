@@ -1,3 +1,166 @@
+import os
 from django.db import models
+from django.core.validators import RegexValidator, FileExtensionValidator
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
-# Create your models here.
+
+# File upload paths helper functions
+def school_logo_path(instance, filename):
+    # Always saves the logo as brand/logo.jpg (or whatever extension it has)
+    ext = filename.split('.')[-1]
+    return f"images/logo.{ext}"
+
+def school_icon_path(instance, filename):
+    # Always saves the shortcut icon as brand/favicon.ico
+    return "images/KZAlogo.ico"
+
+
+class PrivateHighSchool(models.Model):
+    # --- Curriculum & System Types ---
+    CURRICULUM_CHOICES = [
+        ('NATIONAL', 'Myanmar National Curriculum (MOE)'),
+        ('INTERNATIONAL', 'International Curriculum (IGCSE/IB/Cambridge)'),
+        ('HYBRID', 'Hybrid (National + International)'),
+    ]
+
+    # Myanmar's basic education regions
+    REGION_CHOICES = [
+        ('YGN', 'Yangon Region'),
+        ('MDY', 'Mandalay Region'),
+        ('NPT', 'Nay Pyi Taw Union Territory'),
+        ('AYY', 'Ayeyarwady Region'),
+        ('BGO', 'Bago Region'),
+        ('MAG', 'Magway Region'),
+        ('SGG', 'Sagaing Region'),
+        ('TNY', 'Tanintharyi Region'),
+        ('CHN', 'Chin State'),
+        ('KAC', 'Kachin State'),
+        ('KAH', 'Kayah State'),
+        ('KAY', 'Kayin State'),
+        ('MON', 'Mon State'),
+        ('RNE', 'Rakhine State'),
+        ('SHN', 'Shan State'),
+    ]
+
+    # --- Basic Info ---
+    name_en = models.CharField(
+        max_length=255,
+        verbose_name=_("School Name (English)")
+    )
+    name_mm = models.CharField(
+        max_length=255,
+        verbose_name=_("School Name (Myanmar)"),
+        blank=True
+    )
+    slug = models.SlugField(unique=True, help_text="Used for clean URLs (e.g., greenwood-academy)")
+
+    # --- Visual Assets (Logo & Favicon) ---
+    logo = models.ImageField(
+        upload_to=school_logo_path,
+        blank=True,
+        null=True,
+        verbose_name=_("School Logo"),
+        help_text=_("Upload a high-resolution logo image (JPEG/PNG preferred).")
+    )
+    favicon = models.FileField(
+        upload_to=school_icon_path,
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['ico'])],
+        verbose_name=_("Browser Icon (Favicon)"),
+        help_text=_("Must be an authentic .ico file type for web browser tabs.")
+    )
+
+    # --- MOE Regulatory Compliance (Crucial in Myanmar) ---
+    moe_registration_number = models.CharField(
+        max_length=100,
+        unique=True,
+        verbose_name=_("MOE Registration License Number"),
+        help_text=_("Official license identifier provided by the Ministry of Education.")
+    )
+    license_issued_date = models.DateField(verbose_name=_("License Issued Date"))
+    license_expiry_date = models.DateField(verbose_name=_("License Expiry Date"))
+    is_active_registration = models.BooleanField(
+        default=True,
+        verbose_name=_("Is Registration Active?")
+    )
+
+    # --- Educational Specifics ---
+    curriculum_type = models.CharField(
+        max_length=20,
+        choices=CURRICULUM_CHOICES,
+        default='NATIONAL'
+    )
+
+    # The new KG+12 system dictates High School tracks Grades 10-12
+    offers_grade_10 = models.BooleanField(default=True, verbose_name=_("Offers Grade 10"))
+    offers_grade_11 = models.BooleanField(default=True, verbose_name=_("Offers Grade 11"))
+    offers_grade_12 = models.BooleanField(default=True, verbose_name=_("Offers Grade 12 (Matriculation Equivalent)"))
+
+    has_boarding_hostel = models.BooleanField(
+        default=False,
+        verbose_name=_("Has Boarding/Hostel Facility"),
+        help_text=_("Requires strict gender separation under the Private School Registration Law.")
+    )
+
+    # --- Location Data ---
+    region_state = models.CharField(
+        max_length=3,
+        choices=REGION_CHOICES,
+        verbose_name=_("Region / State")
+    )
+    township = models.CharField(
+        max_length=100,
+        verbose_name=_("Township"),
+        help_text="e.g., Kamayut, Bahan, Chanayethazan"
+    )
+    address_details = models.TextField(
+        verbose_name=_("Detailed Address"),
+        help_text="Street name, Quarter, Ward details"
+    )
+
+    # --- Contact Details ---
+    phone_regex = RegexValidator(
+        regex=r'^\+?95\d{7,10}$|^0\d{7,10}$',
+        message="Phone number must be entered in Myanmar formats: '09...' or '+959...'. Up to 11 digits allowed."
+    )
+    primary_phone = models.CharField(validators=[phone_regex], max_length=15, verbose_name=_("Primary Phone"))
+    email = models.EmailField(blank=True, verbose_name=_("Official Email Address"))
+    website = models.URLField(blank=True, verbose_name=_("Website URL"))
+
+    # --- Metadata ---
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Private High School")
+        verbose_name_plural = _("Private High Schools")
+        ordering = ['name_en']
+        indexes = [
+            models.Index(fields=['moe_registration_number']),
+            models.Index(fields=['region_state', 'township']),
+        ]
+
+        # Ensures no additional rows can be created directly in the database
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(id=1),
+                name="single_school_instance_only"
+            )
+        ]
+
+    def clean(self):
+        super().clean()
+        # Admin / Form validation error before writing code
+        if not self.pk and PrivateHighSchool.objects.exists():
+            raise ValidationError(_("You can only configure one Private High School instance in this system."))
+
+    def save(self, *args, **kwargs):
+        # Force the database row ID to always be 1
+        self.id = 1
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.name_en} ({self.get_region_state_display()})"
