@@ -1,218 +1,75 @@
 {% load static %}
+
+
+<!-- MAIN NAVBAR -->
 <nav class="navbar navbar-expand-xl school-navbar sticky-top">
+    <div class="container-fluid px-lg-5">
 
-    <div class="container">
-
-        <!-- Logo -->
-        <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
-
+        <!-- Logo & Brand -->
+        <a class="navbar-brand d-flex align-items-center me-3 me-lg-4" href="{% url 'home' %}">
             <img src="{% static 'images/logo.png' %}"
-                 alt="School Logo"
-                 class="logo">
-
-            <div class="logo-text ms-3">
-
-                <h4 class="mb-0">
-                    Kan Zun Ahin Private High School
-                </h4>
-
-                <small>
-                    ကန်စွန်းအင်းကိုယ်ပိုင်အထက်တန်းကျောင်း
-                </small>
-
+                 alt="Kan Zun Ahin Logo"
+                 class="logo-img">
+            <div class="logo-text ms-2 lh-sm">
+                <h1 class="brand-title mb-0">Kan Zun Ahin</h1>
+                <small class="brand-subtitle">ကန်စွန်းအင်းကိုယ်ပိုင်အထက်တန်းကျောင်း</small>
             </div>
-
         </a>
 
-        <!-- Mobile Toggle -->
-
-        <button class="navbar-toggler"
+        <!-- Mobile Toggler -->
+        <button class="navbar-toggler custom-toggler"
                 type="button"
                 data-bs-toggle="collapse"
-                data-bs-target="#mainNavbar">
-
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
-
         </button>
 
-        <!-- Menu -->
+        <!-- Collapsible Menu -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
 
-        <div class="collapse navbar-collapse"
-             id="mainNavbar">
-
-            <ul class="navbar-nav mx-auto">
-
+            <!-- Primary Nav Links -->
+            <ul class="navbar-nav mx-auto mb-3 mb-xl-0 align-items-xl-center">
                 <li class="nav-item">
-
-                    <a href="{% url 'home' %}"
-                       class="nav-link active">
-
-                        Home
-
-                    </a>
-
+                    <a href="{% url 'home' %}" class="nav-link active">Home</a>
                 </li>
-
                 <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        About
-
-                    </a>
-
+                    <a href="#" class="nav-link">About</a>
                 </li>
-
                 <li class="nav-item dropdown">
-
-                    <a href="#"
-                       class="nav-link dropdown-toggle"
-                       data-bs-toggle="dropdown">
-
+                    <a href="#" class="nav-link dropdown-toggle" id="academicsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         Academics
-
                     </a>
-
-                    <ul class="dropdown-menu">
-
-                        <li>
-
-                            <a class="dropdown-item"
-                               href="#">
-
-                                Curriculum
-
-                            </a>
-
-                        </li>
-
-                        <li>
-
-                            <a class="dropdown-item"
-                               href="#">
-
-                                Subjects
-
-                            </a>
-
-                        </li>
-
-                        <li>
-
-                            <a class="dropdown-item"
-                               href="#">
-
-                                Timetable
-
-                            </a>
-
-                        </li>
-
-                        <li>
-
-                            <a class="dropdown-item"
-                               href="#">
-
-                                Academic Calendar
-
-                            </a>
-
-                        </li>
-
+                    <ul class="dropdown-menu border-0 shadow-lg" aria-labelledby="academicsDropdown">
+                        <li><a class="dropdown-item" href="#">Curriculum</a></li>
+                        <li><a class="dropdown-item" href="#">Subjects</a></li>
+                        <li><a class="dropdown-item" href="#">Timetable</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">Academic Calendar</a></li>
                     </ul>
-
                 </li>
-
-                <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        Admissions
-
-                    </a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        Teachers
-
-                    </a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        Events
-
-                    </a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        Gallery
-
-                    </a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        News
-
-                    </a>
-
-                </li>
-
-                <li class="nav-item">
-
-                    <a href="#"
-                       class="nav-link">
-
-                        Contact
-
-                    </a>
-
-                </li>
-
+                <li class="nav-item"><a href="#" class="nav-link">Admissions</a></li>
+                <li class="nav-item"><a href="#" class="nav-link">Teachers</a></li>
+                <li class="nav-item"><a href="#" class="nav-link">Events</a></li>
+                <li class="nav-item"><a href="#" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="#" class="nav-link">News</a></li>
+                <li class="nav-item"><a href="#" class="nav-link">Contact</a></li>
             </ul>
 
-            <!-- Right Side -->
-
-            <div class="d-flex align-items-center">
-
-                <button class="search-btn">
-
+            <!-- Right Side CTA & Search -->
+            <div class="nav-actions d-flex align-items-center gap-2 pt-2 pt-xl-0">
+                <button type="button" class="search-btn" aria-label="Search">
                     <i class="fa-solid fa-magnifying-glass"></i>
-
                 </button>
-
-                <a href="#"
-                   class="apply-btn">
-
-                    Apply Now
-
+                <a href="#" class="apply-btn">
+                    <span>Apply Now</span>
+                    <i class="fa-solid fa-arrow-right ms-2 small"></i>
                 </a>
-
             </div>
 
         </div>
 
     </div>
-
 </nav>
