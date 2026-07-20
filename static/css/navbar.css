@@ -62,7 +62,7 @@ html, body {
 
 .top-item i{
 
-    color:#FFD43B;
+    color: #a38829;
 
 }
 
@@ -76,7 +76,7 @@ html, body {
 
 .topbar-right a{
 
-    color:white;
+    color: #ffffff;
 
     transition:.3s;
 
@@ -108,13 +108,14 @@ html, body {
     object-fit: contain;
     transition: var(--nav-transition);
 }
-
 .brand-title {
     font-size: 1.2rem;
     font-weight: 700;
     color: var(--nav-primary);
     letter-spacing: -0.02em;
+    white-space: nowrap; /* Prevents awkward line-breaks on large screens */
 }
+
 
 .brand-subtitle {
     color: #64748b;
@@ -129,7 +130,7 @@ html, body {
 
 .school-navbar .nav-link {
     color: var(--nav-text) !important;
-    font-size: 0.9375rem;
+    font-size: 0.8375rem;
     font-weight: 600;
     padding: 0.5rem 0.85rem !important;
     border-radius: 6px;
@@ -235,19 +236,25 @@ html, body {
 
 /* Tight Desktop Screens (1200px - 1399px) */
 @media (min-width: 1200px) and (max-width: 1399px) {
-    .school-navbar .nav-link {
-        padding-left: 0.5rem !important;
-        padding-right: 0.5rem !important;
-        font-size: 0.875rem;
+    .brand-title {
+        font-size: 1.1rem; /* Slightly smaller font to fit the long text */
+        white-space: normal; /* Allows text to wrap to 2 lines cleanly if needed */
+        max-width: 180px; /* Restricts width so it doesn't collide with the menu */
     }
 
-    .brand-title {
-        font-size: 1.05rem;
+    .school-navbar .nav-link {
+        padding-left: 0.4rem !important; /* Tighten menu spacing slightly */
+        padding-right: 0.4rem !important;
+        font-size: 0.8rem; /* Marginally smaller menu links for safety */
     }
 }
 
 /* Mobile & Tablet Drawer (Up to 1199px) */
 @media (max-width: 1199px) {
+    .brand-title {
+        font-size: 1.1rem; /* Balanced size for mobile headers */
+        white-space: normal; /* Graceful wrapping on small phones */
+    }
     .navbar-collapse {
         margin-top: 0.75rem;
         background: #ffffff;
@@ -287,5 +294,10 @@ html, body {
         width: 100%;
         border-radius: 8px;
         height: 42px;
+    }
+}
+@media (max-width: 430px) {
+    .brand-title {
+        max-width: 180px;
     }
 }
