@@ -293,11 +293,12 @@ html, body {
     .apply-btn {
         width: 100%;
         border-radius: 8px;
-        height: 42px;
+        height: 41px;
     }
 }
 @media (max-width: 430px) {
     .brand-title {
         max-width: 180px;
+
     }
 }
