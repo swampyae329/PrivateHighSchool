@@ -1,11 +1,8 @@
 {% load static %}
 
-
-<!-- MAIN NAVBAR -->
-<nav class="navbar navbar-expand-xl school-navbar sticky-top">
+<nav class="navbar navbar-expand-xl school-navbar bg-white">
     <div class="container-fluid px-lg-5">
 
-        <!-- Logo & Brand -->
         <a class="navbar-brand d-flex align-items-center me-3 me-lg-4" href="{% url 'home' %}">
             <img src="{% static 'images/logo.png' %}"
                  alt="Kan Zun Ahin Logo"
@@ -16,7 +13,6 @@
             </div>
         </a>
 
-        <!-- Mobile Toggler -->
         <button class="navbar-toggler custom-toggler"
                 type="button"
                 data-bs-toggle="collapse"
@@ -27,16 +23,14 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <!-- Collapsible Menu -->
         <div class="collapse navbar-collapse" id="mainNavbar">
 
-            <!-- Primary Nav Links -->
-            <ul class="navbar-nav mx-auto mb-3 mb-xl-0 align-items-xl-center">
+           <ul class="navbar-nav mx-auto mb-3 mb-xl-0 align-items-xl-center">
                 <li class="nav-item">
-                    <a href="{% url 'home' %}" class="nav-link active">Home</a>
+                    <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a href="{% url 'about'%}" class="nav-link">About</a>
+                    <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
                 </li>
 
                 <li class="nav-item dropdown">
@@ -51,20 +45,30 @@
                         <li><a class="dropdown-item" href="#">Academic Calendar</a></li>
                     </ul>
                 </li>
-                <li class="nav-item"><a href="#" class="nav-link">Admissions</a></li>
-                <li class="nav-item"><a href="#" class="nav-link">Teachers</a></li>
-                <li class="nav-item"><a href="#" class="nav-link">Events</a></li>
+
+                <li class="nav-item">
+                    <a href="{% url 'apply_admission' %}" class="nav-link {% if request.resolver_match.url_name == 'apply_admission' %}active{% endif %}">Admissions</a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{% url 'teacher_list' %}" class="nav-link {% if request.resolver_match.url_name == 'teacher_list' %}active{% endif %}">Teachers</a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{% url 'event_list' %}" class="nav-link {% if request.resolver_match.url_name == 'event_list' %}active{% endif %}">Events</a>
+                </li>
+
                 <li class="nav-item"><a href="#" class="nav-link">Gallery</a></li>
                 <li class="nav-item"><a href="#" class="nav-link">News</a></li>
                 <li class="nav-item"><a href="#" class="nav-link">Contact</a></li>
             </ul>
 
-            <!-- Right Side CTA & Search -->
             <div class="nav-actions d-flex align-items-center gap-2 pt-2 pt-xl-0">
                 <button type="button" class="search-btn" aria-label="Search">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
-                <a href="#" class="apply-btn">
+
+                <a href="{% url 'apply_admission' %}" class="apply-btn">
                     <span>Apply Now</span>
                     <i class="fa-solid fa-arrow-right ms-2 small"></i>
                 </a>

@@ -2,10 +2,13 @@ from django.contrib import admin
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from .models import PrivateHighSchool, AboutPage  # 🌟 AboutPage model ကိုပါ တွဲပြီး import လုပ်လိုက်ပါတယ်
+from .models import (
+    PrivateHighSchool, AboutPage, StudentApplication,
+    Subject, Teacher, Classroom, ClassAssignment
+)
 
 # =========================================================================
-# ၁။ Private High School Admin Configuration (နဂိုရှိပြီးသားကုဒ်)
+# 1. Private High School Admin Configuration
 # =========================================================================
 @admin.register(PrivateHighSchool)
 class PrivateHighSchoolAdmin(admin.ModelAdmin):
@@ -58,7 +61,7 @@ class PrivateHighSchoolAdmin(admin.ModelAdmin):
 
 
 # =========================================================================
-# ၂။ About Page Admin Configuration (အသစ်ထပ်တိုးလိုက်သော ကုဒ်)
+# 2. About Page Admin Configuration
 # =========================================================================
 @admin.register(AboutPage)
 class AboutPageAdmin(admin.ModelAdmin):
@@ -74,7 +77,6 @@ class AboutPageAdmin(admin.ModelAdmin):
         }),
     ]
 
-    # 🌟 အသစ်ထပ်တိုးရန် ကြိုးစားပါက ရှိပြီးသား Data ဆီသို တိုက်ရိုက် ရောက်ရှိသွားစေမည့်စနစ်
     def changelist_view(self, request, extra_context=None):
         if AboutPage.objects.exists():
             obj = AboutPage.objects.first()
@@ -85,12 +87,46 @@ class AboutPageAdmin(admin.ModelAdmin):
             reverse(f"admin:{self.model._meta.app_label}_{self.model._meta.model_name}_add")
         )
 
-    # ဒေတာတစ်ခု ရှိနှင့်ပြီးသားဖြစ်ပါက Add Button ကို ဖျောက်ထားမည်
     def has_add_permission(self, request):
         if AboutPage.objects.exists():
             return False
         return super().has_add_permission(request)
 
-    # မတော်တဆ ဖျက်မိခြင်းမှ ကာကွယ်ရန် ပိတ်ထားမည်
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+# =========================================================================
+# 3. Admission & Academic Admin Configurations
+@admin.register(StudentApplication)
+class StudentApplicationAdmin(admin.ModelAdmin):
+    list_display = ('student_name', 'applied_grade', 'status', 'applied_at')
+    list_filter = ('status', 'applied_grade')
+    search_fields = ('student_name', 'parent_name', 'email')
+    ordering = ('-applied_at',)
+
+
+@admin.register(Subject)
+class SubjectAdmin(admin.ModelAdmin):
+    list_display = ('name', 'code')
+    search_fields = ('name', 'code')
+
+
+@admin.register(Teacher)
+class TeacherAdmin(admin.ModelAdmin):
+    list_display = ('name', 'is_active')
+    list_filter = ('is_active',)
+    search_fields = ('name',)
+
+
+@admin.register(Classroom)
+class ClassroomAdmin(admin.ModelAdmin):
+    list_display = ('name', 'room_number')
+    search_fields = ('name', 'room_number')
+
+
+@admin.register(ClassAssignment)
+class ClassAssignmentAdmin(admin.ModelAdmin):
+    list_display = ('teacher', 'classroom', 'subject', 'academic_year')
+    list_filter = ('classroom', 'academic_year', 'subject')
+    search_fields = ('teachername', 'subjectname')

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}School Events & Announcements - Kan Zun Ahin{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="font-family: 'Poppins', sans-serif;">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold" style="color: #0d2c54;">School Events & News</h2>
+        <p class="text-muted">Stay updated with the latest happenings and announcements at our school</p>
+        <div style="width: 60px; height: 3px; background: #f4b41a; margin: 0 auto;"></div>
+    </div>
+
+    <div class="row g-4">
+        {% for event in events %}
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden bg-white" style="border: 1px solid rgba(0,0,0,0.05) !important;">
+
+                <div style="height: 220px; background-color: #f8f9fa; position: relative;">
+                    {% if event.image %}
+                        <img src="{{ event.image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ event.title }}">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-secondary">
+                            <i class="fa-solid fa-bullhorn fa-3x" style="color: #0d2c54; opacity: 0.2;"></i>
+                        </div>
+                    {% endif %}
+
+                    <span class="position-absolute top-0 start-0 m-3 badge bg-warning text-dark fw-bold px-3 py-2 shadow-sm rounded-3">
+                        <i class="fa-regular fa-calendar me-1"></i> {{ event.event_date }}
+                    </span>
+                </div>
+
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3" style="color: #0d2c54; line-height: 1.4;">{{ event.title }}</h5>
+                    <p class="text-secondary small mb-0" style="text-align: justify; line-height: 1.6;">
+                        {{ event.description|linebreaksbr }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="fa-solid fa-calendar-xmark fa-4x mb-3" style="color: #0d2c54; opacity: 0.2;"></i>
+            <h5 class="fw-bold">No Upcoming Events Scheduled</h5>
+            <p class="small">Please check back later for updates and official school announcements.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

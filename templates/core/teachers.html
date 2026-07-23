@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Our Faculty & Teachers - Kan Zun Ahin{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="font-family: 'Poppins', sans-serif;">
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold" style="color: #0d2c54;">Meet Our Faculty</h2>
+        <p class="text-muted">Dedicated educators shaping the future leaders of tomorrow</p>
+        <div style="width: 60px; height: 3px; background: #f4b41a; margin: 0 auto;"></div>
+    </div>
+
+    <div class="row g-4">
+        {% for teacher in teachers %}
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden bg-white" style="border: 1px solid rgba(0,0,0,0.05) !important;">
+
+                <div style="height: 280px; background-color: #f8f9fa; position: relative;">
+                    {% if teacher.image %}
+                        <img src="{{ teacher.image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ teacher.name }}">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-secondary">
+                            <i class="fa-solid fa-user-tie fa-4x" style="color: #0d2c54; opacity: 0.3;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-2" style="color: #0d2c54;">{{ teacher.name }}</h4>
+                    <p class="text-muted small mb-3">{{ teacher.bio|default:"No biography details available at the moment." }}</p>
+
+                    <hr class="text-muted opacity-25">
+
+                    <h6 class="fw-bold text-uppercase small mb-2" style="color: #f4b41a; letter-spacing: 0.5px;">Teaching Assignments</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for assignment in teacher.classassignment_set.all %}
+                            <li class="mb-2 d-flex align-items-start small text-secondary">
+                                <i class="fa-solid fa-book-open me-2 mt-1 text-primary" style="color: #0d2c54 !important;"></i>
+                                <div>
+                                    <strong class="text-dark">{{ assignment.subject.name }}</strong>
+                                    <span class="d-block text-muted small">Class: {{ assignment.classroom.name }} ({{ assignment.academic_year }})</span>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li class="small text-muted fst-italic">No assignments designated yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="fa-solid fa-users-slash fa-3x mb-3"></i>
+            <p>No active faculty members registered at the moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

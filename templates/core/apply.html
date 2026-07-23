@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Online Admission Application - Kan Zun Ahin{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="font-family: 'Poppins', sans-serif;">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-7">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 p-3 shadow-sm" role="alert">
+                        <strong>{{ message }}</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5" style="border: 2px solid #0d2c54;">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold" style="color: #0d2c54;">Online Admission Form</h2>
+                    <p class="text-muted">Please fill out the admission application form accurately below</p>
+                    <div style="width: 50px; height: 3px; background: #f4b41a; margin: 0 auto;"></div>
+                </div>
+
+                <form method="POST" action="{% url 'apply_admission' %}" class="needs-validation">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #0d2c54;">Student Name <span class="text-danger">*</span></label>
+                        <input type="text" name="student_name" class="form-control p-3 border-2" placeholder="Enter student's full name" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #0d2c54;">Parent / Guardian Name <span class="text-danger">*</span></label>
+                        <input type="text" name="parent_name" class="form-control p-3 border-2" placeholder="Enter parent's full name" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold" style="color: #0d2c54;">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" class="form-control p-3 border-2" placeholder="example@email.com" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold" style="color: #0d2c54;">Contact Phone <span class="text-danger">*</span></label>
+                            <input type="tel" name="phone_number" class="form-control p-3 border-2" placeholder="09..." required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" style="color: #0d2c54;">Applied Grade <span class="text-danger">*</span></label>
+                        <select name="applied_grade" class="form-select p-3 border-2" required>
+                            <option value="" disabled selected>Select a grade...</option>
+                            <option value="grade_10">Grade 10</option>
+                            <option value="grade_11">Grade 11</option>
+                            <option value="grade_12">Grade 12</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold" style="color: #0d2c54;">Previous School Name (If applicable)</label>
+                        <input type="text" name="previous_school" class="form-control p-3 border-2" placeholder="Enter previous school name">
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-lg text-white fw-bold py-3" style="background-color: #0d2c54; transition: all 0.3s;">
+                            <i class="fa-solid fa-paper-plane me-2"></i> Submit Application
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

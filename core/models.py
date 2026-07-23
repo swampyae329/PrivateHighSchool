@@ -191,3 +191,93 @@ class AboutPage(models.Model):
 
     def str(self):
         return self.title
+
+
+# 1. Admission Application Model
+# =========================================================================
+class StudentApplication(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+
+    GRADE_CHOICES = [
+        ('grade_10', 'Grade 10'),
+        ('grade_11', 'Grade 11'),
+        ('grade_12', 'Grade 12'),
+    ]
+
+    student_name = models.CharField(max_length=100)
+    parent_name = models.CharField(max_length=100)
+    email = models.EmailField()
+
+    phone_regex = RegexValidator(regex=r'^\+?1?\d{9,15}$', message="Phone number must be valid.")
+    phone_number = models.CharField(validators=[phone_regex], max_length=17)
+
+    applied_grade = models.CharField(max_length=20, choices=GRADE_CHOICES)
+    previous_school = models.CharField(max_length=200, blank=True, null=True)
+
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    applied_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def str(self):
+        return f"{self.student_name} - {self.applied_grade} ({self.status})"
+
+
+# =========================================================================
+# 2. Academic System Models
+# =========================================================================
+
+class Subject(models.Model):
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=10, unique=True)
+
+    def str(self):
+        return self.name
+
+
+class Teacher(models.Model):
+    name = models.CharField(max_length=100)
+    bio = models.TextField(blank=True, null=True)
+    image = models.ImageField(upload_to='teachers/', blank=True, null=True)
+    is_active = models.BooleanField(default=True)
+
+    def str(self):
+        return self.name
+
+
+class Classroom(models.Model):
+    name = models.CharField(max_length=50)
+    room_number = models.CharField(max_length=20, blank=True, null=True)
+
+    def str(self):
+        return self.name
+
+
+class ClassAssignment(models.Model):
+    teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE)
+    classroom = models.ForeignKey(Classroom, on_delete=models.CASCADE)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    academic_year = models.CharField(max_length=20, default="2026-2027")
+
+    def str(self):
+        return f"{self.teacher.name} -> {self.classroom.name} ({self.subject.name})"
+
+    class Meta:
+        unique_together = ('teacher', 'classroom', 'subject', 'academic_year')
+
+
+# 3. School Events & News Announcements Model
+# =========================================================================
+class SchoolEvent(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    event_date = models.DateField()
+    image = models.ImageField(upload_to='events/', blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    def str(self):
+        return self.title
