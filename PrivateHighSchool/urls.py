@@ -24,6 +24,9 @@ urlpatterns = [
 
     path('', include('core.urls')),
 
+
+    path("admissions/", include("admissions.urls")),
+
 ]
 if settings.DEBUG:
     urlpatterns += static(

@@ -1,0 +1,539 @@
+{% extends "base.html" %}
+
+{% block title %}
+Admissions | International High School
+{% endblock %}
+
+{% block extra_css %}
+<!-- Google Fonts & Font Awesome Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+    --kansas-brick-gold: #d97706;
+    --kansas-brick-light: rgba(217, 119, 6, 0.05);
+    --kansas-neon-glow: rgba(245, 158, 11, 0.45);
+    --navy-text: #0f172a;
+    --card-bg-light: #ffffff;
+}
+
+@keyframes silkFlow {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 50% 100%; }
+    100% { background-position: 0% 0%; }
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #334155;
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        rgba(217, 119, 6, 0.22) 25%,
+        rgba(194, 65, 12, 0.18) 50%,
+        rgba(251, 191, 36, 0.25) 75%,
+        #ffffff 100%
+    );
+    background-size: 300% 300%;
+    animation: silkFlow 12s ease-in-out infinite;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ANIMATIONS */
+.animate-fade-in {
+    animation: fadeIn 0.8s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* HERO SECTION */
+.hero {
+    text-align: center;
+    padding: 160px 20px 100px 20px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+    color: #ffffff;
+    background-color: #0a0f1d;
+}
+
+.hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 50% 30%, rgba(15, 23, 42, 0.75) 0%, rgba(10, 15, 29, 0.95) 100%);
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.hero-subtitle-badge {
+    display: inline-block;
+    padding: 8px 22px;
+    background: rgba(217, 119, 6, 0.15);
+    border: 1px solid var(--kansas-brick-gold);
+    color: #fbbf24;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 52px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 35px;
+    color: #cbd5e1;
+}
+
+.hero-btn {
+    display: inline-block;
+    padding: 15px 40px;
+    background: linear-gradient(135deg, #f59e0b 0%, var(--kansas-brick-gold) 100%);
+    color: #ffffff !important;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 800;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 20px rgba(217, 119, 6, 0.3);
+}
+
+.hero-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 25px var(--kansas-neon-glow);
+}
+
+/* SECTION TITLES */
+.section-title {
+    font-family: 'Cinzel', serif;
+    color: var(--navy-text);
+    font-weight: 800;
+    position: relative;
+    display: inline-block;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.section-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: var(--kansas-brick-gold);
+    margin: 10px auto 0;
+    border-radius: 2px;
+}
+
+.card-3d {
+    background: rgba(255, 255, 255, 0.55) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 8px 20px rgba(217, 119, 6, 0.08);
+    transition: all 0.3s ease;
+}
+
+.card-3d:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.65) !important;
+    border-color: var(--kansas-brick-gold) !important;
+    box-shadow: 0 8px 25px rgba(217, 119, 6, 0.12),
+                0 0 15px var(--kansas-neon-glow);
+}
+    .card-icon-wrapper {
+    width: 55px;
+    height: 55px;
+    background: rgba(217, 119, 6, 0.1);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(217, 119, 6, 0.2);
+}
+
+/* TIMELINE & CONTAINER */
+.timeline {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.faq-section {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 0 20px;
+}
+
+/* FAQ ACCORDION 3D NEON */
+.accordion-item {
+    background: rgba(255, 255, 255, 0.5) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 14px !important;
+    overflow: hidden;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    transition: all 0.3s ease;
+}
+
+.accordion-item:hover {
+    transform: translateX(6px);
+    border-color: var(--kansas-brick-gold);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06), 0 0 15px var(--kansas-neon-glow);
+}
+
+.accordion-button {
+    font-weight: 700;
+    padding: 18px 22px;
+    color: var(--navy-text);
+    background: transparent;
+}
+
+.accordion-button:not(.collapsed) {
+    color: var(--kansas-brick-gold);
+    background-color: rgba(217, 119, 6, 0.05);
+    box-shadow: none;
+}
+
+.accordion-button:focus {
+    box-shadow: none;
+}
+
+/* FORM STYLING LIGHT 3D */
+.form-card-3d {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 45px 40px;
+    box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.07);
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.form-card-3d:hover {
+    box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.1), 0 0 25px var(--kansas-neon-glow);
+}
+
+.form-card-3d p {
+    margin-bottom: 16px;
+    font-weight: 600;
+    color: var(--navy-text);
+}
+
+.form-card-3d input, .form-card-3d select, .form-card-3d textarea {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    margin-top: 6px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background-color: #f8fafc;
+}
+
+.form-card-3d input:focus, .form-card-3d select:focus, .form-card-3d textarea:focus {
+    background-color: #ffffff;
+    border-color: var(--kansas-brick-gold);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.15);
+}
+
+.btn-submit-3d {
+    background: linear-gradient(135deg, var(--navy-text) 0%, #1e293b 100%);
+    color: #ffffff;
+    padding: 16px 30px;
+    border-radius: 12px;
+    font-weight: 800;
+    border: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+}
+
+.btn-submit-3d:hover {
+    background: linear-gradient(135deg, #f59e0b 0%, var(--kansas-brick-gold) 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px var(--kansas-neon-glow);
+}
+
+/* Red Glow Notice Box */
+@keyframes redGlowBeam {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.card-notice-red {
+    position: relative;
+    background: rgba(254, 242, 242, 0.6) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 24px;
+    overflow: hidden;
+    z-index: 1;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.08);
+    transition: all 0.3s ease;
+}
+
+.card-notice-red::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #ef4444, #f87171, #fca5a5, #ef4444);
+    background-size: 200% 200%;
+    animation: redGlowBeam 3s linear infinite;
+}
+
+.card-notice-red:hover {
+    transform: translateY(-4px);
+    background: rgba(254, 242, 242, 0.8) !important;
+    border-color: rgba(239, 68, 68, 0.6) !important;
+    box-shadow: 0 10px 30px rgba(239, 68, 68, 0.18), 0 0 15px rgba(239, 68, 68, 0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Silk Canvas Background Animation -->
+<canvas id="silkCanvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1;"></canvas>
+
+<!-- Hero Section -->
+<section class="hero animate-fade-in"
+         {% if hero and hero.background_image %}
+         style="background-image: url('{{ hero.background_image.url }}');"
+         {% endif %}>
+    <div class="hero-content">
+        <span class="hero-subtitle-badge"><i class="fa-solid fa-graduation-cap me-2"></i> {{ hero.academic_year|default:"2026 - 2027 Academic Year" }}</span>
+
+        <h1>{{ hero.title|default:"Welcome to Admissions" }}</h1>
+        <p>{{ hero.subtitle|default:"Apply for the upcoming academic year" }}</p>
+
+        <div class="d-inline-flex align-items-center gap-3 px-4 py-3 mb-4 rounded-4"
+             style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(10px); border: 1.5px solid var(--kansas-brick-gold); box-shadow: 0 0 20px var(--kansas-neon-glow);">
+
+            <div class="rounded-circle d-flex align-items-center justify-content-center"
+                 style="width: 45px; height: 45px; background: rgba(217, 119, 6, 0.2); border: 1px solid var(--kansas-brick-gold);">
+                <i class="fa-solid fa-calendar-check fs-5" style="color: #fbbf24;"></i>
+            </div>
+
+            <div class="text-start">
+                <span class="d-block text-uppercase fw-bold text-warning" style="font-size: 11px; letter-spacing: 1.5px;">Admission Period</span>
+                <strong class="text-white fs-6 fw-bold">{{ hero.admission_period|default:"June 1 – July 31, 2026" }}</strong>
+            </div>
+        </div>
+        <br>
+
+        <a href="#registration-form" class="hero-btn">Start Application <i class="fa-solid fa-arrow-right ms-2"></i></a>
+    </div>
+</section>
+
+<!-- 2. Mission & Vision Section (Dynamic from Admin) -->
+<section class="container my-5 py-3 animate-fade-in">
+    <div class="row g-4 justify-content-center">
+        <!-- Mission -->
+        <div class="col-md-6">
+            <div class="card-3d p-4 h-100">
+                <div class="card-icon-wrapper mb-3">
+                    <i class="fa-solid fa-bullseye fs-4" style="color: var(--kansas-brick-gold);"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-3" style="font-size: 19px; letter-spacing: 0.5px;">OUR MISSION</h3>
+                <p class="text-secondary lh-lg mb-0" style="font-size: 14.5px;">
+                    {{ mission_vision.mission_text|default:"To provide a disciplined, high-quality academic environment that equips students with strong subject mastery..." }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Vision -->
+        <div class="col-md-6">
+            <div class="card-3d p-4 h-100">
+                <div class="card-icon-wrapper mb-3">
+                    <i class="fa-solid fa-eye fs-4" style="color: var(--kansas-brick-gold);"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-3" style="font-size: 19px; letter-spacing: 0.5px;">OUR VISION</h3>
+                <p class="text-secondary lh-lg mb-0" style="font-size: 14.5px;">
+                    {{ mission_vision.vision_text|default:"To be recognized as a premier private high school dedicated to nurturing well-rounded leaders..." }}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. How To Apply Section (Requirements & Important Notice) -->
+<section class="timeline animate-fade-in">
+    <div class="text-center">
+        <h2 class="section-title">HOW TO APPLY</h2>
+    </div>
+
+    <!-- Requirements Box -->
+    <div class="step text-start my-2">
+        <div class="card-3d p-4 border-start border-5" style="border-left-color: var(--kansas-brick-gold) !important;">
+            <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">
+                <i class="fa-solid fa-clipboard-check me-2" style="color: var(--kansas-brick-gold);"></i> Admission Requirements:
+            </h5>
+            <ol class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2;">
+                {% for req in requirements %}
+                    <li>{{ req.requirement_text }}</li>
+                {% empty %}
+                    <li>Certificate of Completion and Official Academic Transcript</li>
+                    <li>Three (3) passport-sized photographs</li>
+                    <li>Copies of the parents' NRC and Household Registration List</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <!-- Important Notice Box -->
+    <div class="my-4">
+        <div class="card-notice-red">
+            <h5 class="fw-bold text-danger mb-3 d-flex align-items-center" style="font-size: 16px;">
+                <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i> IMPORTANT NOTICE
+            </h5>
+            <ul class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2; list-style-type: square;">
+                {% for imp in important_notices %}
+                    <li>{{ imp.notice_text }}</li>
+                {% empty %}
+                    <li>A parent or legal guardian must be present to complete the admission process.</li>
+                    <li>Please complete the online registration form before visiting the school.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Broadcast Notices (Admin Banner) -->
+{% for notice in notices %}
+<div class="timeline animate-fade-in">
+    <div class="p-4 bg-warning-subtle text-dark rounded-4 border-start border-4 border-warning shadow-sm mb-4">
+        <i class="fa-solid fa-bullhorn me-2 text-warning"></i> <strong>Notice:</strong> {{ notice.message }}
+    </div>
+</div>
+{% endfor %}
+
+<div class="container my-5 animate-fade-in">
+
+    <!-- 5. Registration Form Section -->
+    <section id="registration-form" class="registration-section py-3">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="form-card-3d">
+                    <h3 class="text-center mb-2 font-weight-bold" style="color: var(--navy-text); font-family: 'Cinzel', serif;">ONLINE ADMISSION FORM</h3>
+                    <p class="text-center text-muted mb-4" style="font-size: 14.5px;">Please fill in the required student information below to apply.</p>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-submit-3d w-100 mt-4">
+                            Submit Application <i class="fa-solid fa-paper-plane ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. FAQ Section (Icon Class ပါ Dynamic စနစ်) -->
+    <section class="faq-section animate-fade-in">
+        <div class="text-center">
+            <h2 class="section-title">FAQ</h2>
+        </div>
+
+        <div class="accordion mt-2" id="admissionFAQ">
+            {% for faq in faqs %}
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading{{ faq.id }}">
+                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %} rounded-3 fs-6" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ faq.id }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="collapse{{ faq.id }}">
+                        <i class="fa-solid {{ faq.icon_class|default:'fa-circle-question' }} me-2" style="color: var(--kansas-brick-gold);"></i> {{ faq.question }}
+                    </button>
+                </h2>
+                <div id="collapse{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ faq.id }}" data-bs-parent="#admissionFAQ">
+                    <div class="accordion-body text-secondary" style="font-size: 14px; line-height: 1.8;">
+                        {{ faq.answer }}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center text-muted py-4">No FAQs available at the moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<script>
+const canvas = document.getElementById('silkCanvas');
+const ctx = canvas.getContext('2d');
+
+let width, height;
+let step = 0;
+
+function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function drawSilk() {
+    ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        let xOffset = Math.sin(step * 0.008 + i) * 120;
+
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(
+            width * 0.3 + xOffset, height * 0.3 + Math.cos(step * 0.01 + i) * 80,
+            width * 0.7 - xOffset, height * 0.6 + Math.sin(step * 0.012 + i) * 100,
+            width, height + 100
+        );
+        ctx.lineTo(width, 0);
+
+        let gradient = ctx.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, rgba(217, 119, 6, ${0.03 + i * 0.02}));
+        gradient.addColorStop(0.5, rgba(194, 65, 12, ${0.04 + i * 0.025}));
+        gradient.addColorStop(1, 'rgba(251, 191, 36, 0.01)');
+
+        ctx.fillStyle = gradient;
+        ctx.fill();
+    }
+
+    step += 0.8;
+    requestAnimationFrame(drawSilk);
+}
+
+drawSilk();
+</script>
+{% endblock %}
