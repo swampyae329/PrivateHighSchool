@@ -164,3 +164,30 @@ class PrivateHighSchool(models.Model):
 
     def __str__(self):
         return f"{self.name_en} ({self.get_region_state_display()})"
+
+
+class AboutPage(models.Model):
+    title = models.CharField(max_length=200, default="About Our School", verbose_name="Page Title")
+    story = models.TextField(help_text="ကျောင်းသမိုင်းကြောင်း/အကျဉ်းချုပ်", verbose_name="School History")
+    vision = models.TextField(help_text="Our Vision", verbose_name="Our Vision")
+    mission = models.TextField(help_text="Our Mission", verbose_name="Our Mission")
+    principal_name = models.CharField(max_length=150, default="Head of School / Principal", verbose_name="Principal Name")
+    principal_message = models.TextField(help_text="ကျောင်းအုပ်ကြီး၏ သဝဏ်လွှာ", verbose_name="Principal Message")
+    principal_image = models.ImageField(upload_to='about/', blank=True, null=True, help_text="ကျောင်းအုပ်ကြီးဓာတ်ပုံ", verbose_name="Principal Image")
+
+    class Meta:
+        verbose_name = "About Page Content"
+        verbose_name_plural = "About Page Content"
+
+    # 🌟 Quality Control: Admin ကနေ Row အသစ်တွေအများကြီး ထပ်ဆောက်လိုမရအောင် ထိန်းချုပ်ခြင်း
+    def clean(self):
+        if not self.pk and AboutPage.objects.exists():
+            raise ValidationError("You can only configure one About Page instance. Please edit the existing one.")
+
+    def save(self, *args, **kwargs):
+        self.id = 1
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def str(self):
+        return self.title
