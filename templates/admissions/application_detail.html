@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Official Admission Application Summary{% endblock %}
+
+{% block content %}
+<div class="container my-5 animate-fade-in">
+    <!-- Top Action Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <a href="{% url 'admissions' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fa-solid fa-arrow-left me-2"></i> Back to Admission
+        </a>
+        <button id="downloadPdfBtn" class="btn btn-primary rounded-pill px-4 shadow">
+            <i class="fa-solid fa-file-pdf me-2"></i> Download Official Application (PDF)
+        </button>
+    </div>
+
+    <!-- Legal Application Document (PDF Export Content) -->
+    <div id="pdfContent" class="p-5 bg-white rounded-4 shadow-sm border" style="height: auto; overflow: visible;">
+
+        <!-- Document Header -->
+        <div class="text-center border-bottom pb-4 mb-4">
+            <h2 class="fw-bold text-primary mb-1" style="font-family: 'Cinzel', serif;">KAN ZUN AHIN PRIVATE HIGH SCHOOL</h2>
+            <p class="text-muted mb-0 fw-semibold">Official Student Registration & Admission Application Form</p>
+            <small class="text-secondary">Application ID: #APP-{{ application.id }} | Date: {{ application.created_at|date:"d M Y" }}</small>
+            <div class="mt-3">
+                <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+                    <i class="fa-solid fa-circle-check me-1"></i> Submission Completed
+                </span>
+            </div>
+        </div>
+
+        <!-- Section 1: Student Information -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <!-- 🟢 ဘယ်ဘက် Header -->
+            <h5 class="fw-bold text-dark border-start border-4 border-primary ps-2 m-0 align-self-center">
+                1. Student Information <br>
+                <small class = "text-muted fs-6 fw-normal">(ကျောင်းသား/သူ အချက်အလက်)</small>
+            </h5>
+
+            <!-- 🟢 ညာဘက်အပေါ်ထောင့် Photo Boxes (၃) ကွက် -->
+            <div class="d-flex gap-2">
+                <div class="border border-secondary border-dashed rounded bg-light text-center d-flex flex-column justify-content-center align-items-center" style="width: 70px; height: 90px; border-style: dashed !important;">
+                    <small class="text-muted fw-bold" style="font-size: 9px;">Photo<br>(1)</small>
+                </div>
+                <div class="border border-secondary border-dashed rounded bg-light text-center d-flex flex-column justify-content-center align-items-center" style="width: 70px; height: 90px; border-style: dashed !important;">
+                    <small class="text-muted fw-bold" style="font-size: 9px;">Photo<br>(2)</small>
+                </div>
+                <div class="border border-secondary border-dashed rounded bg-light text-center d-flex flex-column justify-content-center align-items-center" style="width: 70px; height: 90px; border-style: dashed !important;">
+                    <small class="text-muted fw-bold" style="font-size: 9px;">Photo<br>(3)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🟢 ကျောင်းသား/သူ အချက်အလက် ဇယား (Table) -->
+        <table class="table table-bordered mb-4">
+            <tr>
+                <th style="width: 40%" class="bg-light align-middle">
+                    ကျောင်းသား/သူ အမည် <br>
+                    <small class="text-muted">(Student Name)</small>
+                </th>
+                <td class="align-middle fw-bold text-dark fs-6">{{ application.student_name }}</td>
+            </tr>
+            <tr>
+                <th class="bg-light align-middle">
+                    မွေးသက္ကရာဇ် <br>
+                    <small class="text-muted">(Date of Birth)</small>
+                </th>
+                <td class="align-middle">{{ application.date_of_birth|date:"d M Y" }}</td>
+            </tr>
+            <tr>
+                <th class="bg-light align-middle">
+                    ကျောင်းသား မှတ်ပုံတင် / မွေးစာရင်း <br>
+                    <small class="text-muted">(NRC / Birth Certificate)</small>
+                </th>
+                <td class="align-middle">{{ application.student_nrc|default:"-" }}</td>
+            </tr>
+            <tr>
+                <th class="bg-light align-middle">
+                    ကျား / မ <br>
+                    <small class="text-muted">(Gender)</small>
+                </th>
+                <td class="align-middle">{{ application.get_gender_display|default:application.gender }}</td>
+            </tr>
+            <tr>
+                <th class="bg-light align-middle">
+                    လျှောက်ထားသည့် အတန်း <br>
+                    <small class="text-muted">(Grade Applying For)</small>
+                </th>
+                <td class="align-middle">
+                    <span class="badge bg-primary fs-6">{{ application.grade_applying_for }}</span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Section 2: Parents & Guardian Information (စာရွက် ၂ မျက်နှာမြောက် သို့ ခွဲထုတ်ထားသည်) -->
+        <h5 class="fw-bold text-dark border-start border-4 border-primary ps-2 mb-3 mt-4" style="page-break-before: always;">
+            2. Parents & Guardian Information
+            <small class = "text-muted fs-6 fw-normal">(မိဘနှင့် အုပ်ထိန်းသူ အချက်အလက်)</small>
+        </h5>
+        <div class="row g-3 mb-4">
+            <!-- Father -->
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Father's Name</small>
+                    <strong class="fs-6 text-dark">{{ application.father_name }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Father's NRC</small>
+                    <strong class="fs-6 text-dark">{{ application.father_nrc }}</strong>
+                </div>
+            </div>
+            <!-- Mother -->
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Mother's Name</small>
+                    <strong class="fs-6 text-dark">{{ application.mother_name }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Mother's NRC</small>
+                    <strong class="fs-6 text-dark">{{ application.mother_nrc }}</strong>
+                </div>
+            </div>
+            <!-- Guardian (Optional) -->
+            {% if application.guardian_name %}
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Guardian's Name</small>
+                    <strong class="fs-6 text-dark">{{ application.guardian_name }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Guardian's NRC</small>
+                    <strong class="fs-6 text-dark">{{ application.guardian_nrc|default:"-" }}</strong>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Section 3: Contact & Address Information -->
+        <h5 class="fw-bold text-dark border-start border-4 border-primary ps-2 mb-3">
+            3. Contact & Address <small class = "text-muted fs-6 fw-normal">(ဆက်သွယ်ရန်နှင့် နေရပ်လိပ်စာ)</small>
+        </h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Phone Number</small>
+                    <strong class="fs-6 text-dark">{{ application.phone }}</strong>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Email Address</small>
+                    <strong class="fs-6 text-dark">{{ application.email|default:"-" }}</strong>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="p-3 bg-light rounded-3 border">
+                    <small class="text-muted d-block text-uppercase fw-bold">Current Address</small>
+                    <strong class="fs-6 text-dark">{{ application.address }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Official Signature & Verification Area -->
+        <div class="mt-5 pt-4 border-top">
+            <div class="row text-center mt-4">
+                <!-- Parent Signature -->
+                <div class="col-6 px-4">
+                    <p class="mb-5 text-muted fw-semibold">Parent / Guardian Signature</p>
+                    <div class="border-bottom border-dark border-2 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
+                    <small class="text-dark fw-bold">( Signature & Date )</small>
+                </div>
+
+                <!-- Authorized Officer Signature -->
+                <div class="col-6 px-4">
+                    <p class="mb-5 text-muted fw-semibold">Authorized School Officer</p>
+                    <div class="border-bottom border-dark border-2 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
+                    <small class="text-dark fw-bold">( Signature & Stamp )</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Legal Notice -->
+        <div class="mt-4 pt-3 text-center text-muted border-top" style="font-size: 11px;">
+            <p class="mb-0">This document serves as an official online pre-application form. Please bring a printed copy along with original NRC documents when visiting the school campus for enrollment.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- 🟢 Navy Blue Text Notice -->
+<div class="container mb-5 no-print">
+    <div class="p-3 rounded-3 text-center border border-2" style="border-color: #001f3f !important; background-color: #f8f9fa;">
+        <p class="mb-0 fw-bold" style="color: #001f3f; font-size: 0.95rem; line-height: 1.6;">
+            <i class="fa-solid fa-circle-info me-2" style="color: #001f3f;"></i>
+            အသိပေးချက် : ကျောင်းဘက်မှ Confirmation Email လက်ခံရရှိပြီးမှသာလျှင် ကျောင်းသို့ အုပ်ထိန်းသူကိုယ်တိုင်လာရောက်၍ ကျောင်းအပ်ခြင်းဆောင်ရွက်ပါရန် အသိပေးအပ်ပါသည်။
+        </p>
+    </div>
+</div>
+
+<!-- html2pdf Library Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+document.getElementById('downloadPdfBtn').addEventListener('click', function () {
+    const element = document.getElementById('pdfContent');
+
+    const opt = {
+        margin:       [0.4, 0.4, 0.4, 0.4],
+        filename:     'Official_Admission_Form_{{ application.student_name }}.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
+        // 🟢 CSS Page break ကို စနစ်တကျ အလုပ်လုပ်ရန် ပြင်ဆင်ထားပါသည်
+        pagebreak:    { mode: ['css', 'legacy'] }
+    };
+
+    html2pdf().set(opt).from(element).save();
+});
+</script>
+{% endblock %}

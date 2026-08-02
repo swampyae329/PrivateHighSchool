@@ -1,46 +1,44 @@
-import os
 from django.db import models
-from django.core.validators import RegexValidator, FileExtensionValidator
+from django.core.validators import FileExtensionValidator, RegexValidator
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-
-# File upload paths helper functions
+# --- File upload paths helper functions ---
 def school_logo_path(instance, filename):
-    # Always saves the logo as brand/logo.jpg (or whatever extension it has)
     ext = filename.split('.')[-1]
-    return f"images/logo.{ext}"
+    slug = instance.slug or 'school'
+    return f"schools/{slug}/logo.{ext}"
 
 def school_icon_path(instance, filename):
-    # Always saves the shortcut icon as brand/favicon.ico
-    return "images/KZAlogo.ico"
+    slug = instance.slug or 'school'
+    return f"schools/{slug}/favicon.ico"
 
 
 class PrivateHighSchool(models.Model):
     # --- Curriculum & System Types ---
     CURRICULUM_CHOICES = [
-        ('NATIONAL', 'Myanmar National Curriculum (MOE)'),
-        ('INTERNATIONAL', 'International Curriculum (IGCSE/IB/Cambridge)'),
-        ('HYBRID', 'Hybrid (National + International)'),
+        ('NATIONAL', _('Myanmar National Curriculum (MOE)')),
+        ('INTERNATIONAL', _('International Curriculum (IGCSE/IB/Cambridge)')),
+        ('HYBRID', _('Hybrid (National + International)')),
     ]
 
     # Myanmar's basic education regions
     REGION_CHOICES = [
-        ('YGN', 'Yangon Region'),
-        ('MDY', 'Mandalay Region'),
-        ('NPT', 'Nay Pyi Taw Union Territory'),
-        ('AYY', 'Ayeyarwady Region'),
-        ('BGO', 'Bago Region'),
-        ('MAG', 'Magway Region'),
-        ('SGG', 'Sagaing Region'),
-        ('TNY', 'Tanintharyi Region'),
-        ('CHN', 'Chin State'),
-        ('KAC', 'Kachin State'),
-        ('KAH', 'Kayah State'),
-        ('KAY', 'Kayin State'),
-        ('MON', 'Mon State'),
-        ('RNE', 'Rakhine State'),
-        ('SHN', 'Shan State'),
+        ('YGN', _('Yangon Region')),
+        ('MDY', _('Mandalay Region')),
+        ('NPT', _('Nay Pyi Taw Union Territory')),
+        ('AYY', _('Ayeyarwady Region')),
+        ('BGO', _('Bago Region')),
+        ('MAG', _('Magway Region')),
+        ('SGG', _('Sagaing Region')),
+        ('TNY', _('Tanintharyi Region')),
+        ('CHN', _('Chin State')),
+        ('KAC', _('Kachin State')),
+        ('KAH', _('Kayah State')),
+        ('KAY', _('Kayin State')),
+        ('MON', _('Mon State')),
+        ('RNE', _('Rakhine State')),
+        ('SHN', _('Shan State')),
     ]
 
     # --- Basic Info ---
@@ -53,7 +51,10 @@ class PrivateHighSchool(models.Model):
         verbose_name=_("School Name (Myanmar)"),
         blank=True
     )
-    slug = models.SlugField(unique=True, help_text="Used for clean URLs (e.g., greenwood-academy)")
+    slug = models.SlugField(
+        unique=True,
+        help_text=_("Used for clean URLs (e.g., greenwood-academy)")
+    )
 
     # --- Visual Assets (Logo & Favicon) ---
     logo = models.ImageField(
@@ -72,7 +73,7 @@ class PrivateHighSchool(models.Model):
         help_text=_("Must be an authentic .ico file type for web browser tabs.")
     )
 
-    # --- MOE Regulatory Compliance (Crucial in Myanmar) ---
+    # --- MOE Regulatory Compliance ---
     moe_registration_number = models.CharField(
         max_length=100,
         unique=True,
@@ -90,10 +91,11 @@ class PrivateHighSchool(models.Model):
     curriculum_type = models.CharField(
         max_length=20,
         choices=CURRICULUM_CHOICES,
-        default='NATIONAL'
+        default='NATIONAL',
+        verbose_name=_("Curriculum Type")
     )
 
-    # The new KG+12 system dictates High School tracks Grades 10-12
+    # KG+12 High School tracks (Grades 10-12)
     offers_grade_10 = models.BooleanField(default=True, verbose_name=_("Offers Grade 10"))
     offers_grade_11 = models.BooleanField(default=True, verbose_name=_("Offers Grade 11"))
     offers_grade_12 = models.BooleanField(default=True, verbose_name=_("Offers Grade 12 (Matriculation Equivalent)"))
@@ -113,21 +115,71 @@ class PrivateHighSchool(models.Model):
     township = models.CharField(
         max_length=100,
         verbose_name=_("Township"),
-        help_text="e.g., Kamayut, Bahan, Chanayethazan"
+        help_text=_("e.g., Kamayut, Bahan, Chanayethazan")
     )
     address_details = models.TextField(
         verbose_name=_("Detailed Address"),
-        help_text="Street name, Quarter, Ward details"
+        help_text=_("Street name, Quarter, Ward details")
     )
 
     # --- Contact Details ---
     phone_regex = RegexValidator(
         regex=r'^\+?95\d{7,10}$|^0\d{7,10}$',
-        message="Phone number must be entered in Myanmar formats: '09...' or '+959...'. Up to 11 digits allowed."
+        message=_("Phone number must be entered in Myanmar formats: '09...' or '+959...'. Up to 11 digits allowed.")
     )
     primary_phone = models.CharField(validators=[phone_regex], max_length=15, verbose_name=_("Primary Phone"))
     email = models.EmailField(blank=True, verbose_name=_("Official Email Address"))
     website = models.URLField(blank=True, verbose_name=_("Website URL"))
+
+    # --- Social Media Links ---
+    facebook_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name=_("Facebook Page / Profile"),
+        help_text=_("e.g., https://www.facebook.com/your-school-page"),
+        validators=[
+            RegexValidator(
+                regex=r'^(https?://)?(www\.)?(facebook\.com|fb\.com)/.+$',
+                message=_("Must be a valid Facebook URL (e.g., https://facebook.com/yourpage)")
+            )
+        ]
+    )
+    youtube_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name=_("YouTube Channel"),
+        help_text=_("e.g., https://www.youtube.com/@your-school-channel"),
+        validators=[
+            RegexValidator(
+                regex=r'^(https?://)?(www\.)?(youtube\.com|youtu\.be)/.+$',
+                message=_("Must be a valid YouTube URL (e.g., https://youtube.com/@channel)")
+            )
+        ]
+    )
+    instagram_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name=_("Instagram Account"),
+        help_text=_("e.g., https://www.instagram.com/your-school-account"),
+        validators=[
+            RegexValidator(
+                regex=r'^(https?://)?(www\.)?instagram\.com/.+$',
+                message=_("Must be a valid Instagram URL (e.g., https://instagram.com/youraccount)")
+            )
+        ]
+    )
+    telegram_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name=_("Telegram Channel / Group"),
+        help_text=_("e.g., https://t.me/your-school-channel"),
+        validators=[
+            RegexValidator(
+                regex=r'^(https?://)?(www\.)?(t\.me|telegram\.me)/.+$',
+                message=_("Must be a valid Telegram URL (e.g., https://t.me/yourchannel)")
+            )
+        ]
+    )
 
     # --- Metadata ---
     created_at = models.DateTimeField(auto_now_add=True)
@@ -135,32 +187,31 @@ class PrivateHighSchool(models.Model):
 
     class Meta:
         verbose_name = _("Private High School")
-        verbose_name_plural = _("Private High Schools")
+        verbose_name_plural = _("Private High School Profile")
         ordering = ['name_en']
         indexes = [
             models.Index(fields=['moe_registration_number']),
             models.Index(fields=['region_state', 'township']),
         ]
 
-        # Ensures no additional rows can be created directly in the database
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(id=1),
-                name="single_school_instance_only"
-            )
-        ]
-
     def clean(self):
         super().clean()
-        # Admin / Form validation error before writing code
         if not self.pk and PrivateHighSchool.objects.exists():
             raise ValidationError(_("You can only configure one Private High School instance in this system."))
 
     def save(self, *args, **kwargs):
-        # Force the database row ID to always be 1
         self.id = 1
         self.pk = 1
         super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        pass  # Prevents deletion via admin/code
+
+    @classmethod
+    def load(cls):
+        """Safely fetch or initialize the singleton school instance."""
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
 
     def __str__(self):
         return f"{self.name_en} ({self.get_region_state_display()})"

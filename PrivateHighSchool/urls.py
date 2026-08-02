@@ -27,6 +27,8 @@ urlpatterns = [
 
     path("admissions/", include("admissions.urls")),
 
+    path('admin_dashboard/', include('admin_dashboard.urls')),
+
 ]
 if settings.DEBUG:
     urlpatterns += static(

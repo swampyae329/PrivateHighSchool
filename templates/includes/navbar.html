@@ -47,7 +47,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="{% url 'apply_admission' %}" class="nav-link {% if request.resolver_match.url_name == 'apply_admission' %}active{% endif %}">Admissions</a>
+                    <a href="{% url 'admissions' %}" class="nav-link {% if request.resolver_match.url_name == 'apply_admission' %}active{% endif %}">Admissions</a>
                 </li>
 
                 <li class="nav-item">
@@ -68,7 +68,7 @@
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </button>
 
-                <a href="{% url 'apply_admission' %}" class="apply-btn">
+                <a href="{% url 'admissions' %}" class="apply-btn">
                     <span>Apply Now</span>
                     <i class="fa-solid fa-arrow-right ms-2 small"></i>
                 </a>

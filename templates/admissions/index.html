@@ -18,6 +18,7 @@ Admissions | International High School
     --card-bg-light: #ffffff;
 }
 
+/* BACKGROUND GRADIENT - LIGHT SKY BLUE */
 @keyframes silkFlow {
     0% { background-position: 0% 0%; }
     50% { background-position: 50% 100%; }
@@ -30,9 +31,9 @@ body {
     background: linear-gradient(
         135deg,
         #ffffff 0%,
-        rgba(217, 119, 6, 0.22) 25%,
-        rgba(194, 65, 12, 0.18) 50%,
-        rgba(251, 191, 36, 0.25) 75%,
+        rgba(186, 230, 253, 0.4) 25%,
+        rgba(125, 211, 252, 0.25) 50%,
+        rgba(224, 242, 254, 0.4) 75%,
         #ffffff 100%
     );
     background-size: 300% 300%;
@@ -158,7 +159,7 @@ body {
 
 .card-3d:hover {
     transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.65) !important;
+background: rgba(255, 255, 255, 0.65) !important;
     border-color: var(--kansas-brick-gold) !important;
     box-shadow: 0 8px 25px rgba(217, 119, 6, 0.12),
                 0 0 15px var(--kansas-neon-glow);
@@ -317,7 +318,6 @@ body {
 }
 </style>
 {% endblock %}
-
 {% block content %}
 
 <!-- Silk Canvas Background Animation -->
@@ -334,57 +334,38 @@ body {
         <h1>{{ hero.title|default:"Welcome to Admissions" }}</h1>
         <p>{{ hero.subtitle|default:"Apply for the upcoming academic year" }}</p>
 
-        <div class="d-inline-flex align-items-center gap-3 px-4 py-3 mb-4 rounded-4"
-             style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(10px); border: 1.5px solid var(--kansas-brick-gold); box-shadow: 0 0 20px var(--kansas-neon-glow);">
+        <!-- 🟢 is_open = True (ကျောင်းအပ်ဖွင့်ထားမှသာ) Admission Period Box နဲ့ Start Button ကို ပြမည် -->
+        {% if hero.is_open %}
+            <div class="d-inline-flex align-items-center gap-3 px-4 py-3 mb-4 rounded-4"
+                 style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(10px); border: 1.5px solid var(--kansas-brick-gold); box-shadow: 0 0 20px var(--kansas-neon-glow);">
 
-            <div class="rounded-circle d-flex align-items-center justify-content-center"
-                 style="width: 45px; height: 45px; background: rgba(217, 119, 6, 0.2); border: 1px solid var(--kansas-brick-gold);">
-                <i class="fa-solid fa-calendar-check fs-5" style="color: #fbbf24;"></i>
+                <div class="rounded-circle d-flex align-items-center justify-content-center"
+                     style="width: 45px; height: 45px; background: rgba(217, 119, 6, 0.2); border: 1px solid var(--kansas-brick-gold);">
+                    <i class="fa-solid fa-calendar-check fs-5" style="color: #fbbf24;"></i>
+                </div>
+
+                <div class="text-start">
+                    <span class="d-block text-uppercase fw-bold text-warning" style="font-size: 11px; letter-spacing: 1.5px;">Admission Period</span>
+                    <strong class="text-white fs-6 fw-bold">{{ hero.admission_period|default:"June 1 – July 31, 2026" }}</strong>
+                </div>
             </div>
+            <br>
 
-            <div class="text-start">
-                <span class="d-block text-uppercase fw-bold text-warning" style="font-size: 11px; letter-spacing: 1.5px;">Admission Period</span>
-                <strong class="text-white fs-6 fw-bold">{{ hero.admission_period|default:"June 1 – July 31, 2026" }}</strong>
+            <a href="#registration-form" class="hero-btn">Start Application <i class="fa-solid fa-arrow-right ms-2"></i></a>
+
+        <!-- 🔴 is_open = False (ကျောင်းအပ်ပိတ်သွားလျှင်) Box ရော ခလုတ်ပါ ပျောက်ပြီး Closed စာသားကြီးပဲ ပြမည် -->
+        {% else %}
+            <div class="d-inline-block px-4 py-3 rounded-4 my-3" style="background: rgba(220, 53, 69, 0.2); border: 2px dashed #dc3545;">
+                <h2 class="text-danger fw-bold m-0" style="font-size: 1.8rem;">
+                    <i class="fa-solid fa-lock me-2"></i>Admissions Are Now Closed.
+                </h2>
             </div>
-        </div>
-        <br>
-
-        <a href="#registration-form" class="hero-btn">Start Application <i class="fa-solid fa-arrow-right ms-2"></i></a>
+        {% endif %}
     </div>
 </section>
 
-<!-- 2. Mission & Vision Section (Dynamic from Admin) -->
-<section class="container my-5 py-3 animate-fade-in">
-    <div class="row g-4 justify-content-center">
-        <!-- Mission -->
-        <div class="col-md-6">
-            <div class="card-3d p-4 h-100">
-                <div class="card-icon-wrapper mb-3">
-                    <i class="fa-solid fa-bullseye fs-4" style="color: var(--kansas-brick-gold);"></i>
-                </div>
-                <h3 class="fw-bold text-dark mb-3" style="font-size: 19px; letter-spacing: 0.5px;">OUR MISSION</h3>
-                <p class="text-secondary lh-lg mb-0" style="font-size: 14.5px;">
-                    {{ mission_vision.mission_text|default:"To provide a disciplined, high-quality academic environment that equips students with strong subject mastery..." }}
-                </p>
-            </div>
-        </div>
-
-        <!-- Vision -->
-        <div class="col-md-6">
-            <div class="card-3d p-4 h-100">
-                <div class="card-icon-wrapper mb-3">
-                    <i class="fa-solid fa-eye fs-4" style="color: var(--kansas-brick-gold);"></i>
-                </div>
-                <h3 class="fw-bold text-dark mb-3" style="font-size: 19px; letter-spacing: 0.5px;">OUR VISION</h3>
-                <p class="text-secondary lh-lg mb-0" style="font-size: 14.5px;">
-                    {{ mission_vision.vision_text|default:"To be recognized as a premier private high school dedicated to nurturing well-rounded leaders..." }}
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- 3. How To Apply Section (Requirements & Important Notice) -->
+<!-- 2. How To Apply Section (Requirements & Important Notice) -->
+{% if hero.is_open %}
 <section class="timeline animate-fade-in">
     <div class="text-center">
         <h2 class="section-title">HOW TO APPLY</h2>
@@ -398,7 +379,7 @@ body {
             </h5>
             <ol class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2;">
                 {% for req in requirements %}
-                    <li>{{ req.requirement_text }}</li>
+                    <li>{{ req.requirement_text|safe }}</li>
                 {% empty %}
                     <li>Certificate of Completion and Official Academic Transcript</li>
                     <li>Three (3) passport-sized photographs</li>
@@ -416,8 +397,9 @@ body {
             </h5>
             <ul class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2; list-style-type: square;">
                 {% for imp in important_notices %}
-                    <li>{{ imp.notice_text }}</li>
-                {% empty %}
+                    <li>{{ imp.notice_text|safe }}</li>
+
+{% empty %}
                     <li>A parent or legal guardian must be present to complete the admission process.</li>
                     <li>Please complete the online registration form before visiting the school.</li>
                 {% endfor %}
@@ -425,19 +407,21 @@ body {
         </div>
     </div>
 </section>
+{% endif %}
 
-<!-- 4. Broadcast Notices (Admin Banner) -->
+<!-- 3. Broadcast Notices (Admin Banner) -->
 {% for notice in notices %}
 <div class="timeline animate-fade-in">
     <div class="p-4 bg-warning-subtle text-dark rounded-4 border-start border-4 border-warning shadow-sm mb-4">
-        <i class="fa-solid fa-bullhorn me-2 text-warning"></i> <strong>Notice:</strong> {{ notice.message }}
+        <i class="fa-solid fa-bullhorn me-2 text-warning"></i> <strong>Notice:</strong> {{ notice.message|safe }}
     </div>
 </div>
 {% endfor %}
 
 <div class="container my-5 animate-fade-in">
 
-    <!-- 5. Registration Form Section -->
+    <!-- 4. Registration Form Section -->
+    {% if hero.is_open %}
     <section id="registration-form" class="registration-section py-3">
         <div class="row justify-content-center">
             <div class="col-md-8">
@@ -464,8 +448,9 @@ body {
             </div>
         </div>
     </section>
+    {% endif %}
 
-    <!-- 6. FAQ Section (Icon Class ပါ Dynamic စနစ်) -->
+    <!-- 5. FAQ Section -->
     <section class="faq-section animate-fade-in">
         <div class="text-center">
             <h2 class="section-title">FAQ</h2>
@@ -481,7 +466,7 @@ body {
                 </h2>
                 <div id="collapse{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ faq.id }}" data-bs-parent="#admissionFAQ">
                     <div class="accordion-body text-secondary" style="font-size: 14px; line-height: 1.8;">
-                        {{ faq.answer }}
+                        {{ faq.answer|safe }}
                     </div>
                 </div>
             </div>
@@ -513,14 +498,13 @@ function drawSilk() {
         ctx.beginPath();
         let xOffset = Math.sin(step * 0.008 + i) * 120;
 
-        ctx.moveTo(0, 0);
+ctx.moveTo(0, 0);
         ctx.bezierCurveTo(
             width * 0.3 + xOffset, height * 0.3 + Math.cos(step * 0.01 + i) * 80,
             width * 0.7 - xOffset, height * 0.6 + Math.sin(step * 0.012 + i) * 100,
             width, height + 100
         );
         ctx.lineTo(width, 0);
-
         let gradient = ctx.createLinearGradient(0, 0, width, height);
         gradient.addColorStop(0, rgba(217, 119, 6, ${0.03 + i * 0.02}));
         gradient.addColorStop(0.5, rgba(194, 65, 12, ${0.04 + i * 0.025}));
