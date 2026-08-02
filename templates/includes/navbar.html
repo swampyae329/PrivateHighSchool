@@ -1,17 +1,19 @@
 {% load static %}
 
+
 <nav class="navbar navbar-expand-xl school-navbar bg-white shadow-sm">
     <div class="container-fluid px-lg-5">
-
+        {% if school_info %}
         <a class="navbar-brand d-flex align-items-center me-3 me-lg-4" href="{% url 'home' %}">
             <img src="{% static 'images/logo.png' %}"
-                 alt="Kan Zun Ahin Logo"
+                 alt="{{ school_info.name_en }} Logo"
                  class="logo-img">
             <div class="logo-text ms-2 lh-sm">
-                <h4 class="brand-title mb-0">Kan Zun Ahin Private High School</h4>
-                <small class="brand-subtitle">ကန်စွန်းအင်းကိုယ်ပိုင်အထက်တန်းကျောင်း</small>
+                <h4 class="brand-title mb-0">{{ school_info.name_en }}</h4>
+                <small class="brand-subtitle">{{ school_info.name_mm }}</small>
             </div>
         </a>
+        {% endif %}
 
         <button class="navbar-toggler custom-toggler"
                 type="button"

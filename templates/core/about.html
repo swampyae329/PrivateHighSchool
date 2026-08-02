@@ -1,106 +1,99 @@
-{% extends 'base.html' %}
+[8/2/2026 11:56 PM] P P: {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ about.title|default:"About Us" }} - Kan Zun Ahin{% endblock %}
+{% block title %}About Us - Kan Zun Ahin Private High School{% endblock %}
 
 {% block content %}
-<main class="about-page-container" style="font-family: 'Poppins', sans-serif; background-color: #f8f9fa; padding-bottom: 60px;">
+<main class="about-page-container py-5" style="font-family: 'Poppins', sans-serif; background-color: #f8f9fa;">
 
-    <section class="page-banner" style="background: linear-gradient(135deg, #0d2c54 0%, #1a4275 100%); text-align: center; padding: 80px 20px; color: white;">
-        <h1 class="fw-bold text-uppercase" style="font-size: 2.4rem; letter-spacing: 1px;">
-            {{ about.title|default:"About Our School" }}
-        </h1>
-        <div style="width: 60px; height: 4px; background: #f4b41a; margin: 12px auto; border-radius: 2px;"></div>
-        <p class="mb-0" style="font-size: 1.1rem; font-style: italic; color: #f4b41a; font-weight: 300;">
-            Building Future Leaders Through Quality Education
-        </p>
-    </section>
+    {% if about.story or about.vision or about.mission or about.principal_name %}
 
-    <section class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10 text-center">
-            <span class="text-uppercase fw-bold" style="color: #f4b41a; letter-spacing: 2px; font-size: 0.85rem; display: block; margin-bottom: 8px;">Discover Us</span>
-            <h2 class="fw-bold mb-4" style="color: #0d2c54;">Welcome to Our School</h2>
+        {% if about.story %}
+        <section class="container mb-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 border">
+                <h2 class="fw-bold mb-4 text-center" style="color: #0d2c54;">
+                    {% if about.title %}{{ about.title }}{% else %}Our Story{% endif %}
+                </h2>
+                <p class="text-muted fs-6" style="line-height: 1.8; text-align: justify; white-space: pre-line;">
+                    {{ about.story }}
+                </p>
+            </div>
+        </section>
+        {% endif %}
 
-            <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm text-start" style="line-height: 1.9; color: #4a4a4a; font-size: 1.05rem; border: 2px solid #0d2c54;">
-                {% if about.story %}
-                    {{ about.story|linebreaksbr }}
-                {% else %}
-                    Founded with a deep commitment to academic excellence, Kan Zun Ahin Private High School has been a cornerstone of quality education in our community.
+        {% if about.vision or about.mission %}
+        <section class="container mb-5">
+            <div class="row g-4">
+                {% if about.vision %}
+                <div class="col-md-6">
+                    <div class="h-100 p-4 p-md-5 bg-white rounded-4 shadow-sm border">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background-color: rgba(13, 44, 84, 0.1);">
+                                <i class="fa-solid fa-eye fs-4" style="color: #0d2c54;"></i>
+                            </div>
+                            <h4 class="fw-bold m-0" style="color: #0d2c54;">Our Vision</h4>
+                        </div>
+                        <p class="text-muted" style="line-height: 1.7; white-space: pre-line;">{{ about.vision }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if about.mission %}
+                <div class="col-md-6">
+                    <div class="h-100 p-4 p-md-5 bg-white rounded-4 shadow-sm border">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background-color: rgba(13, 44, 84, 0.1);">
+                                <i class="fa-solid fa-bullseye fs-4" style="color: #0d2c54;"></i>
+                            </div>
+                            <h4 class="fw-bold m-0" style="color: #0d2c54;">Our Mission</h4>
+                        </div>
+                        <p class="text-muted" style="line-height: 1.7; white-space: pre-line;">{{ about.mission }}</p>
+                    </div>
+                </div>
                 {% endif %}
             </div>
+        </section>
+        {% endif %}
 
-        </div>
-    </div>
-</section>
-
-    <section class="container my-5">
-        <div class="row g-4">
-            <div class="col-12 col-md-6">
-                <div class="p-4 bg-white shadow-sm rounded-3 h-100" style="border: 2px solid #0d2c54; border-top: 6px solid #0d2c54;">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="background: rgba(13, 44, 84, 0.08); width: 50px; height: 50px; flex-shrink: 0;">
-                            <i class="fa-solid fa-eye" style="color: #0d2c54; font-size: 1.3rem;"></i>
+        {% if about.principal_name %}
+        <section class="container my-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5" style="border: 2px solid #0d2c54;">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-12 col-md-4 text-center">
+                        <div class="d-inline-block w-100" style="max-width: 260px;">
+                            {% if about.principal_image %}
+                                <img src="{{ about.principal_image.url }}" alt="Principal" class="img-fluid rounded-3 shadow-sm" style="object-fit: cover; width: 100%;">
+                            {% else %}
+                                <img src="{% static 'images/about/school-about.jpg' %}" alt="Default Principal" class="img-fluid rounded-3 shadow-sm" style="object-fit: cover; width: 100%;">
+                            {% endif %}
                         </div>
-                        <h3 class="fw-bold mb-0" style="color: #0d2c54; font-size: 1.4rem;">Our Vision</h3>
                     </div>
-                    <p class="text-secondary mb-0" style="line-height: 1.8; text-align: justify; font-size: 0.98rem;">
-                        {{ about.vision|default:"To be a leading educational institution recognized for nurturing innovative, morally grounded, and compassionate future leaders."|linebreaksbr }}
-                    </p>
-                </div>
-            </div>
-
-            <div class="col-12 col-md-6">
-                <div class="p-4 bg-white shadow-sm rounded-3 h-100" style="border: 2px solid #0d2c54; border-top: 6px solid #0d2c54;">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="background: rgba(13, 44, 84, 0.08); width: 50px; height: 50px; flex-shrink: 0;">
-                            <i class="fa-solid fa-bullseye" style="color: #0d2c54; font-size: 1.3rem;"></i>
-                        </div>
-                        <h3 class="fw-bold mb-0" style="color: #0d2c54; font-size: 1.4rem;">Our Mission</h3>
-                    </div>
-                    <p class="text-secondary mb-0" style="line-height: 1.8; text-align: justify; font-size: 0.98rem;">
-
-{{ about.mission|default:"To deliver a holistic and rigorous academic curriculum equipped with modern learning facilities, guided by expert educators."|linebreaksbr }}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="container my-5">
-        <div class="bg-white rounded-4 shadow-sm p-4 p-md-5" style="border: 2px solid #0d2c54;">
-            <div class="row align-items-center g-4 g-lg-5">
-
-                <div class="col-12 col-md-4 text-center">
-                    <div class="d-inline-block w-100" style="max-width: 260px;">
-                        {% if about.principal_image %}
-                            <img src="{{ about.principal_image.url }}" alt="Principal" class="img-fluid rounded-3" style="width: 100%; aspect-ratio: 1/1; object-fit: cover; box-shadow: 0 8px 25px rgba(0,0,0,0.08);">
-                        {% else %}
-                            <img src="{% static 'images/about/school-about.jpg' %}" alt="Default Principal" class="img-fluid rounded-3" style="width: 100%; aspect-ratio: 1/1; object-fit: cover; box-shadow: 0 8px 25px rgba(0,0,0,0.08);">
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-8">
-                    <span class="text-uppercase fw-bold d-block mb-1" style="color: #0d2c54; letter-spacing: 1px; font-size: 0.8rem;">Leadership Message</span>
-                    <h2 class="fw-bold mb-4" style="color: #0d2c54; font-size: 1.8rem;">Message from the Principal</h2>
-
-                    <div class="position-relative ps-4 mb-3">
-                        <i class="fa-solid fa-quote-left position-absolute top-0 start-0" style="color: rgba(13, 44, 84, 0.1); font-size: 1.6rem;"></i>
-                        <p class="text-secondary text-justify mb-0" style="line-height: 1.8; font-size: 1.05rem; font-style: italic;">
-                            "{{ about.principal_message|default:"Dear Parents, Students, and Visitors, welcome to our school. We believe that education is training the mind to think critically." }}"
+                    <div class="col-12 col-md-8">
+[8/2/2026 11:56 PM] P P: <span class="text-uppercase fw-bold d-block mb-1" style="color: #0d2c54; letter-spacing: 1px; font-size: 0.85rem;">Leadership Message</span>
+                        <h2 class="fw-bold mb-2" style="color: #0d2c54;">Message from the Principal</h2>
+                        <h6 class="fw-bold text-secondary mb-4">— {{ about.principal_name }}</h6>
+                        <p class="text-muted" style="line-height: 1.8; text-align: justify; white-space: pre-line;">
+                            {{ about.principal_message }}
                         </p>
                     </div>
-
-                    <h5 class="fw-bold mb-0 mt-3" style="color: #0d2c54; font-size: 1.15rem;">
-                        {{ about.principal_name|default:"Head of School / Principal" }}
-                    </h5>
-                    <small class="text-muted fw-medium">Kan Zun Ahin Private High School</small>
                 </div>
-
             </div>
+        </section>
+        {% endif %}
+
+    {% else %}
+    <section class="container d-flex align-items-center justify-content-center" style="min-height: 55vh;">
+        <div class="text-center p-5 rounded-4 bg-white border shadow-sm" style="max-width: 650px;">
+            <div class="mb-4 text-primary d-inline-block p-4 rounded-circle" style="background-color: rgba(13, 44, 84, 0.05);">
+                <i class="fa-solid fa-school-flag fs-1" style="color: #0d2c54;"></i>
+            </div>
+            <h2 class="fw-bold mb-3" style="color: #0d2c54;">Welcome to Our School</h2>
+            <p class="text-muted mb-0" style="line-height: 1.8;">
+                Thank you for visiting! Our school history, mission statements, and official messages are currently being updated by the administration. Please check back shortly to learn more about our vibrant academic community and core values.
+            </p>
         </div>
     </section>
+    {% endif %}
 
 </main>
 {% endblock %}

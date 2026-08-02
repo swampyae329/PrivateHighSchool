@@ -1,4 +1,22 @@
 {% load static %}
+<style>
+    /* Base link color */
+    .custom-link {
+      color: #ffffff;        /* Normal color (Orange-Red) */
+      text-decoration: none; /* Removes the underline */
+    }
+
+    /* Mouse hover color */
+    .custom-link:hover {
+      color: #f88705;        /* Hover color (Blue) */
+      text-decoration: underline;
+    }
+
+    /* Click / active color */
+    .custom-link:active {
+      color: #f3e186;        /* Click color (Green) */
+    }
+  </style>
 <footer class="school-footer">
 
     <div class="container">
@@ -23,13 +41,26 @@
 
                     <div class="footer-social">
 
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-
-                        <a href="#"><i class="fab fa-youtube"></i></a>
-
-                        <a href="#"><i class="fab fa-telegram"></i></a>
-
-                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        {% if school_info.facebook_url %}
+                        <a href="{{ school_info.facebook_url }}" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        {% endif %}
+                        {% if school_info.youtube_url %}
+                        <a href="{{ school_info.youtube_url }}" target="_blank" rel="noopener noreferrer">
+                             <i class="fab fa-youtube"></i>
+                        </a>
+                        {% endif %}
+                        {% if school_info.telegram_url %}
+                         <a href="{{ school_info.telegram_url }}" target="_blank" rel="noopener noreferrer">
+                             <i class="fab fa-telegram"></i>
+                         </a>
+                        {% endif %}
+                        {% if school_info.instagram_url %}
+                        <a href="{{ school_info.instagram_url }} " target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        {% endif %}
 
                     </div>
 
@@ -92,26 +123,42 @@
                     <h5>Contact Us</h5>
 
                     <ul class="footer-contact">
-
+                        {% if school_info.address_details  %}
                         <li>
+                            {% if school_info.location_url %}
+                                 <a href="{{ school_info.location_url }} " class="custom-link" target="_blank" rel="noopener noreferrer">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                     {{ school_info.address_details }}
+                                 </a>
+                            {% else %}
                             <i class="fa-solid fa-location-dot"></i>
-                            Yangon, Myanmar
+                            {{ school_info.address_details }}
+                            {% endif %}
                         </li>
-
+                        {% endif %}
+                        {% if school_info.primary_phone %}
                         <li>
-                            <i class="fa-solid fa-phone"></i>
-                            +95 9 123 456 789
-                        </li>
+                            <a href="tel: {{ school_info.primary_phone }}" class="custom-link" target="_blank" rel="noopener noreferrer">
+                                <i class="fa-solid fa-phone"></i>
 
+                            {{ school_info.primary_phone }}
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if school_info.email %}
                         <li>
-                            <i class="fa-solid fa-envelope"></i>
-                            info@privatehighschool.edu.mm
+                            <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{school_info.email}}" class="custom-link" target="_blank" rel="noopener noreferrer" >
+                                <i class="fa-solid fa-envelope"></i>
+                            {{ school_info.email }}
+                            </a>
                         </li>
-
+                        {% endif %}
+                        {% if school_info.school_hours %}
                         <li>
                             <i class="fa-solid fa-clock"></i>
-                            Mon - Fri (8:00 AM - 4:00 PM)
+                            {{ school_info.school_hours }}
                         </li>
+                        {% endif %}
 
                     </ul>
 

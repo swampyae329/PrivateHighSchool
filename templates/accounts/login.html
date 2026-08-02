@@ -1,10 +1,18 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+<form method="POST" action="{% url 'login' %}" class="p-4 bg-white rounded-4 shadow-sm">
+    {% csrf_token %}
+    <h4 class="fw-bold mb-3" style="color: #0d2c54;">Faculty Login</h4>
 
-</body>
-</html>
+    <div class="mb-3">
+        <label class="form-label fw-bold small text-secondary">Gmail / Email Address</label>
+        <input type="email" name="email" class="form-control rounded-3" required placeholder="teacher@gmail.com">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold small text-secondary">Password</label>
+        <input type="password" name="password" class="form-control rounded-3" required placeholder="••••••••">
+    </div>
+
+    <button type="submit" class="btn text-white w-100 fw-bold rounded-3" style="background-color: #0d2c54;">
+        <i class="fa-solid fa-paper-plane me-1"></i> Send Login OTP
+    </button>
+</form>

@@ -2,7 +2,7 @@ from django.db import models
 from django.core.validators import FileExtensionValidator, RegexValidator
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
-
+from django.conf import settings
 # --- File upload paths helper functions ---
 def school_logo_path(instance, filename):
     ext = filename.split('.')[-1]
@@ -121,6 +121,21 @@ class PrivateHighSchool(models.Model):
         verbose_name=_("Detailed Address"),
         help_text=_("Street name, Quarter, Ward details")
     )
+    location_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name=_("Google Map url"),
+        help_text=_("e.g., https://www.google.map"),
+        validators=[
+            RegexValidator(
+                regex=r"^(https?://)?(www\.)?(google\.com/maps|maps\.google\.com|goo\.gl/maps|maps\.app\.goo\.gl)/.+$",
+                message=_(
+                    "Must be a valid Google Maps URL (e.g., https://maps.google.com/?q=... or https://maps.app.goo.gl/...)"
+                    )
+                )
+
+        ]
+    )
 
     # --- Contact Details ---
     phone_regex = RegexValidator(
@@ -130,6 +145,10 @@ class PrivateHighSchool(models.Model):
     primary_phone = models.CharField(validators=[phone_regex], max_length=15, verbose_name=_("Primary Phone"))
     email = models.EmailField(blank=True, verbose_name=_("Official Email Address"))
     website = models.URLField(blank=True, verbose_name=_("Website URL"))
+    school_hours =models.TextField(
+        blank=True,
+        help_text=_("Example:\nMon-Fri: 8:00 AM - 4:00 PM\nSat: 8:00 AM - 12:00 PM\nSun: Closed")
+    )
 
     # --- Social Media Links ---
     facebook_url = models.URLField(
@@ -218,13 +237,19 @@ class PrivateHighSchool(models.Model):
 
 
 class AboutPage(models.Model):
-    title = models.CharField(max_length=200, default="About Our School", verbose_name="Page Title")
-    story = models.TextField(help_text="ကျောင်းသမိုင်းကြောင်း/အကျဉ်းချုပ်", verbose_name="School History")
-    vision = models.TextField(help_text="Our Vision", verbose_name="Our Vision")
-    mission = models.TextField(help_text="Our Mission", verbose_name="Our Mission")
-    principal_name = models.CharField(max_length=150, default="Head of School / Principal", verbose_name="Principal Name")
-    principal_message = models.TextField(help_text="ကျောင်းအုပ်ကြီး၏ သဝဏ်လွှာ", verbose_name="Principal Message")
-    principal_image = models.ImageField(upload_to='about/', blank=True, null=True, help_text="ကျောင်းအုပ်ကြီးဓာတ်ပုံ", verbose_name="Principal Image")
+    title = models.CharField(max_length=255, blank=True, null=True)
+    story = models.TextField(blank=True, null=True)
+    vision = models.TextField(blank=True, null=True) # 👈 ဤနေရာတွင် blank, null တိုးပေးပါ
+    mission = models.TextField(blank=True, null=True) # 👈 ဤနေရာတွင် blank, null တိုးပေးပါ
+    principal_name = models.CharField(max_length=255, blank=True, null=True)
+    principal_image = models.ImageField(upload_to='about/', blank=True, null=True)
+    principal_message = models.TextField(blank=True, null=True)
+    class Meta:
+        verbose_name = "About Page Content"
+        verbose_name_plural = "About Page Contents"
+
+    def str(self):
+        return self.title if self.title else "School About Page Configuration"
 
     class Meta:
         verbose_name = "About Page Content"
@@ -281,6 +306,7 @@ class StudentApplication(models.Model):
 # 2. Academic System Models
 # =========================================================================
 
+
 class Subject(models.Model):
     name = models.CharField(max_length=100)
     code = models.CharField(max_length=10, unique=True)
@@ -288,8 +314,15 @@ class Subject(models.Model):
     def str(self):
         return self.name
 
-
 class Teacher(models.Model):
+    # 🌟 User နေရာတွင် settings.AUTH_USER_MODEL သို လမ်းကြောင်းပြောင်းလိုက်ပါပြီ
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='teacher_profile'
+    )
     name = models.CharField(max_length=100)
     bio = models.TextField(blank=True, null=True)
     image = models.ImageField(upload_to='teachers/', blank=True, null=True)
@@ -303,7 +336,7 @@ class Classroom(models.Model):
     name = models.CharField(max_length=50)
     room_number = models.CharField(max_length=20, blank=True, null=True)
 
-    def str(self):
+    def str(self): # ✅ Fixed str
         return self.name
 
 
@@ -313,12 +346,11 @@ class ClassAssignment(models.Model):
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     academic_year = models.CharField(max_length=20, default="2026-2027")
 
-    def str(self):
+    def str(self): # ✅ Fixed str
         return f"{self.teacher.name} -> {self.classroom.name} ({self.subject.name})"
 
     class Meta:
         unique_together = ('teacher', 'classroom', 'subject', 'academic_year')
-
 
 # 3. School Events & News Announcements Model
 # =========================================================================

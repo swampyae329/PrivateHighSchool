@@ -1,0 +1,48 @@
+<div class="tab-pane fade" id="assignments-pane" role="tabpanel">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold m-0" style="color: #0d2c54;">Academic Class Distribution Matrix (Departments)</h5>
+        <div>
+            <button class="btn btn-sm btn-outline-dark fw-bold me-2 rounded-3" data-bs-toggle="modal" data-bs-target="#addClassroomModal">
+                <i class="fa-solid fa-square-plus me-1"></i> Add Classroom
+            </button>
+            <button class="btn btn-sm btn-outline-primary fw-bold rounded-3" data-bs-toggle="modal" data-bs-target="#addSubjectModal">
+                <i class="fa-solid fa-book-medical me-1"></i> Add Subject
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle border-top">
+            <thead class="table-light">
+                <tr>
+                    <th>Assigned Faculty Teacher</th>
+                    <th>Classroom Section</th>
+                    <th>Assigned Subject / Course</th>
+                    <th>Academic Period</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td class="fw-bold text-dark">
+                        <i class="fa-solid fa-chalkboard-user me-2 text-secondary"></i>{{ assignment.teacher.name }}
+                    </td>
+                    <td>
+                        <span class="badge bg-dark px-3 py-1.5 fw-bold rounded-2">
+                            <i class="fa-solid fa-school me-1"></i>{{ assignment.classroom.name }}
+                        </span>
+                    </td>
+                    <td class="text-primary fw-semibold fs-6">
+                        <i class="fa-solid fa-book-open me-2 text-primary-subtle"></i>{{ assignment.subject.name }}
+                    </td>
+                    <td class="text-muted small">
+                        <i class="fa-regular fa-clock me-1"></i>{{ assignment.academic_year }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted p-4">No active assignments set. Click "Assign Course" above to link faculty to classes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

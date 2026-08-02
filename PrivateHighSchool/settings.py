@@ -38,7 +38,7 @@ ALLOWED_HOSTS = []
 # Custom User Model
 # -----------------------------------------------------------------------------
 # Format: 'app_name.ModelName'
-AUTH_USER_MODEL = 'admin_dashboard.CustomUser'
+AUTH_USER_MODEL = 'accounts.CustomUser'
 
 # -----------------------------------------------------------------------------
 # Application Definition

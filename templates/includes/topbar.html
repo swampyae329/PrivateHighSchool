@@ -1,43 +1,72 @@
 {% load static %}
+<style>
+    /* Base link color */
+    .custom-link {
+      color: #ffffff;        /* Normal color (Orange-Red) */
+      text-decoration: none; /* Removes the underline */
+    }
+
+    /* Mouse hover color */
+    .custom-link:hover {
+      color: #f88705;        /* Hover color (Blue) */
+      text-decoration: underline;
+    }
+
+    /* Click / active color */
+    .custom-link:active {
+      color: #f3e186;        /* Click color (Green) */
+    }
+  </style>
 <div class="top-bar">
     <div class="container">
 
         <div class="topbar-left">
-
+            {% if school_info.primary_phone %}
             <div class="top-item">
+                <a href="tel: {{ school_info.primary_phone }}" class="custom-link" target="_blank" rel="noopener noreferrer">
                 <i class="fa-solid fa-phone"></i>
-                <span>+95 9 123 456 789</span>
+                <span>
+                    {{ school_info.primary_phone|linebreaksbr }}
+                </span>
+                </a>
             </div>
+            {% endif %}
 
+            {% if school_info.email %}
             <div class="top-item">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to={{school_info.email}}" class="custom-link" target="_blank" rel="noopener noreferrer" >
                 <i class="fa-solid fa-envelope"></i>
-                <span>info@privatehighschool.edu.mm</span>
-            </div>
 
-            <div class="top-item d-none d-lg-flex">
-                <i class="fa-solid fa-clock"></i>
-                <span>Mon - Fri : 8:00 AM - 4:00 PM</span>
+                <span>{{ school_info.email }}</span>
+                </a>
             </div>
+            {% endif %}
+
+
 
         </div>
 
         <div class="topbar-right">
-
-            <a href="#">
+            {% if school_info.facebook_url %}
+            <a href="{{ school_info.facebook_url }}" target="_blank" rel="noopener noreferrer">
                 <i class="fab fa-facebook-f"></i>
             </a>
-
-            <a href="#">
+            {% endif %}
+            {% if school_info.youtube_url %}
+            <a href="{{ school_info.youtube_url }}" target="_blank" rel="noopener noreferrer">
                 <i class="fab fa-youtube"></i>
             </a>
-
-            <a href="#">
+            {% endif %}
+            {% if school_info.telegram_url %}
+            <a href="{{ school_info.telegram_url }}" target="_blank" rel="noopener noreferrer">
                 <i class="fab fa-telegram"></i>
             </a>
-
-            <a href="#">
+            {% endif %}
+            {% if school_info.instagram_url %}
+            <a href="{{ school_info.instagram_url }} " target="_blank" rel="noopener noreferrer">
                 <i class="fab fa-instagram"></i>
             </a>
+            {% endif %}
 
         </div>
 

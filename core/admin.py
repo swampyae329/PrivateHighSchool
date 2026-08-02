@@ -21,16 +21,34 @@ class PrivateHighSchoolAdmin(admin.ModelAdmin):
             'description': _("Uploaded assets will be standardized automatically.")
         }),
         (_("MOE Regulatory Compliance"), {
-            'fields': ('moe_registration_number', 'license_issued_date', 'license_expiry_date',
-                       'is_active_registration'),
+            'fields': (
+                'moe_registration_number',
+                'license_issued_date',
+                'license_expiry_date',
+                'is_active_registration'
+            ),
             'classes': ('collapse',),
         }),
         (_("Educational Structure (KG+12)"), {
-            'fields': ('curriculum_type', 'offers_grade_10', 'offers_grade_11', 'offers_grade_12',
-                       'has_boarding_hostel'),
+            'fields': (
+                'curriculum_type',
+                'offers_grade_10',
+                'offers_grade_11',
+                'offers_grade_12',
+                'has_boarding_hostel'
+            ),
         }),
         (_("Location & Contact"), {
-            'fields': ('region_state', 'township', 'address_details', 'primary_phone', 'email', 'website'),
+            'fields': ('region_state', 'township', 'address_details','location_url', 'primary_phone', 'email', 'website', 'school_hours'),
+        }),
+        (_("Social Media Presence"), {
+            'fields': (
+                'facebook_url',
+                'youtube_url',
+                'instagram_url',
+                'telegram_url',
+            ),
+            'classes': ('collapse',),  # Kept collapsible to preserve a clean single-page admin layout
         }),
         (_("System Metadata"), {
             'fields': ('created_at', 'updated_at'),
@@ -58,8 +76,6 @@ class PrivateHighSchoolAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
-
-
 # =========================================================================
 # 2. About Page Admin Configuration
 # =========================================================================

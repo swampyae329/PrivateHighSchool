@@ -13,6 +13,7 @@ from .models import (
     AdmissionApplication,
     EmailOTP,
 )
+from core.models import PrivateHighSchool
 from .forms import StudentApplicationForm, OTPVerifyForm
 
 
@@ -96,6 +97,7 @@ def send_otp_email(recipient_email, otp_code, purpose):
     )
 
 def index(request):
+    school_info = PrivateHighSchool.objects.first()
     hero = HeroSection.objects.first()
     requirements = AdmissionRequirement.objects.all()
     important_notices = ImportantNotice.objects.all()
@@ -145,6 +147,7 @@ def index(request):
         "notices": notices,
         "faqs": faqs,
         "form": form,
+        "school_info": school_info,
     }
 
     return render(request, "admissions/index.html", context)
