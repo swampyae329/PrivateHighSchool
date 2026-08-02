@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
-from core.models import AboutPage, StudentApplication, Teacher, Classroom, Subject, ClassAssignment,SchoolEvent
+from core.models import AboutPage, StudentApplication, Teacher, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool
 
 
 # Create your views here.
@@ -16,6 +16,7 @@ from core.models import AboutPage, StudentApplication, Teacher, Classroom, Subje
 def admin_dashboard(request):
 
     # Fetch Data QuerySets for Management Tables & Dropdowns
+    school_info = PrivateHighSchool.objects.first()
     teachers = Teacher.objects.all()
     subjects = Subject.objects.all()
     classrooms = Classroom.objects.all()
@@ -33,6 +34,7 @@ def admin_dashboard(request):
         'recent_applications': recent_applications,
         'events': all_events,
         'about_data': about_data,
+        'school_info': school_info,
     }
     return render(request, 'admin_dashboard/dashboard.html', context)
 
@@ -106,8 +108,9 @@ def add_event_dashboard(request):
 
 # Add this new function at the very bottom of core/views.py
 def event_list(request):
+    school_info = SchoolEvent.objects.first()
     active_events = SchoolEvent.objects.filter(is_active=True).order_by('-event_date')
-    return render(request, 'core/event.html', {'events': active_events})
+    return render(request, 'core/event.html', {'school_info': school_info,'events': active_events })
 
 def update_about_dashboard(request):
     if request.method == 'POST':

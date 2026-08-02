@@ -121,6 +121,21 @@ class PrivateHighSchool(models.Model):
         verbose_name=_("Detailed Address"),
         help_text=_("Street name, Quarter, Ward details")
     )
+    location_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name=_("Google Map url"),
+        help_text=_("e.g., https://www.google.map"),
+        validators=[
+            RegexValidator(
+                regex=r"^(https?://)?(www\.)?(google\.com/maps|maps\.google\.com|goo\.gl/maps|maps\.app\.goo\.gl)/.+$",
+                message=_(
+                    "Must be a valid Google Maps URL (e.g., https://maps.google.com/?q=... or https://maps.app.goo.gl/...)"
+                    )
+                )
+
+        ]
+    )
 
     # --- Contact Details ---
     phone_regex = RegexValidator(
@@ -130,6 +145,10 @@ class PrivateHighSchool(models.Model):
     primary_phone = models.CharField(validators=[phone_regex], max_length=15, verbose_name=_("Primary Phone"))
     email = models.EmailField(blank=True, verbose_name=_("Official Email Address"))
     website = models.URLField(blank=True, verbose_name=_("Website URL"))
+    school_hours =models.TextField(
+        blank=True,
+        help_text=_("Example:\nMon-Fri: 8:00 AM - 4:00 PM\nSat: 8:00 AM - 12:00 PM\nSun: Closed")
+    )
 
     # --- Social Media Links ---
     facebook_url = models.URLField(
