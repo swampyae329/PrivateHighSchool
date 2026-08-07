@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from .models import (
     PrivateHighSchool, AboutPage, StudentApplication,
-    Subject, Teacher, Classroom, ClassAssignment
+    Subject, Classroom, ClassAssignment
 )
 
 # =========================================================================
@@ -128,11 +128,7 @@ class SubjectAdmin(admin.ModelAdmin):
     search_fields = ('name', 'code')
 
 
-@admin.register(Teacher)
-class TeacherAdmin(admin.ModelAdmin):
-    list_display = ('name', 'is_active')
-    list_filter = ('is_active',)
-    search_fields = ('name',)
+
 
 
 @admin.register(Classroom)

@@ -1,6 +1,8 @@
 import os
 import random
-from datetime import timezone, timedelta
+from datetime import timedelta
+
+from django.utils import timezone
 
 from django.db import models
 from django.contrib.auth.models import AbstractUser

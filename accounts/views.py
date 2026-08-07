@@ -3,8 +3,11 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.contrib.auth import get_user_model
+from core.models import PrivateHighSchool
+
 
 User = get_user_model()
+school_info = PrivateHighSchool.objects.first()
 
 
 # --- STEP 1: Email + Password Login ---
@@ -24,7 +27,7 @@ def login_view(request):
             return render(request, 'accounts/login.html')
 
         # Authenticate username/email & password
-        user = authenticate(request, username=user_obj.username, password=password)
+        user = authenticate(request, username=email, password=password)
 
         if user is not None:
             if not user.is_active:
@@ -55,7 +58,7 @@ def login_view(request):
         else:
             messages.error(request, 'Invalid email or password.')
 
-    return render(request, 'accounts/login.html')
+    return render(request, 'accounts/login.html',{'school_info':school_info})
 
 
 # --- STEP 2: Verify Gmail OTP ---
@@ -86,11 +89,12 @@ def verify_otp_view(request):
             # Redirect based on role
             if user.role == 'TEACHER':
                 return redirect('teacher_dashboard')
-            return redirect('admin_dashboard')
+            if user.role == 'SUPER_ADMIN':
+                return redirect('admin_dashboard')
         else:
             messages.error(request, 'Invalid or expired OTP code. Please try again.')
 
-    return render(request, 'accounts/verify_otp.html', {'user_email': user.email})
+    return render(request, 'accounts/verify_otp.html', {'user_email': user.email,'school_info':school_info})
 
 
 # --- LOGOUT ---

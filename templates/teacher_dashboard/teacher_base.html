@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Teacher Portal{% endblock %} - School SIS</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f6f9;
+            overflow-x: hidden;
+        }
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #0d2c54;
+            color: #ffffff;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.75);
+            padding: 12px 20px;
+            margin: 4px 15px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        .sidebar .nav-link.active {
+            background-color: #f4b41a;
+            color: #0d2c54;
+            font-weight: 700;
+        }
+        /* Main Content Wrapper */
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+            padding: 20px 30px;
+        }
+        .top-navbar {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 12px 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+            margin-bottom: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar d-flex flex-column justify-content-between py-3">
+        <div>
+            <div class="px-4 py-3 mb-3 border-bottom border-white-10">
+                <h5 class="fw-bold m-0 text-white d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-warning fs-4"></i> Teacher Portal
+                </h5>
+            </div>
+
+            <nav class="nav flex-column">
+                <a class="nav-link {% if request.resolver_match.url_name == 'teacher_dashboard' %}active{% endif %}" href="{% url 'teacher_dashboard' %}">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'teacher_profile' %}active{% endif %}" href="{% url 'teacher_profile' %}">
+                    <i class="fa-solid fa-id-card"></i> My Profile
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'teacher_classes' %}active{% endif %}" href="{% url 'teacher_classes' %}">
+                    <i class="fa-solid fa-chalkboard"></i> Class Allocations
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'add_event_submission' %}active{% endif %}" href="{% url 'add_event_submission' %}">
+                    <i class="fa-solid fa-bullhorn"></i> Submit News/Event
+                </a>
+                <a class="nav-link {% if request.resolver_match.url_name == 'submission_history' %}active{% endif %}" href="{% url 'submission_history' %}">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Submission History
+                </a>
+            </nav>
+        </div>
+
+        <div class="px-3">
+            <a href="{% url 'home' %}" class="btn btn-outline-light w-100 rounded-3 text-start px-3">
+                <i class="fa-solid fa-house me-2"></i> Main Website
+            </a>
+        </div>
+    </aside>
+    <main class="main-content">
+        <div class="top-navbar d-flex justify-content-between align-items-center border">
+            <span class="fw-semibold text-secondary">
+                <i class="fa-regular fa-calendar-check me-2"></i>Academic Session 2026-2027
+            </span>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-end lh-1">
+                    <span class="fw-bold d-block text-dark">{{ request.user.teacher_profile.name|default:request.user.username }}</span>
+                    <small class="text-muted">Faculty Member</small>
+                </div>
+                <div class="rounded-circle overflow-hidden border shadow-sm" style="width: 42px; height: 42px;">
+                    {% if request.user.teacher_profile.image %}
+                        <img src="{{ request.user.teacher_profile.image.url }}" class="w-100 h-100 object-fit-cover">
+                    {% else %}
+                        <div class="bg-dark text-white w-100 h-100 d-flex align-items-center justify-content-center">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

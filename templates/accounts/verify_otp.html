@@ -1,18 +1,117 @@
-<form method="POST" action="{% url 'verify_otp' %}" class="p-4 bg-white rounded-4 shadow-sm text-center">
-    {% csrf_token %}
-    <div class="mb-3 text-primary">
-        <i class="fa-solid fa-envelope-circle-check fs-1"></i>
-    </div>
-    <h4 class="fw-bold mb-1" style="color: #0d2c54;">Enter Gmail OTP</h4>
-    <p class="text-muted small mb-4">We sent a 6-digit code to <strong>{{ user_email }}</strong></p>
+{% extends "base.html" %}
+{% load static %}
 
-    <div class="mb-4">
-        <input type="text" name="otp_code" class="form-control form-control-lg text-center rounded-3 fw-bold tracking-widest"
-               maxlength="6" placeholder="123456" required autofocus style="letter-spacing: 0.5rem; font-size: 1.5rem;">
-    </div>
+{% block title %}Verify OTP{% endblock %}
 
-    <button type="submit" class="btn btn-primary w-100 fw-bold rounded-3 py-2 mb-2">
-        <i class="fa-solid fa-shield-check me-1"></i> Verify & Access Portal
-    </button>
-    <a href="{% url 'login' %}" class="text-muted small text-decoration-none">Back to Login</a>
-</form>
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center align-items-center min-vh-100-style">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+
+            <!-- OTP Box Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <!-- Matching Top Accent Bar -->
+                <div style="height: 5px; background-color: #0d2c54;"></div>
+
+                <div class="card-body p-4 p-sm-5 text-center">
+
+                    <!-- Header Icon & Title -->
+                    <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3 p-3" style="width: 64px; height: 64px;">
+                        <i class="fa-solid fa-envelope-circle-check fa-xl" style="color: #0d2c54;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1" style="color: #0d2c54;">Enter Gmail OTP</h4>
+                    <p class="text-muted small mb-4">
+                        We sent a 6-digit code to <br>
+                        <strong class="text-dark">{{ user_email }}</strong>
+                    </p>
+
+                    <!-- Form -->
+                    <form method="POST" action="{% url 'verify_otp' %}" novalidate>
+                        {% csrf_token %}
+
+                        <!-- OTP Input Field -->
+                        <div class="mb-4">
+                            <label for="id_otp_code" class="form-label visually-hidden">OTP Code</label>
+                            <input
+                                type="text"
+                                id="id_otp_code"
+                                name="otp_code"
+                                class="form-control form-control-lg text-center rounded-3 fw-bold otp-input py-3"
+                                maxlength="6"
+                                placeholder="• • • • • •"
+                                pattern="\d{6}"
+                                inputmode="numeric"
+                                required
+                                autofocus
+                                autocomplete="one-time-code"
+                            >
+                            <div class="form-text small text-muted mt-2">
+                                <i class="fa-regular fa-clock me-1"></i> Code expires in 5 minutes
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn text-white w-100 fw-bold rounded-3 py-2 shadow-sm d-flex align-items-center justify-content-center gap-2 custom-btn mb-3">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Verify & Access Portal</span>
+                        </button>
+
+                        <!-- Back Link -->
+                        <a href="{% url 'login' %}" class="text-muted small text-decoration-none d-inline-flex align-items-center gap-1 hover-back">
+                            <i class="fa-solid fa-arrow-left fa-xs"></i> Back to Login
+                        </a>
+                    </form>
+
+                </div>
+
+                <!-- Footer Note -->
+                <div class="card-footer bg-light border-0 py-3 text-center">
+                    <small class="text-muted">
+                        Didn't receive the email? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none" style="color: #0d2c54;">Resend Code</a>
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Spaced OTP Input Styling */
+    .otp-input {
+        letter-spacing: 0.6rem;
+        font-size: 1.75rem;
+        background-color: #f8f9fa;
+        border: 2px solid #e9ecef;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .otp-input:focus {
+        background-color: #ffffff;
+        border-color: #0d2c54;
+        box-shadow: 0 0 0 0.25rem rgba(13, 44, 84, 0.15);
+    }
+
+    /* Matching Primary Button Styling */
+    .custom-btn {
+        background-color: #0d2c54;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .custom-btn:hover {
+        background-color: #081d38;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(13, 44, 84, 0.25) !important;
+    }
+
+    .custom-btn:active {
+        transform: translateY(0);
+    }
+
+    .hover-back:hover {
+        color: #0d2c54 !important;
+    }
+</style>
+{% endblock %}

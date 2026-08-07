@@ -1,18 +1,127 @@
-<form method="POST" action="{% url 'login' %}" class="p-4 bg-white rounded-4 shadow-sm">
-    {% csrf_token %}
-    <h4 class="fw-bold mb-3" style="color: #0d2c54;">Faculty Login</h4>
+{% extends "base.html" %}
+{% load static %}
 
-    <div class="mb-3">
-        <label class="form-label fw-bold small text-secondary">Gmail / Email Address</label>
-        <input type="email" name="email" class="form-control rounded-3" required placeholder="teacher@gmail.com">
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center align-items-center min-vh-100-style">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+
+            <!-- Login Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <!-- Decorative Top Accent Line -->
+                <div style="height: 5px; background-color: #0d2c54;"></div>
+
+                <div class="card-body p-4 p-sm-5">
+
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3 p-3" style="width: 64px; height: 64px;">
+                            <i class="fa-solid fa-user-lock fa-xl" style="color: #0d2c54;"></i>
+                        </div>
+                        <h4 class="fw-bold m-0" style="color: #0d2c54;">Faculty Login</h4>
+                        <p class="text-muted small mt-1 mb-0">Enter your credentials to receive a login OTP</p>
+                    </div>
+
+                    <!-- Form -->
+                    <form method="POST" action="{% url 'login' %}" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Email Input -->
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label fw-semibold small text-secondary">
+                                Email Address
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted rounded-start-3">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </span>
+                                <input
+                                    type="email"
+                                    id="id_email"
+                                    name="email"
+                                    class="form-control bg-light border-start-0 rounded-end-3 py-2"
+                                    required
+                                    placeholder="teacher@gmail.com"
+                                    autocomplete="email"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Password Input -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="id_password" class="form-label fw-semibold small text-secondary mb-0">
+                                    Password
+                                </label>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted rounded-start-3">
+                                    <i class="fa-solid fa-lock"></i>
+                                </span>
+                                <input
+                                    type="password"
+                                    id="id_password"
+                                    name="password"
+                                    class="form-control bg-light border-start-0 rounded-end-3 py-2"
+                                    required
+                                    placeholder="••••••••"
+                                    autocomplete="current-password"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn text-white w-100 fw-bold rounded-3 py-2 shadow-sm d-flex align-items-center justify-content-center gap-2 custom-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Send Login OTP</span>
+                        </button>
+                    </form>
+
+                </div>
+
+                <!-- Footer Note -->
+                <div class="card-footer bg-light border-0 py-3 text-center">
+                    <small class="text-muted">
+                        <i class="fa-solid fa-shield-halved me-1 text-success"></i> Secured with Two-Factor Authentication
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label fw-bold small text-secondary">Password</label>
-        <input type="password" name="password" class="form-control rounded-3" required placeholder="••••••••">
-    </div>
+<style>
+    /* Focus & Hover states styling */
+    .input-group:focus-within .input-group-text {
+        border-color: #0d2c54;
+        background-color: #ffffff !important;
+        color: #0d2c54 !important;
+    }
 
-    <button type="submit" class="btn text-white w-100 fw-bold rounded-3" style="background-color: #0d2c54;">
-        <i class="fa-solid fa-paper-plane me-1"></i> Send Login OTP
-    </button>
-</form>
+    .input-group:focus-within .form-control {
+        border-color: #0d2c54;
+        background-color: #ffffff !important;
+        box-shadow: none;
+    }
+
+    .custom-btn {
+        background-color: #0d2c54;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .custom-btn:hover {
+        background-color: #081d38;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(13, 44, 84, 0.25) !important;
+    }
+
+    .custom-btn:active {
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}

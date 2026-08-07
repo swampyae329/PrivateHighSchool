@@ -16,4 +16,7 @@ urlpatterns = [
     path('teachers/edit/<int:teacher_id>/', views.edit_teacher_dashboard, name='edit_teacher_dashboard'),
     path('teachers/toggle-status/<int:teacher_id>/', views.toggle_teacher_status, name='toggle_teacher_status'),
     path('teachers/reset-password/<int:teacher_id>/', views.reset_teacher_password, name='reset_teacher_password'),
+    path('events/', views.event_approvals, name='event_approvals'),
+    path('events/approve/<int:event_id>/', views.approve_event, name='approve_event'),
+    path('events/reject/<int:event_id>/', views.reject_event, name='reject_event'),
 ]

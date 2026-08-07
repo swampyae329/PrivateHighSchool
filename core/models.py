@@ -314,22 +314,6 @@ class Subject(models.Model):
     def str(self):
         return self.name
 
-class Teacher(models.Model):
-    # 🌟 User နေရာတွင် settings.AUTH_USER_MODEL သို လမ်းကြောင်းပြောင်းလိုက်ပါပြီ
-    user = models.OneToOneField(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True,
-        related_name='teacher_profile'
-    )
-    name = models.CharField(max_length=100)
-    bio = models.TextField(blank=True, null=True)
-    image = models.ImageField(upload_to='teachers/', blank=True, null=True)
-    is_active = models.BooleanField(default=True)
-
-    def str(self):
-        return self.name
 
 
 class Classroom(models.Model):
@@ -341,7 +325,7 @@ class Classroom(models.Model):
 
 
 class ClassAssignment(models.Model):
-    teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE)
+    teacher = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     classroom = models.ForeignKey(Classroom, on_delete=models.CASCADE)
     subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
     academic_year = models.CharField(max_length=20, default="2026-2027")
@@ -351,16 +335,34 @@ class ClassAssignment(models.Model):
 
     class Meta:
         unique_together = ('teacher', 'classroom', 'subject', 'academic_year')
-
 # 3. School Events & News Announcements Model
 # =========================================================================
 class SchoolEvent(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending Approval'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+
     title = models.CharField(max_length=200)
     description = models.TextField()
     event_date = models.DateField()
     image = models.ImageField(upload_to='events/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    is_active = models.BooleanField(default=True)
 
-    def str(self):
+    # Foreign key referencing CustomUser dynamic model setting
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='school_events',  # Added related_name for easy reverse queries (e.g. user.school_events.all())
+    )
+
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default='approved'
+    )
+    admin_remark = models.TextField(blank=True, null=True)
+
+    def __str__(self):  # Fixed typo: double underscores (__str__) are required
         return self.title

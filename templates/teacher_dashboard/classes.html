@@ -1,0 +1,30 @@
+{% extends 'teacher_dashboard/teacher_base.html' %}
+
+{% block title %}Class Allocations{% endblock %}
+
+{% block content %}
+<div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+    <h5 class="fw-bold mb-1" style="color: #0d2c54;">My Assigned Departments & Teaching Classes</h5>
+    <p class="text-muted small mb-0">List of classes allocated to you by school administration.</p>
+</div>
+
+<div class="row g-3">
+    {% for assignment in assignments %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-top border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-dark px-3 py-1.5 rounded-2">{{ assignment.classroom.name }}</span>
+                    <small class="text-muted fw-bold">{{ assignment.academic_year }}</small>
+                </div>
+                <h5 class="fw-bold text-primary m-0 mb-1"><i class="fa-solid fa-book-open me-2"></i>{{ assignment.subject.name }}</h5>
+                <small class="text-secondary"><i class="fa-solid fa-door-open me-1"></i>Room: {{ assignment.classroom.room_number|default:"N/A" }}</small>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5 bg-white rounded-4 border">
+            <i class="fa-solid fa-folder-open fs-1 text-muted mb-2"></i>
+            <p class="text-muted m-0">No class allocations assigned to you yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'teacher_dashboard/teacher_base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
+            <div class="bg-dark p-0 position-relative" style="height: 100px; background-image: url('https://images.unsplash.com/photo-1596495573175-975ffac2e75e?q=80&w=600&auto=format&fit=crop'); background-size: cover; background-position: center;"></div>
+            <div class="card-body text-center p-4">
+                <div class="position-relative d-inline-block mb-3" style="margin-top: -50px;">
+                    {% if teacher.image %}
+                        <img src="{{ teacher.image.url }}" class="rounded-circle border border-4 border-white shadow" style="width: 90px; height: 90px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center border border-4 border-white shadow" style="width: 90px; height: 90px;">
+                            <i class="fa-solid fa-user-tie fs-2"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold m-0" style="color: #0d2c54;">{{ teacher.name|default:request.user.username }}</h5>
+                <p class="text-muted small mb-3">{{ request.user.email }}</p>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-bold">Active Faculty</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="bg-white p-4 rounded-4 shadow-sm border">
+            <h5 class="fw-bold mb-4" style="color: #0d2c54;"><i class="fa-solid fa-id-card me-2"></i>Edit Personal Info</h5>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-secondary">Full Name</label>
+                    <input type="text" name="name" class="form-control rounded-3" value="{{ teacher.name|default:'' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-secondary">Biography / Qualifications</label>
+                    <textarea name="bio" class="form-control rounded-3" rows="4" placeholder="Enter your academic details, experience...">{{ teacher.bio|default:'' }}</textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-secondary">Profile Avatar Photo</label>
+                    <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+                </div>
+                <button type="submit" class="btn text-white fw-bold px-4 rounded-3" style="background-color: #0d2c54;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

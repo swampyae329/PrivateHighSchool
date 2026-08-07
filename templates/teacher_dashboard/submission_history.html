@@ -1,0 +1,44 @@
+{% extends 'teacher_dashboard/teacher_base.html' %}
+
+{% block title %}Submission History{% endblock %}
+
+{% block content %}
+<div class="bg-white p-4 rounded-4 shadow-sm border">
+    <h5 class="fw-bold mb-3" style="color: #0d2c54;"><i class="fa-solid fa-clock-rotate-left me-2"></i>Submitted Events & Status Tracker</h5>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Scheduled Date</th>
+                    <th>Submitted On</th>
+                    <th>Status</th>
+                    <th>Admin Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td class="fw-bold text-dark">{{ event.title }}</td>
+                    <td><i class="fa-regular fa-calendar me-1 text-muted"></i>{{ event.event_date }}</td>
+                    <td class="text-muted small">{{ event.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if event.status == 'pending' %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1.5 rounded-pill fw-bold">⏳ Pending Review</span>
+                        {% elif event.status == 'approved' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-bold">🟢 Approved & Live</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 rounded-pill fw-bold">🔴 Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ event.admin_remark|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted p-4">No submissions record found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

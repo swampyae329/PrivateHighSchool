@@ -1,17 +1,19 @@
 import string
 import secrets
 
+from django.contrib.admindocs.utils import ROLES
 from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
-from core.models import AboutPage, StudentApplication, Teacher, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool
+from core.models import AboutPage, StudentApplication, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool
 from django.contrib.auth import get_user_model
 from django.db.models import Prefetch
 
 # Create your views here.
-
+Teacher = get_user_model()
+User = get_user_model()
 
 # =========================================================================
 # 2. Custom Admin Dashboard & Management Views
@@ -21,14 +23,18 @@ from django.db.models import Prefetch
 def admin_dashboard(request):
     # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
     school_info = PrivateHighSchool.objects.first()
-
-    # 🌟 Prefetch ကို direct သုံးထားပါတယ် (အရှေ့က models. ဆိုတာကို ဖြုတ်ပေးထားပါတယ်)
-    teachers = Teacher.objects.filter(is_active=True).prefetch_related(
+    teachers = Teacher.objects.filter(
+        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        is_active=True
+    ).prefetch_related(
         Prefetch(
-            'classassignment_set',  # Reverse relation name
+            'classassignment_set',
+            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
             queryset=ClassAssignment.objects.select_related('classroom', 'subject')
         )
     )
+
+
 
     subjects = Subject.objects.all()
     classrooms = Classroom.objects.all()
@@ -118,27 +124,25 @@ def generate_random_password(length=10):
     alphabet = string.ascii_letters + string.digits + "!@#$%^&*"
     return "".join(secrets.choice(alphabet) for _ in range(length))
 
-
 def edit_teacher_dashboard(request, teacher_id):
-    """📝 Edit Teacher Profile Details (Smart system that auto-creates an account if missing)"""
+    """📝 Edit Teacher Profile Details (Modifies CustomUser directly)"""
     if request.method == "POST":
-        # Select related user to optimize DB queries
+        # Fetch the teacher directly from the User model filtered by teacher role
         teacher = get_object_or_404(
-            Teacher.objects.select_related("user"), id=teacher_id
+            User, id=teacher_id, role=User.Role.TEACHER
         )
 
         # --- 1. Extract Form Data ---
         first_name = request.POST.get("first_name", "").strip()
         last_name = request.POST.get("last_name", "").strip()
 
-        # Fallback to single 'name' field if form uses full name
+        # Fallback if form sends a full name
         raw_name = request.POST.get("name", "").strip()
         if not first_name and raw_name:
             name_parts = raw_name.split(" ", 1)
             first_name = name_parts[0]
             last_name = name_parts[1] if len(name_parts) > 1 else ""
 
-        display_name = f"{first_name} {last_name}".strip() or raw_name or "Teacher"
         email = request.POST.get("email", "").strip()
         bio = request.POST.get("bio", "").strip() or None
         phone = request.POST.get("phone", "").strip() or None
@@ -159,117 +163,53 @@ def edit_teacher_dashboard(request, teacher_id):
         )
         is_email_verified = request.POST.get("is_email_verified") == "on"
 
-        profile_picture = request.FILES.get("profile_picture") or request.FILES.get(
-            "image"
-        )
+        profile_picture = request.FILES.get("profile_picture")
         contract_document = request.FILES.get("contract_document")
         custom_password = request.POST.get("password", "").strip()
 
         try:
             with transaction.atomic():
-                # --- 2. Auto-Create Account if Teacher Has No Associated User ---
-                if not teacher.user:
-                    if not email:
-                        # Auto-generate email based on teacher's name if empty
-                        slug_name = (
-                            display_name.lower()
-                            .replace(" ", "")
-                            .translate(str.maketrans("", "", string.punctuation))
-                        )
-                        email = f"{slug_name}@school.com"
-
-                    # Check for duplicate email before creation
-                    if User.objects.filter(email=email).exists():
-                        messages.error(
-                            request,
-                            f'Cannot auto-create account. Email "{email}" is already used by another user.',
-                        )
-                        return redirect("admin_dashboard")
-
-                    temp_password = (
-                        custom_password
-                        if custom_password
-                        else generate_random_password()
-                    )
-
-                    # Create user using CustomUserManager
-                    user_obj = User.objects.create_teacher(
-                        email=email,
-                        password=temp_password,
-                        first_name=first_name,
-                        last_name=last_name,
-                        bio=bio,
-                        phone=phone,
-                        nrc_number=nrc_number,
-                        passport_number=passport_number,
-                        date_of_birth=date_of_birth,
-                        permanent_address=permanent_address,
-                        emergency_contact_name=emergency_contact_name,
-                        emergency_contact_phone=emergency_contact_phone,
-                        date_joined_organization=date_joined_organization,
-                        is_email_verified=is_email_verified,
-                        profile_picture=profile_picture,
-                        contract_document=contract_document,
-                    )
-
-                    teacher.user = user_obj
-                    messages.info(
+                # --- 2. Email Uniqueness Check ---
+                if (
+                    email
+                    and User.objects.filter(email=email)
+                    .exclude(id=teacher.id)
+                    .exists()
+                ):
+                    messages.error(
                         request,
-                        f'🔑 Portal Account Auto-Created for {display_name} -> Email: {email} | Password: {temp_password}',
+                        f'Email address "{email}" is already in use by another user.',
                     )
+                    return redirect("admin_dashboard")
 
-                # --- 3. Update Existing User Account ---
-                else:
-                    user = teacher.user
+                # --- 3. Update CustomUser Fields ---
+                if email:
+                    teacher.email = email
+                teacher.first_name = first_name
+                teacher.last_name = last_name
 
-                    # Unique email check excluding current user
-                    if (
-                        email
-                        and User.objects.filter(email=email)
-                        .exclude(id=user.id)
-                        .exists()
-                    ):
-                        messages.error(
-                            request,
-                            f'Email address "{email}" is already in use by another user.',
-                        )
-                        return redirect("admin_dashboard")
+                if custom_password:
+                    teacher.set_password(custom_password)
 
-                    if email:
-                        user.email = email
-                    user.first_name = first_name
-                    user.last_name = last_name
-
-                    if custom_password:
-                        user.set_password(custom_password)
-
-                    # Sync all user fields
-                    user.bio = bio
-                    user.phone = phone
-                    user.nrc_number = nrc_number
-                    user.passport_number = passport_number
-                    user.date_of_birth = date_of_birth
-                    user.permanent_address = permanent_address
-                    user.emergency_contact_name = emergency_contact_name
-                    user.emergency_contact_phone = emergency_contact_phone
-                    user.date_joined_organization = date_joined_organization
-                    user.is_email_verified = is_email_verified
-
-                    if profile_picture:
-                        user.profile_picture = profile_picture
-                    if contract_document:
-                        user.contract_document = contract_document
-
-                    user.save()
-
-                # --- 4. Sync Legacy Teacher Model Fields ---
-                teacher.name = display_name
                 teacher.bio = bio
+                teacher.phone = phone
+                teacher.nrc_number = nrc_number
+                teacher.passport_number = passport_number
+                teacher.date_of_birth = date_of_birth
+                teacher.permanent_address = permanent_address
+                teacher.emergency_contact_name = emergency_contact_name
+                teacher.emergency_contact_phone = emergency_contact_phone
+                teacher.date_joined_organization = date_joined_organization
+                teacher.is_email_verified = is_email_verified
+
                 if profile_picture:
-                    teacher.image = profile_picture
+                    teacher.profile_picture = profile_picture
+                if contract_document:
+                    teacher.contract_document = contract_document
 
                 teacher.save()
 
+            display_name = teacher.get_full_name() or teacher.email
             messages.success(
                 request,
                 f'Faculty profile for "{display_name}" updated successfully!',
@@ -281,38 +221,41 @@ def edit_teacher_dashboard(request, teacher_id):
             )
 
     return redirect("admin_dashboard")
+
+
 # 🔄 Toggle Teacher Duty Status (Active <-> Inactive)
 def toggle_teacher_status(request, teacher_id):
-    teacher = get_object_or_404(Teacher, id=teacher_id)
-    teacher.is_active = not teacher.is_active  # True ဖြစ်ရင် False ပြောင်း၊ False ဖြစ်ရင် True ပြောင်း
+    teacher = get_object_or_404(User, id=teacher_id, role=User.Role.TEACHER)
+    teacher.is_active = not teacher.is_active
     teacher.save()
 
-    status_str = "Returned to Active Duty" if teacher.is_active else "Set to Inactive (Suspended)"
-    messages.warning(request, f'Status of "{teacher.name}" changed to {status_str}.')
-    return redirect('admin_dashboard')
+    display_name = teacher.get_full_name() or teacher.email
+    status_str = (
+        "Returned to Active Duty"
+        if teacher.is_active
+        else "Set to Inactive (Suspended)"
+    )
+    messages.warning(
+        request, f'Status of "{display_name}" changed to {status_str}.'
+    )
+    return redirect("admin_dashboard")
 
 
-# 🔑 Reset Teacher Password to Default (Teacher@2026)
+# 🔑 Reset Teacher Password to Default / Random
 def reset_teacher_password(request, teacher_id):
-    teacher = get_object_or_404(Teacher, id=teacher_id)
+    teacher = get_object_or_404(User, id=teacher_id, role=User.Role.TEACHER)
 
-    if teacher.user:
-        user_obj = teacher.user
-        # 🎲 🌟 Reset ချသည့်အခါတိုင်းလည်း Random Password အသစ်ပြောင်းပေးခြင်း
-        new_random_password = generate_random_password()
+    new_random_password = generate_random_password()
+    teacher.set_password(new_random_password)
+    teacher.save()
 
-        user_obj.set_password(new_random_password)
-        user_obj.save()
+    display_name = teacher.get_full_name() or teacher.email
+    messages.success(
+        request,
+        f'🔑 Password for "{display_name}" has been successfully reset to: "{new_random_password}"',
+    )
 
-        # 📢 ပြောင်းလဲသွားသော Password အသစ်စက်စက်အား Admin သိရှိရန် ပြသခြင်း
-        messages.success(
-            request,
-            f'🔑 Password for "{teacher.name}" has been successfully reset to a new secure password: "{new_random_password}"'
-        )
-    else:
-        messages.error(request, f'This teacher does not have a system account linked yet.')
-
-    return redirect('admin_dashboard')
+    return redirect("admin_dashboard")
 
 
 def add_classroom_dashboard(request):
@@ -404,8 +347,8 @@ def delete_event_dashboard(request, event_id):
 
 # Add this new function at the very bottom of core/views.py
 def event_list(request):
-    school_info = SchoolEvent.objects.first()
-    active_events = SchoolEvent.objects.filter(is_active=True).order_by('-event_date')
+    school_info = PrivateHighSchool.objects.first()
+    active_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')
     return render(request, 'core/event.html', {'school_info': school_info,'events': active_events })
 
 
@@ -500,7 +443,7 @@ def add_teacher_dashboard(request):
         try:
             with transaction.atomic():
                 # Uses CustomUserManager.create_teacher()
-                teacher_user = User.objects.create_teacher(
+                 User.objects.create_teacher(
                     email=email,
                     password=password,
                     first_name=first_name,
@@ -521,15 +464,6 @@ def add_teacher_dashboard(request):
                     contract_document=contract_document,
                 )
 
-                # If you maintain a secondary legacy `Teacher` model tied via OneToOne
-                if 'Teacher' in globals():
-                    Teacher.objects.create(
-                        user=teacher_user,
-                        name=f"{first_name} {last_name}".strip(),
-                        bio=bio,
-                        image=profile_picture
-                    )
-
             messages.success(
                 request,
                 f'Teacher "{first_name} {last_name}" added successfully! 🔑 Credentials -> Email: {email} | Password: {password}'
@@ -539,3 +473,33 @@ def add_teacher_dashboard(request):
             messages.error(request, f'Failed to create teacher account: {str(e)}')
 
     return redirect('admin_dashboard')
+
+def event_approvals(request):
+    pending_events = SchoolEvent.objects.filter(status='pending').order_by('-created_at')
+    approved_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')
+
+    context = {
+        'pending_events': pending_events,
+        'approved_events': approved_events,
+    }
+    return render(request, 'admin_dashboard/events.html', context)
+
+
+# 2. Event ကို အတည်ပြုပေးရန် (Approve)
+def approve_event(request, event_id):
+    event = get_object_or_404(SchoolEvent, id=event_id)
+    event.status = 'approved'
+    event.save()
+    messages.success(request, f'"{event.title}" ကို အတည်ပြုပေးလိုက်ပါပြီ။')
+    return redirect('event_approvals')
+
+
+# 3. Event ကို ပယ်ဖျက်ရန် (Reject with Remark)
+def reject_event(request, event_id):
+    if request.method == 'POST':
+        event = get_object_or_404(SchoolEvent, id=event_id)
+        event.status = 'rejected'
+        event.admin_remark = request.POST.get('admin_remark', 'Admin မှ ပယ်ဖျက်လိုက်ပါသည်။')
+        event.save()
+        messages.warning(request, f'"{event.title}" ကို ပယ်ဖျက်လိုက်ပါသည်။')
+    return redirect('event_approvals')

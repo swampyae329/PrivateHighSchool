@@ -28,6 +28,8 @@ urlpatterns = [
     path("admissions/", include("admissions.urls")),
 
     path('admin_dashboard/', include('admin_dashboard.urls')),
+    path('accounts/', include('accounts.urls')),
+    path('teacher_dashboard/', include('teachers.urls')),
 
 ]
 if settings.DEBUG:
