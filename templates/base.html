@@ -13,8 +13,11 @@
 
     <title>{% block title %}Private High School{% endblock %}</title>
 
-    <link rel="icon" href="{% static 'images/favicon.ico' %}">
-
+    {% if school_info.favicon_url %}
+        <link rel="icon" type="image/x-icon" href="{{ school_info.favicon_url }}">
+    {% else %}
+        <link rel="icon" type="image/x-icon" href="{% static 'images/default-favicon.ico' %}">
+    {% endif %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
@@ -39,6 +42,7 @@
     <link rel="stylesheet" href="{% static 'css/admissions.css' %}">
 
     {% block extra_css %}{% endblock %}
+    {% block extra_head %}{% endblock %}
 </head>
 
 <body>

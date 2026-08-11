@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from .models import AboutPage, ClassAssignment, SchoolEvent, PrivateHighSchool
 
 
+
 # =========================================================================
 # 1. Public Front-end Views
 # =========================================================================
@@ -35,6 +36,14 @@ def teacher_list(request):
     assignments = ClassAssignment.objects.all()
     context = {'teachers': teachers, 'assignments': assignments, 'school_info': school_info}
     return render(request, 'core/teachers.html', context)
+
+# Add this new function at the very bottom of core/views.py
+def event_list(request):
+    school_info = PrivateHighSchool.objects.first()
+    active_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')
+    return render(request, 'core/event.html', {'school_info': school_info,'events': active_events })
+
+
 
 
 

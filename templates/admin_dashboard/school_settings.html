@@ -1,0 +1,308 @@
+<div class="tab-pane fade" id="school-pane" role="tabpanel">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: #0d2c54;">
+                <i class="fa-solid fa-school me-2 text-primary"></i>School Profile & Regulatory Settings
+            </h5>
+            <p class="text-muted small mb-0">Manage contact details, MOE registration credentials, media assets, and social profiles.</p>
+        </div>
+        <button class="btn text-white fw-bold px-3 py-2 rounded-3" style="background-color: #0d2c54;" data-bs-toggle="modal" data-bs-target="#editSchoolModal">
+            <i class="fa-solid fa-pen-to-square me-2"></i>Edit School Information
+        </button>
+    </div>
+
+    {% if school_info %}
+        <div class="row g-4">
+            <!-- Summary Info Card -->
+            <div class="col-lg-4">
+                <div class="card border rounded-3 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            {% if school_info.logo_url %}
+                                <img src="{{ school_info.logo_url }}" class="img-fluid rounded-3 border p-2 shadow-sm" style="max-height: 120px; object-fit: contain;">
+                            {% else %}
+                                <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center mx-auto" style="width: 100px; height: 100px;">
+                                    <i class="fa-solid fa-school fs-1 text-secondary"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <h5 class="fw-bold mb-1" style="color: #0d2c54;">{{ school_info.name_en }}</h5>
+                        {% if school_info.name_mm %}<p class="text-muted small mb-2">{{ school_info.name_mm }}</p>{% endif %}
+
+                        <span class="badge {% if school_info.is_active_registration %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %} px-3 py-1.5 fw-bold mb-3">
+                            {% if school_info.is_active_registration %}<i class="fa-solid fa-circle-check me-1"></i>Active MOE License{% else %}<i class="fa-solid fa-circle-xmark me-1"></i>Inactive License{% endif %}
+                        </span>
+
+                        <div class="text-start bg-light p-3 rounded-3 mt-3 border">
+                            <small class="fw-bold text-secondary text-uppercase d-block mb-2">Curriculum & Grade Tracks</small>
+                            <p class="mb-2 small"><strong>Curriculum:</strong> {{ school_info.get_curriculum_type_display }}</p>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% if school_info.offers_grade_10 %}<span class="badge bg-primary">Grade 10</span>{% endif %}
+                                {% if school_info.offers_grade_11 %}<span class="badge bg-primary">Grade 11</span>{% endif %}
+                                {% if school_info.offers_grade_12 %}<span class="badge bg-primary">Grade 12</span>{% endif %}
+                                {% if school_info.has_boarding_hostel %}<span class="badge bg-warning text-dark">Boarding/Hostel Available</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Cards -->
+            <div class="col-lg-8">
+                <div class="row g-3">
+                    <!-- Regulatory & Contact -->
+                    <div class="col-md-6">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-header bg-light py-2.5">
+                                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-id-card me-2 text-primary"></i>MOE & Registration</h6>
+                            </div>
+                            <div class="card-body small">
+                                <p class="mb-2"><strong>License No:</strong> {{ school_info.moe_registration_number|default:"N/A" }}</p>
+                                <p class="mb-2"><strong>Issued Date:</strong> {{ school_info.license_issued_date|date:"d M Y"|default:"N/A" }}</p>
+                                <p class="mb-0"><strong>Expiry Date:</strong> {{ school_info.license_expiry_date|date:"d M Y"|default:"N/A" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card border rounded-3 shadow-sm h-100">
+                            <div class="card-header bg-light py-2.5">
+                                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-address-book me-2 text-primary"></i>Contact Information</h6>
+                            </div>
+                            <div class="card-body small">
+                                <p class="mb-2"><strong>Phone:</strong> {{ school_info.primary_phone|default:"N/A" }}</p>
+                                <p class="mb-2"><strong>Email:</strong> {{ school_info.email|default:"N/A" }}</p>
+                                <p class="mb-0"><strong>Website:</strong> {% if school_info.website %}<a href="{{ school_info.website }}" target="_blank">{{ school_info.website }}</a>{% else %}N/A{% endif %}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location & Operating Hours -->
+                    <div class="col-12">
+                        <div class="card border rounded-3 shadow-sm">
+                            <div class="card-header bg-light py-2.5">
+                                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-map-location-dot me-2 text-primary"></i>Location & Hours</h6>
+                            </div>
+                            <div class="card-body small">
+                                <p class="mb-2"><strong>Region/State & Township:</strong> {{ school_info.get_region_state_display }} ({{ school_info.township }})</p>
+                                <p class="mb-2"><strong>Address:</strong> {{ school_info.address_details }}</p>
+                                {% if school_info.location_url %}
+                                    <p class="mb-2"><strong>Google Maps:</strong> <a href="{{ school_info.location_url }}" target="_blank">View Map Link</a></p>
+                                {% endif %}
+                                <hr class="my-2 opacity-25">
+                                <p class="mb-0"><strong>Operating Hours:</strong></p>
+                                <div class="text-muted" style="white-space: pre-line;">{{ school_info.school_hours|default:"Not specified" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-light border text-muted p-4 text-center rounded-3">
+            <i class="fa-solid fa-circle-info fs-3 d-block mb-2"></i>
+            No school profile information configured yet. Click the button above to populate the settings.
+        </div>
+    {% endif %}
+</div>
+
+<!-- Edit School Modal -->
+<div class="modal fade" id="editSchoolModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form method="POST" action="{% url 'update_school_settings_dashboard' %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
+            {% csrf_token %}
+
+            <div class="modal-header border-0 px-4 pt-4 pb-2">
+                <div>
+                    <h5 class="modal-title fw-bold" style="color: #0d2c54;">
+                        <i class="fa-solid fa-school-flag me-2"></i>Edit School Profile Settings
+                    </h5>
+                    <p class="text-muted small mb-0">Update regulatory compliance details, basic info, address, and media assets.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
+
+                <!-- Section 1: Names & Unique Identifiers -->
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-font me-2"></i>Basic Identity</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">School Name (English) <span class="text-danger">*</span></label>
+                            <input type="text" name="name_en" class="form-control rounded-3" value="{{ school_info.name_en|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">School Name (Myanmar)</label>
+                            <input type="text" name="name_mm" class="form-control rounded-3" value="{{ school_info.name_mm|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">URL Slug</label>
+                            <input type="text" name="slug" class="form-control rounded-3" value="{{ school_info.slug|default:'' }}" placeholder="e.g., greenwood-academy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: MOE Registration Details -->
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-file-contract me-2"></i>MOE Regulatory License</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">MOE Registration License Number <span class="text-danger">*</span></label>
+                            <input type="text" name="moe_registration_number" class="form-control rounded-3" value="{{ school_info.moe_registration_number|default:'' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-secondary small">License Issued Date</label>
+                            <input type="date" name="license_issued_date" class="form-control rounded-3" value="{{ school_info.license_issued_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold text-secondary small">License Expiry Date</label>
+                            <input type="date" name="license_expiry_date" class="form-control rounded-3" value="{{ school_info.license_expiry_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_active_registration" id="isActiveReg" {% if school_info.is_active_registration or not school_info %}checked{% endif %}>
+                                <label class="form-check-label fw-bold text-secondary small" for="isActiveReg">
+                                    Registration Active Status
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Educational Specifics -->
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-graduation-cap me-2"></i>Curriculum & Tracks</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Curriculum Type</label>
+                            <select name="curriculum_type" class="form-select rounded-3">
+                                <option value="NATIONAL" {% if school_info.curriculum_type == 'NATIONAL' %}selected{% endif %}>Myanmar National Curriculum (MOE)</option>
+                                <option value="INTERNATIONAL" {% if school_info.curriculum_type == 'INTERNATIONAL' %}selected{% endif %}>International Curriculum (IGCSE/IB/Cambridge)</option>
+                                <option value="HYBRID" {% if school_info.curriculum_type == 'HYBRID' %}selected{% endif %}>Hybrid (National + International)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center flex-wrap gap-3 pt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="offers_grade_10" id="g10" {% if school_info.offers_grade_10 or not school_info %}checked{% endif %}>
+                                <label class="form-check-label fw-bold text-secondary small" for="g10">Grade 10</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="offers_grade_11" id="g11" {% if school_info.offers_grade_11 or not school_info %}checked{% endif %}>
+                                <label class="form-check-label fw-bold text-secondary small" for="g11">Grade 11</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="offers_grade_12" id="g12" {% if school_info.offers_grade_12 or not school_info %}checked{% endif %}>
+                                <label class="form-check-label fw-bold text-secondary small" for="g12">Grade 12</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="has_boarding_hostel" id="boarding" {% if school_info.has_boarding_hostel %}checked{% endif %}>
+                                <label class="form-check-label fw-bold text-secondary small" for="boarding">Boarding Hostel</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Location & Contact -->
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-map-pin me-2"></i>Location & Contact Info</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Region / State</label>
+                            <select name="region_state" class="form-select rounded-3">
+                                <option value="YGN" {% if school_info.region_state == 'YGN' %}selected{% endif %}>Yangon Region</option>
+                                <option value="MDY" {% if school_info.region_state == 'MDY' %}selected{% endif %}>Mandalay Region</option>
+                                <option value="NPT" {% if school_info.region_state == 'NPT' %}selected{% endif %}>Nay Pyi Taw Union Territory</option>
+                                <option value="AYY" {% if school_info.region_state == 'AYY' %}selected{% endif %}>Ayeyarwady Region</option>
+                                <option value="BGO" {% if school_info.region_state == 'BGO' %}selected{% endif %}>Bago Region</option>
+                                <option value="MAG" {% if school_info.region_state == 'MAG' %}selected{% endif %}>Magway Region</option>
+                                <option value="SGG" {% if school_info.region_state == 'SGG' %}selected{% endif %}>Sagaing Region</option>
+                                <option value="TNY" {% if school_info.region_state == 'TNY' %}selected{% endif %}>Tanintharyi Region</option>
+                                <option value="CHN" {% if school_info.region_state == 'CHN' %}selected{% endif %}>Chin State</option>
+                                <option value="KAC" {% if school_info.region_state == 'KAC' %}selected{% endif %}>Kachin State</option>
+                                <option value="KAH" {% if school_info.region_state == 'KAH' %}selected{% endif %}>Kayah State</option>
+                                <option value="KAY" {% if school_info.region_state == 'KAY' %}selected{% endif %}>Kayin State</option>
+                                <option value="MON" {% if school_info.region_state == 'MON' %}selected{% endif %}>Mon State</option>
+                                <option value="RNE" {% if school_info.region_state == 'RNE' %}selected{% endif %}>Rakhine State</option>
+                                <option value="SHN" {% if school_info.region_state == 'SHN' %}selected{% endif %}>Shan State</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Township</label>
+                            <input type="text" name="township" class="form-control rounded-3" value="{{ school_info.township|default:'' }}" placeholder="e.g., Kamayut, Bahan">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary small">Detailed Address</label>
+                            <textarea name="address_details" class="form-control rounded-3" rows="2" placeholder="Street, Ward details...">{{ school_info.address_details|default:'' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Google Maps URL</label>
+                            <input type="url" name="location_url" class="form-control rounded-3" value="{{ school_info.location_url|default:'' }}" placeholder="https://maps.google.com/?q=...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Primary Phone <span class="text-danger">*</span></label>
+                            <input type="text" name="primary_phone" class="form-control rounded-3" value="{{ school_info.primary_phone|default:'' }}" placeholder="09... or +959..." required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Official Email</label>
+                            <input type="email" name="email" class="form-control rounded-3" value="{{ school_info.email|default:'' }}" placeholder="info@school.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Website URL</label>
+                            <input type="url" name="website" class="form-control rounded-3" value="{{ school_info.website|default:'' }}" placeholder="https://school.edu.mm">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary small">School Operating Hours</label>
+                            <textarea name="school_hours" class="form-control rounded-3" rows="2" placeholder="Mon-Fri: 8:00 AM - 4:00 PM">{{ school_info.school_hours|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 5: Social Media & Assets -->
+                <div class="p-3 mb-2 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-share-nodes me-2"></i>Social Media & Media Assets</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Facebook URL</label>
+                            <input type="url" name="facebook_url" class="form-control rounded-3" value="{{ school_info.facebook_url|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">YouTube URL</label>
+                            <input type="url" name="youtube_url" class="form-control rounded-3" value="{{ school_info.youtube_url|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Instagram URL</label>
+                            <input type="url" name="instagram_url" class="form-control rounded-3" value="{{ school_info.instagram_url|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Telegram URL</label>
+                            <input type="url" name="telegram_url" class="form-control rounded-3" value="{{ school_info.telegram_url|default:'' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">School Logo</label>
+                            <input type="file" name="logo" class="form-control rounded-3" accept="image/*">
+                            {% if school_info.logo_url %}
+                                <small class="text-muted mt-1 d-block">Current Logo: <a href="{{ school_info.logo_url }}" target="_blank">View File</a></small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Favicon Icon (.ico)</label>
+                            <input type="file" name="favicon" class="form-control rounded-3" accept=".ico">
+                            {% if school_info.favicon_url %}
+                                <small class="text-muted mt-1 d-block">Current Favicon: <a href="{{ school_info.favicon_url }}" target="_blank">View Icon</a></small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer border-0 px-4 pb-4">
+                <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                    <i class="fa-solid fa-save me-1"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

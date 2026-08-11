@@ -1,15 +1,22 @@
 import string
 import secrets
-
-from django.contrib.admindocs.utils import ROLES
 from django.db import transaction
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
 from core.models import AboutPage, StudentApplication, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool
 from django.contrib.auth import get_user_model
 from django.db.models import Prefetch
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from admissions.models import (
+    HeroSection,
+    AdmissionRequirement,
+    ImportantNotice,
+    Notice,
+    FAQ,
+    AdmissionApplication
+)
 
 # Create your views here.
 Teacher = get_user_model()
@@ -20,7 +27,13 @@ User = get_user_model()
 # =========================================================================
 
 # Main Dashboard View (Lists everything for management)
-def admin_dashboard(request):
+@login_required(login_url='login')
+def admin_dashboard(request,section='school'):
+    pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
+
+    # Approve / Live ဖြစ်ပြီးသား Event များ
+    published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
+        '-event_date')
     # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
     school_info = PrivateHighSchool.objects.first()
     teachers = Teacher.objects.filter(
@@ -41,8 +54,14 @@ def admin_dashboard(request):
     assignments = ClassAssignment.objects.select_related('teacher', 'classroom', 'subject').all()
     recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
     all_events = SchoolEvent.objects.order_by('-event_date')
-    about_data = AboutPage.objects.first()
+    about_page = AboutPage.objects.first()
+    # Fetch Hero Section singleton
+    hero_section, _ = HeroSection.objects.get_or_create(pk=1)
+    # List valid sections to prevent arbitrary values
+    valid_sections = ['school', 'admissions', 'teachers', 'assignments', 'events', 'about']
 
+    if section not in valid_sections:
+        section = 'school'  # Default fallback
     # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
     context = {
         'teachers': teachers,
@@ -51,8 +70,18 @@ def admin_dashboard(request):
         'assignments': assignments,
         'recent_applications': recent_applications,
         'events': all_events,
-        'about_data': about_data,
+        'about_page': about_page,
         'school_info': school_info,
+        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'published_events': published_events,
+        'hero_section': hero_section,
+        'admission_requirements': AdmissionRequirement.objects.all(),
+        'important_notices': ImportantNotice.objects.all(),
+        'broadcast_notices': Notice.objects.all(),
+        'faqs': FAQ.objects.all(),
+        'applications': AdmissionApplication.objects.all().order_by('-created_at'),
+        'active_section': section,
+        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
     }
 
     return render(request, 'admin_dashboard/dashboard.html', context)
@@ -87,6 +116,7 @@ def generate_random_password():
     return f"{random_letters.capitalize()}@{random_digits}"
 
 # Action View: Add Teacher directly from Dashboard
+@login_required(login_url='login')
 def add_teacher_dashboard(request):
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -345,12 +375,6 @@ def delete_event_dashboard(request, event_id):
     messages.error(request, f'Event "{title}" has been permanently deleted.')
     return redirect('admin_dashboard')
 
-# Add this new function at the very bottom of core/views.py
-def event_list(request):
-    school_info = PrivateHighSchool.objects.first()
-    active_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')
-    return render(request, 'core/event.html', {'school_info': school_info,'events': active_events })
-
 
 def update_about_dashboard(request):
     if request.method == 'POST':
@@ -503,3 +527,186 @@ def reject_event(request, event_id):
         event.save()
         messages.warning(request, f'"{event.title}" ကို ပယ်ဖျက်လိုက်ပါသည်။')
     return redirect('event_approvals')
+
+
+# --- Action View: Update School Settings ---
+@login_required(login_url='login')
+def update_school_settings_dashboard(request):
+    if request.method == 'POST':
+        # Safely fetch or initialize the singleton school instance
+        school = PrivateHighSchool.load()
+
+        # Basic Info
+        school.name_en = request.POST.get('name_en', '').strip()
+        school.name_mm = request.POST.get('name_mm', '').strip()
+        school.slug = request.POST.get('slug', '').strip() or 'school'
+
+        # MOE Regulatory Compliance
+        school.moe_registration_number = request.POST.get('moe_registration_number', '').strip()
+
+        license_issued = request.POST.get('license_issued_date')
+        if license_issued:
+            school.license_issued_date = license_issued
+
+        license_expiry = request.POST.get('license_expiry_date')
+        if license_expiry:
+            school.license_expiry_date = license_expiry
+
+        school.is_active_registration = request.POST.get('is_active_registration') == 'on'
+
+        # Educational Specifics
+        school.curriculum_type = request.POST.get('curriculum_type', 'NATIONAL')
+        school.offers_grade_10 = request.POST.get('offers_grade_10') == 'on'
+        school.offers_grade_11 = request.POST.get('offers_grade_11') == 'on'
+        school.offers_grade_12 = request.POST.get('offers_grade_12') == 'on'
+        school.has_boarding_hostel = request.POST.get('has_boarding_hostel') == 'on'
+
+        # Location Data
+        school.region_state = request.POST.get('region_state', '')
+        school.township = request.POST.get('township', '').strip()
+        school.address_details = request.POST.get('address_details', '').strip()
+        school.location_url = request.POST.get('location_url', '').strip() or None
+
+        # Contact Details
+        school.primary_phone = request.POST.get('primary_phone', '').strip()
+        school.email = request.POST.get('email', '').strip()
+        school.website = request.POST.get('website', '').strip()
+        school.school_hours = request.POST.get('school_hours', '').strip()
+
+        # Social Media Links
+        school.facebook_url = request.POST.get('facebook_url', '').strip() or None
+        school.youtube_url = request.POST.get('youtube_url', '').strip() or None
+        school.instagram_url = request.POST.get('instagram_url', '').strip() or None
+        school.telegram_url = request.POST.get('telegram_url', '').strip() or None
+
+        # File Uploads (Logo & Favicon)
+        if request.FILES.get('logo'):
+            school.logo = request.FILES.get('logo')
+        if request.FILES.get('favicon'):
+            school.favicon = request.FILES.get('favicon')
+
+        try:
+            school.save()
+            messages.success(request, f'School profile settings for "{school.name_en}" updated successfully!')
+        except Exception as e:
+            messages.error(request, f'Failed to update school settings: {str(e)}')
+
+    return redirect('admin_dashboard')
+
+
+
+# --- Hero Section Management ---
+@login_required(login_url='login')
+def update_hero_section_dashboard(request):
+    if request.method == 'POST':
+        hero, _ = HeroSection.objects.get_or_create(pk=1)
+        hero.title = request.POST.get('title', hero.title).strip()
+        hero.subtitle = request.POST.get('subtitle', hero.subtitle).strip()
+        hero.academic_year = request.POST.get('academic_year', hero.academic_year).strip()
+        hero.admission_period = request.POST.get('admission_period', hero.admission_period).strip()
+        hero.is_open = request.POST.get('is_open') == 'on'
+
+        if request.FILES.get('background_image'):
+            hero.background_image = request.FILES.get('background_image')
+
+        hero.save()
+        messages.success(request, "Hero section updated successfully!")
+    return redirect('admin_dashboard')
+
+
+# --- Requirements Management ---
+@login_required(login_url='login')
+def add_requirement_dashboard(request):
+    if request.method == 'POST':
+        text = request.POST.get('requirement_text', '').strip()
+        order = request.POST.get('order', 0)
+        if text:
+            AdmissionRequirement.objects.create(requirement_text=text, order=order)
+            messages.success(request, "Requirement added successfully!")
+    return redirect('admin_dashboard')
+
+@login_required(login_url='login')
+def delete_requirement_dashboard(request, req_id):
+    req = get_object_or_404(AdmissionRequirement, pk=req_id)
+    req.delete()
+    messages.success(request, "Requirement deleted!")
+    return redirect('admin_dashboard')
+
+
+# --- Important Notices Management ---
+@login_required(login_url='login')
+def add_important_notice_dashboard(request):
+    if request.method == 'POST':
+        text = request.POST.get('notice_text', '').strip()
+        order = request.POST.get('order', 0)
+        if text:
+            ImportantNotice.objects.create(notice_text=text, order=order)
+            messages.success(request, "Notice requirement added!")
+    return redirect('admin_dashboard')
+
+@login_required(login_url='login')
+def delete_important_notice_dashboard(request, notice_id):
+    notice = get_object_or_404(ImportantNotice, pk=notice_id)
+    notice.delete()
+    messages.success(request, "Notice requirement deleted!")
+    return redirect('admin_dashboard')
+
+
+# --- Broadcast Notices Management ---
+@login_required(login_url='login')
+def add_broadcast_notice_dashboard(request):
+    if request.method == 'POST':
+        msg = request.POST.get('message', '').strip()
+        if msg:
+            Notice.objects.create(message=msg, is_active=True)
+            messages.success(request, "Broadcast notice created!")
+    return redirect('admin_dashboard')
+
+@login_required(login_url='login')
+def toggle_broadcast_notice_dashboard(request, notice_id):
+    notice = get_object_or_404(Notice, pk=notice_id)
+    notice.is_active = not notice.is_active
+    notice.save()
+    messages.success(request, f"Broadcast notice updated to {'active' if notice.is_active else 'inactive'}.")
+    return redirect('admin_dashboard')
+
+@login_required(login_url='login')
+def delete_broadcast_notice_dashboard(request, notice_id):
+    notice = get_object_or_404(Notice, pk=notice_id)
+    notice.delete()
+    messages.success(request, "Broadcast notice deleted!")
+    return redirect('admin_dashboard')
+
+
+# --- FAQ Management ---
+@login_required(login_url='login')
+def add_faq_dashboard(request):
+    if request.method == 'POST':
+        question = request.POST.get('question', '').strip()
+        answer = request.POST.get('answer', '').strip()
+        icon = request.POST.get('icon_class', 'fa-circle-question')
+        order = request.POST.get('order', 0)
+        if question and answer:
+            FAQ.objects.create(question=question, answer=answer, icon_class=icon, order=order)
+            messages.success(request, "FAQ added successfully!")
+    return redirect('admin_dashboard')
+
+@login_required(login_url='login')
+def delete_faq_dashboard(request, faq_id):
+    faq = get_object_or_404(FAQ, pk=faq_id)
+    faq.delete()
+    messages.success(request, "FAQ item deleted!")
+    return redirect('admin_dashboard')
+
+
+# --- Application Status Update ---
+@login_required(login_url='login')
+def update_application_status_dashboard(request, app_id):
+    if request.method == 'POST':
+        app = get_object_or_404(AdmissionApplication, pk=app_id)
+        new_status = request.POST.get('status')
+        if new_status in ['pending', 'approved', 'rejected']:
+            app.status = new_status
+            app.save()
+            messages.success(request, f"Status for '{app.student_name}' updated to {new_status.title()}.")
+    return redirect('admin_dashboard')

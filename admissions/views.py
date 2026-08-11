@@ -4,6 +4,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.core.mail import send_mail
 from django.contrib import messages
 from django.conf import settings
+
+from accounts.views import school_info
 from .models import (
     HeroSection,
     AdmissionRequirement,
@@ -154,17 +156,16 @@ def index(request):
 
 
 def verify_email_otp_view(request):
-
     saved_otp = request.session.get('pending_otp_code')
     email = request.session.get('email')
     data = request.session.get('application_data')
+    school_info = PrivateHighSchool.objects.first()
 
-    if data:
-        # Create the model instance using the stored dictionary
-        application = AdmissionApplication.objects.create(**data)
-    if not saved_otp:
-        messages.error(request, "Session expired or invalid request. Please register again.")
-        return redirect('admissions')
+
+    # If session expired or missing data, redirect back
+    if not saved_otp or not data:
+        messages.error(request, "Session expired or invalid request. Please submit the form again.")
+        return redirect('index')
 
     if request.method == 'POST':
         form = OTPVerifyForm(request.POST)
@@ -172,13 +173,15 @@ def verify_email_otp_view(request):
             entered_otp = form.cleaned_data['otp_code']
 
             if entered_otp == saved_otp:
-                # OTP is correct -> NOW save the User into the database
+                # 🟢 1. NOW save the Application into database ONLY after valid OTP
+                application = AdmissionApplication.objects.create(**data)
 
-                # Clean up session
+                # 🟢 2. Clean up session
                 del request.session['email']
                 del request.session['pending_otp_code']
                 del request.session['application_data']
-                messages.success(request, "Email verified successfully! Your admissions is pending. Please wait admin approval.")
+
+                messages.success(request, "Email verified successfully! Your application is pending admin approval.")
                 return redirect('application_detail', pk=application.pk)
 
             else:
@@ -186,15 +189,14 @@ def verify_email_otp_view(request):
     else:
         form = OTPVerifyForm()
 
-    return render(request, 'admissions/verify_otp.html', {'form': form, 'email': email })
-
-
+    return render(request, 'admissions/verify_otp.html', {'form': form, 'email': email, 'school_info': school_info})
 
 # Submitted Form Summary & PDF Download View
 def application_detail(request, pk):
+    school_info = PrivateHighSchool.objects.first()
     application = get_object_or_404(AdmissionApplication, pk=pk)
     return render(request, "admissions/application_detail.html", {
-        "application": application
+        "application": application, 'school_info' : school_info
     })
 
 

@@ -4,6 +4,10 @@ from django.contrib import messages
 from django.core.mail import send_mail
 from django.contrib.auth import get_user_model
 from core.models import PrivateHighSchool
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+from django.conf import settings
 
 
 User = get_user_model()
@@ -39,14 +43,28 @@ def login_view(request):
 
             try:
                 subject = "🔑 Your School Portal Login OTP"
-                message = f"Hello {user.get_full_name() or user.first_name or 'User'},\n\nYour One-Time Password (OTP) for portal login is: {otp_code}\n\nThis code will expire in 5 minutes."
-                send_mail(
-                    subject,
-                    message,
-                    None,  # Uses DEFAULT_FROM_EMAIL
-                    [user.email],
-                    fail_silently=False,
+                user_name = user.get_full_name() or user.first_name or 'User'
+
+                # 1. HTML Template ထဲ ပိုပေးမည့် Data များ
+                context = {
+                    'user_name': user_name,
+                    'otp_code': otp_code,
+                }
+
+                # 2. HTML template ကို render လုပ်ခြင်း
+                html_content = render_to_string('accounts/otp_email.html', context)
+                # HTML မပွင့်သော mail client များအတွက် plain text ပြောင်းခြင်း
+                text_content = f"Hello {user_name},\n\nYour One-Time Password (OTP) for portal login is: {otp_code}\n\nThis code will expire in 5 minutes."
+
+                # 3. Email တည်ဆောက်ပြီး ပိုခြင်း
+                msg = EmailMultiAlternatives(
+                    subject=subject,
+                    body=text_content,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[user.email]
                 )
+                msg.attach_alternative(html_content, "text/html")
+                msg.send(fail_silently=False)
             except Exception as e:
                 messages.error(request, f"Failed to send OTP email: {str(e)}")
                 return redirect('login')

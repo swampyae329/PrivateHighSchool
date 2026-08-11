@@ -7,7 +7,6 @@ urlpatterns = [
     path('add-teacher/', views.add_teacher_dashboard, name='add_teacher_dashboard'),
     path('assign-class/', views.create_assignment_dashboard, name='create_assignment_dashboard'),
     path('add-event/', views.add_event_dashboard, name='add_event_dashboard'),
-    path('events/', views.event_list, name='event_list'),
     path('update-about/', views.update_about_dashboard, name='update_about_dashboard'),
     path('events/edit/<int:event_id>/', views.edit_event_dashboard, name='edit_event_dashboard'),
     path('events/delete/<int:event_id>/', views.delete_event_dashboard, name='delete_event_dashboard'),
@@ -19,4 +18,28 @@ urlpatterns = [
     path('events/', views.event_approvals, name='event_approvals'),
     path('events/approve/<int:event_id>/', views.approve_event, name='approve_event'),
     path('events/reject/<int:event_id>/', views.reject_event, name='reject_event'),
+    path('school-settings/update/', views.update_school_settings_dashboard, name='update_school_settings_dashboard'),
+# Hero Section
+    path('admissions/hero/update/', views.update_hero_section_dashboard, name='update_hero_section_dashboard'),
+
+    # Requirements
+    path('admissions/requirement/add/', views.add_requirement_dashboard, name='add_requirement_dashboard'),
+    path('admissions/requirement/delete/<int:req_id>/', views.delete_requirement_dashboard, name='delete_requirement_dashboard'),
+
+    # Important Notices
+    path('admissions/important-notice/add/', views.add_important_notice_dashboard, name='add_important_notice_dashboard'),
+    path('admissions/important-notice/delete/<int:notice_id>/', views.delete_important_notice_dashboard, name='delete_important_notice_dashboard'),
+
+    # Broadcast Notices
+    path('admissions/broadcast-notice/add/', views.add_broadcast_notice_dashboard, name='add_broadcast_notice_dashboard'),
+    path('admissions/broadcast-notice/toggle/<int:notice_id>/', views.toggle_broadcast_notice_dashboard, name='toggle_broadcast_notice_dashboard'),
+    path('admissions/broadcast-notice/delete/<int:notice_id>/', views.delete_broadcast_notice_dashboard, name='delete_broadcast_notice_dashboard'),
+
+    # FAQs
+    path('admissions/faq/add/', views.add_faq_dashboard, name='add_faq_dashboard'),
+    path('admissions/faq/delete/<int:faq_id>/', views.delete_faq_dashboard, name='delete_faq_dashboard'),
+
+    # Application Status
+    path('admissions/application/status/<int:app_id>/', views.update_application_status_dashboard, name='update_application_status_dashboard'),
+    path('dashboard/<str:section>/', views.admin_dashboard, name='admin_dashboard_section'),
 ]

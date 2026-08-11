@@ -1,8 +1,12 @@
-from django.db import models
-from django.core.validators import FileExtensionValidator, RegexValidator
-from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
 from django.conf import settings
+from django.db import models
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, RegexValidator
+from django.utils.translation import gettext_lazy as _
+from django.db.models.signals import pre_save, post_delete
+from django.dispatch import receiver
+
+
 # --- File upload paths helper functions ---
 def school_logo_path(instance, filename):
     ext = filename.split('.')[-1]
@@ -131,9 +135,8 @@ class PrivateHighSchool(models.Model):
                 regex=r"^(https?://)?(www\.)?(google\.com/maps|maps\.google\.com|goo\.gl/maps|maps\.app\.goo\.gl)/.+$",
                 message=_(
                     "Must be a valid Google Maps URL (e.g., https://maps.google.com/?q=... or https://maps.app.goo.gl/...)"
-                    )
                 )
-
+            )
         ]
     )
 
@@ -145,7 +148,7 @@ class PrivateHighSchool(models.Model):
     primary_phone = models.CharField(validators=[phone_regex], max_length=15, verbose_name=_("Primary Phone"))
     email = models.EmailField(blank=True, verbose_name=_("Official Email Address"))
     website = models.URLField(blank=True, verbose_name=_("Website URL"))
-    school_hours =models.TextField(
+    school_hours = models.TextField(
         blank=True,
         help_text=_("Example:\nMon-Fri: 8:00 AM - 4:00 PM\nSat: 8:00 AM - 12:00 PM\nSun: Closed")
     )
@@ -213,6 +216,21 @@ class PrivateHighSchool(models.Model):
             models.Index(fields=['region_state', 'township']),
         ]
 
+    # --- File Helper Properties (URLs) ---
+    @property
+    def logo_url(self):
+        """Returns media URL for logo or empty string if absent."""
+        if self.logo and hasattr(self.logo, 'url'):
+            return self.logo.url
+        return ""
+
+    @property
+    def favicon_url(self):
+        """Returns media URL for favicon or empty string if absent."""
+        if self.favicon and hasattr(self.favicon, 'url'):
+            return self.favicon.url
+        return ""
+
     def clean(self):
         super().clean()
         if not self.pk and PrivateHighSchool.objects.exists():
@@ -235,6 +253,38 @@ class PrivateHighSchool(models.Model):
     def __str__(self):
         return f"{self.name_en} ({self.get_region_state_display()})"
 
+
+# --- File Cleanup Signals ---
+@receiver(pre_save, sender=PrivateHighSchool)
+def auto_delete_file_on_change(sender, instance, **kwargs):
+    """Deletes old logo and favicon files from filesystem when updated."""
+    if not instance.pk:
+        return False
+
+    try:
+        old_obj = PrivateHighSchool.objects.get(pk=instance.pk)
+    except PrivateHighSchool.DoesNotExist:
+        return False
+
+    # Clean old logo
+    if old_obj.logo and old_obj.logo != instance.logo:
+        if old_obj.logo.storage.exists(old_obj.logo.name):
+            old_obj.logo.storage.delete(old_obj.logo.name)
+
+    # Clean old favicon
+    if old_obj.favicon and old_obj.favicon != instance.favicon:
+        if old_obj.favicon.storage.exists(old_obj.favicon.name):
+            old_obj.favicon.storage.delete(old_obj.favicon.name)
+
+
+@receiver(post_delete, sender=PrivateHighSchool)
+def auto_delete_file_on_delete(sender, instance, **kwargs):
+    """Deletes logo and favicon files from filesystem when model instance is deleted."""
+    if instance.logo and instance.logo.storage.exists(instance.logo.name):
+        instance.logo.storage.delete(instance.logo.name)
+
+    if instance.favicon and instance.favicon.storage.exists(instance.favicon.name):
+        instance.favicon.storage.delete(instance.favicon.name)
 
 class AboutPage(models.Model):
     title = models.CharField(max_length=255, blank=True, null=True)
@@ -366,3 +416,44 @@ class SchoolEvent(models.Model):
 
     def __str__(self):  # Fixed typo: double underscores (__str__) are required
         return self.title
+
+
+class Teacher(models.Model):
+    # 🌟 User Account နှင့် ချိတ်ဆက်ပေးထားသည့် Field
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='teacher_profile',
+        null=True,
+        blank=True
+    )
+
+    # Basic Profile Info
+    name = models.CharField(max_length=255, blank=True, null=True)
+    email = models.EmailField(blank=True, null=True)
+    phone = models.CharField(max_length=50, blank=True, null=True)
+    date_of_birth = models.DateField(blank=True, null=True)
+
+    # Identification
+    nrc_number = models.CharField(max_length=100, blank=True, null=True)
+    passport_number = models.CharField(max_length=100, blank=True, null=True)
+
+    # Emergency & Address
+    emergency_contact_name = models.CharField(max_length=255, blank=True, null=True)
+    emergency_contact_phone = models.CharField(max_length=50, blank=True, null=True)
+    permanent_address = models.TextField(blank=True, null=True)
+
+    # Profile & Media
+    bio = models.TextField(blank=True, null=True)
+    image = models.ImageField(upload_to='teachers/photos/', blank=True, null=True)
+    contract_document = models.FileField(upload_to='teachers/contracts/', blank=True, null=True)
+
+    # System Status
+    date_joined_organization = models.DateField(blank=True, null=True)
+    is_email_verified = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def str(self):
+        return self.name or self.email or f"Teacher #{self.id}"
