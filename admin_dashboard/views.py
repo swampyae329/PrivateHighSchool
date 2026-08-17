@@ -17,6 +17,7 @@ from admissions.models import (
     FAQ,
     AdmissionApplication
 )
+from gallery.models import Album,GalleryImage
 
 # Create your views here.
 Teacher = get_user_model()
@@ -1137,3 +1138,116 @@ def update_application_status_dashboard(request, app_id):
             app.save()
             messages.success(request, f"Status for '{app.student_name}' updated to {new_status.title()}.")
     return redirect('admin_dashboard')
+
+@login_required(login_url='login')
+def admin_dashboard_gallery(request, section='gallery'):
+    albums = Album.objects.prefetch_related('images').order_by('-created_at')
+    school_info = PrivateHighSchool.objects.first()
+
+    context = {
+        'albums': albums,
+        'category_choices': Album.CATEGORY_CHOICES,
+        'active_section': section,
+        'school_info': school_info,
+    }
+    return render(request, 'admin_dashboard/gallery.html', context)
+
+
+# --- ALBUM MANAGEMENT ---
+
+@login_required(login_url='login')
+def add_album_dashboard(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        category = request.POST.get('category')
+        description = request.POST.get('description', '')
+        pass_rate = request.POST.get('pass_rate', '')
+        distinction_count = request.POST.get('distinction_count', '')
+        cover_image = request.FILES.get('cover_image')
+
+        if title and cover_image:
+            Album.objects.create(
+                title=title,
+                category=category,
+                description=description,
+                pass_rate=pass_rate,
+                distinction_count=distinction_count,
+                cover_image=cover_image
+            )
+            messages.success(request, "Album created successfully!")
+        else:
+            messages.error(request, "Title and Cover Image are required.")
+
+    return redirect('admin_dashboard_gallery')
+
+
+@login_required(login_url='login')
+def edit_album_dashboard(request, album_id):
+    album = get_object_or_404(Album, id=album_id)
+    if request.method == 'POST':
+        album.title = request.POST.get('title', album.title)
+        album.category = request.POST.get('category', album.category)
+        album.description = request.POST.get('description', '')
+        album.pass_rate = request.POST.get('pass_rate', '')
+        album.distinction_count = request.POST.get('distinction_count', '')
+
+        new_cover = request.FILES.get('cover_image')
+        if new_cover:
+            album.cover_image = new_cover
+
+        album.save()
+        messages.success(request, f"Album '{album.title}' updated successfully!")
+
+    return redirect('admin_dashboard_gallery')
+
+
+@login_required(login_url='login')
+def delete_album_dashboard(request, album_id):
+    album = get_object_or_404(Album, id=album_id)
+    album.delete()
+    messages.success(request, "Album deleted successfully!")
+    return redirect('admin_dashboard_gallery')
+
+
+# --- GALLERY PHOTO MANAGEMENT ---
+
+@login_required(login_url='login')
+def add_gallery_images_dashboard(request, album_id):
+    album = get_object_or_404(Album, id=album_id)
+    if request.method == 'POST':
+        images = request.FILES.getlist('images')
+        caption = request.POST.get('caption', '')
+
+        for img in images:
+            GalleryImage.objects.create(
+                album=album,
+                image=img,
+                caption=caption
+            )
+        messages.success(request, f"{len(images)} photo(s) uploaded to '{album.title}'.")
+
+    return redirect('admin_dashboard_gallery')
+
+
+@login_required(login_url='login')
+def edit_gallery_image_dashboard(request, image_id):
+    photo = get_object_or_404(GalleryImage, id=image_id)
+    if request.method == 'POST':
+        photo.caption = request.POST.get('caption', '')
+
+        new_image = request.FILES.get('image')
+        if new_image:
+            photo.image = new_image
+
+        photo.save()
+        messages.success(request, "Photo updated successfully!")
+
+    return redirect('admin_dashboard_gallery')
+
+
+@login_required(login_url='login')
+def delete_gallery_image_dashboard(request, image_id):
+    image = get_object_or_404(GalleryImage, id=image_id)
+    image.delete()
+    messages.success(request, "Photo deleted successfully!")
+    return redirect('admin_dashboard_gallery')

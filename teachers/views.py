@@ -238,3 +238,84 @@ def submission_history(request):
         'events': submissions,  # Template ထဲတွင် 'events' ဟု သုံးထားပါကပါ အဆင်ပြေစေရန်
     }
     return render(request, 'teacher_dashboard/submission_history.html', context)
+
+
+
+@login_required(login_url='login')
+def request_forgot_password_otp(request):
+    user = request.user
+    if not user.email:
+        messages.error(request, "သင့်အကောင့်တွင် Email မရှိသဖြင့် OTP ပို၍မရပါ။")
+        return redirect('teacher_profile')
+
+    # ဂဏန်း ၆ လုံးပါ OTP ထုတ်မည်
+    otp = str(random.randint(100000, 999999))
+    request.session['forgot_pass_otp'] = otp
+
+    subject = 'Password Reset OTP - School SIS'
+    message = f'မင်္ဂလာပါ,\n\nသင့်အကောင့်အတွက် Password အသစ်ပြောင်းရန် OTP ကုဒ်မှာ: {otp} ဖြစ်ပါသည်။'
+
+    try:
+        send_mail(subject, message, 'your-sender-email@gmail.com', [user.email])
+        request.session['show_forgot_otp_modal'] = True
+        messages.success(request, 'OTP ကုဒ်ကို သင့် Email သို ပေးပိုလိုက်ပါပြီ။')
+    except Exception as e:
+        messages.error(request, 'Email ပိုရာတွင် အခက်အခဲရှိနေပါသည်။')
+        print(f"Email Error: {e}")  # ယာယီ Error စစ်ရန်
+
+    return redirect('teacher_profile')
+
+
+# (၂) ပိုထားသော OTP ကို မှန်/မမှန် စစ်ဆေးမည့် View
+@login_required(login_url='login')
+def verify_password_otp(request):
+    if request.method == 'POST':
+        entered_otp = request.POST.get('otp_code', '').strip()
+        saved_otp = request.session.get('forgot_pass_otp')
+
+        if not saved_otp:
+            messages.error(request, "OTP သက်တမ်းကုန်သွားပါပြီ။ ပြန်လည်တောင်းဆိုပါ။")
+            return redirect('teacher_profile')
+
+        if entered_otp == saved_otp:
+            # OTP မှန်ကန်ပါက New Password ပေးပြောင်းရန် ခွင့်ပြုမည်
+            request.session['can_reset_password'] = True
+            request.session['show_new_password_modal'] = True
+            messages.success(request, "OTP မှန်ကန်ပါသည်။ စကားဝှက်အသစ် သတ်မှတ်နိုင်ပါပြီ။")
+        else:
+            request.session['show_forgot_otp_modal'] = True
+            messages.error(request, "OTP မှားယွင်းနေပါသည်။ သေချာစွာ ပြန်လည်စစ်ဆေးပါ။")
+
+    return redirect('teacher_profile')
+
+
+# (၃) OTP မှန်ကန်ပြီးနောက် Password အသစ် ပြောင်းမည့် View
+@login_required(login_url='login')
+def set_new_password_via_otp(request):
+    if request.method == 'POST':
+        if not request.session.get('can_reset_password'):
+            messages.error(request, "ခွင့်ပြုချက်မရှိပါ။ OTP အရင်တောင်းပါ။")
+            return redirect('teacher_profile')
+
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+
+        if new_password and new_password == confirm_password:
+            user = request.user
+            user.set_password(new_password)
+            user.save()
+
+            # Password ပြောင်းပြီး Log Out ဖြစ်မသွားအောင် ထိန်းပေးခြင်း (အရေးကြီးသည်)
+            update_session_auth_hash(request, user)
+
+            # Session ထဲက မလိုအပ်တော့တဲ့ Data တွေ ဖျက်ပစ်ခြင်း
+            request.session.pop('forgot_pass_otp', None)
+            request.session.pop('can_reset_password', None)
+
+            messages.success(request, "စကားဝှက်အသစ်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ။")
+        else:
+            request.session['show_new_password_modal'] = True
+            messages.error(request, "စကားဝှက်အသစ်နှစ်ခု တူညီမှုမရှိပါ။ ပြန်လည်ရိုက်ထည့်ပါ။")
+
+    return redirect('teacher_profile')
+

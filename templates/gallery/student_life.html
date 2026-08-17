@@ -7,6 +7,15 @@
 {% endblock %}
 
 {% block content %}
+   <div class="mb-3">
+    <a href="{% url 'gallery_list' %}" class="btn btn-light border shadow-sm rounded-3 fw-semibold text-secondary d-inline-flex align-items-center gap-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to All Collections</span>
+    </a>
+</div>
 <!-- Minimalist Modern Hero Section -->
 <section class="student-hero-section">
     <span class="hero-tag">Student Life</span>

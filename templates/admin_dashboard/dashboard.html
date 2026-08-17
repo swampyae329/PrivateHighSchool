@@ -99,6 +99,12 @@
                 <i class="fa-solid fa-address-card me-2"></i>Edit About Page
             </a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_gallery' %}active{% endif %}" href="{% url 'admin_dashboard_gallery' %}">
+                <i class="fa-solid fa-address-card me-2"></i>Edit Gallery
+            </a>
+        </li>
+
     </ul>
 
     <!-- Child View Contents -->

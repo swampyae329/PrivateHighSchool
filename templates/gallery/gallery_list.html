@@ -18,7 +18,7 @@
     <div class="d-flex justify-content-center mb-5">
         <div class="btn-group flex-wrap justify-content-center gap-2">
             <a href="{% url 'gallery_list' %}" class="btn {% if not selected_category %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">All Moments</a>
-            <a href="{% url 'gallery_list' %}?category=ACADEMIC" class="btn {% if selected_category == 'ACADEMIC' %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">Acadeic Recored & Outstanding Students</a>
+            <a href="{% url 'gallery_list' %}?category=ACADEMIC" class="btn {% if selected_category == 'ACADEMIC' %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">Academic Recored & Outstanding Students</a>
             <a href="{% url 'gallery_list' %}?category=EXTRACURRICULAR" class="btn {% if selected_category == 'EXTRACURRICULAR' %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">Student Life</a>
             <a href="{% url 'gallery_list' %}?category=EVENTS" class="btn {% if selected_category == 'EVENTS' %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4">Events & Ceremonies</a>
         </div>

@@ -35,19 +35,6 @@
                     <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
                 </li>
 
-                <li class="nav-item dropdown">
-                    <a href="#" class="nav-link dropdown-toggle" id="academicsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Academics
-                    </a>
-                    <ul class="dropdown-menu border-0 shadow-lg" aria-labelledby="academicsDropdown">
-                        <li><a class="dropdown-item" href="#">Curriculum</a></li>
-                        <li><a class="dropdown-item" href="#">Subjects</a></li>
-                        <li><a class="dropdown-item" href="#">Timetable</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#">Academic Calendar</a></li>
-                    </ul>
-                </li>
-
                 <li class="nav-item">
                     <a href="{% url 'admissions' %}" class="nav-link {% if request.resolver_match.url_name == 'apply_admission' %}active{% endif %}">Admissions</a>
                 </li>
@@ -60,15 +47,13 @@
                     <a href="{% url 'event_list' %}" class="nav-link {% if request.resolver_match.url_name == 'event_list' %}active{% endif %}">Events</a>
                 </li>
 
-                <li class="nav-item"><a href="#" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="{% url 'gallery_list' %}" class="nav-link">Gallery</a></li>
                 <li class="nav-item"><a href="#" class="nav-link">News</a></li>
                 <li class="nav-item"><a href="#" class="nav-link">Contact</a></li>
             </ul>
 
             <div class="nav-actions d-flex align-items-center gap-2 pt-2 pt-xl-0">
-                <button type="button" class="search-btn" aria-label="Search">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
+
 
                 <a href="{% url 'admissions' %}" class="apply-btn">
                     <span>Apply Now</span>
