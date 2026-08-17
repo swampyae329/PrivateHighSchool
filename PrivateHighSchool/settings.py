@@ -32,7 +32,7 @@ SECRET_KEY = 'django-insecure-q8+!4b!$1*hwzrz03y-4z5_6$zbgptu*t&8jkzuccv%&mgnkqn
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['192.168.97.125']
+ALLOWED_HOSTS = ['*']
 
 # -----------------------------------------------------------------------------
 # Custom User Model
