@@ -7,4 +7,5 @@ urlpatterns = [
     path('classes/', views.teacher_classes, name='teacher_classes'),
     path('submit-event/', views.add_event_submission, name='add_event_submission'),
     path('submissions/', views.submission_history, name='submission_history'),
+    path('change_password_by_old/', views.change_password_by_old, name='change_password_by_old'),
 ]

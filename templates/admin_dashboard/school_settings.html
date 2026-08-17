@@ -1,4 +1,8 @@
-<div class="tab-pane fade" id="school-pane" role="tabpanel">
+{% extends "admin_dashboard/dashboard.html" %}
+{% load static %}
+
+{% block contents %}
+<div class="mb-4 p-4 p-md-5 bg-white rounded-3 border shadow-sm">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h5 class="fw-bold mb-1" style="color: #0d2c54;">
@@ -105,7 +109,6 @@
         </div>
     {% endif %}
 </div>
-
 <!-- Edit School Modal -->
 <div class="modal fade" id="editSchoolModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -306,3 +309,4 @@
         </form>
     </div>
 </div>
+{% endblock %}

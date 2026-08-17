@@ -28,8 +28,7 @@ def login_view(request):
             user_obj = User.objects.get(email=email)
         except User.DoesNotExist:
             messages.error(request, 'Invalid email or password.')
-            return render(request, 'accounts/login.html')
-
+            return redirect('login')
         # Authenticate username/email & password
         user = authenticate(request, username=email, password=password)
 
@@ -112,8 +111,52 @@ def verify_otp_view(request):
         else:
             messages.error(request, 'Invalid or expired OTP code. Please try again.')
 
+
     return render(request, 'accounts/verify_otp.html', {'user_email': user.email,'school_info':school_info})
 
+# --- STEP 3: Resend OTP ---
+def resend_otp(request):
+    user_id = request.session.get('pre_otp_user_id')
+
+    if not user_id:
+        messages.error(request, 'Session expired. Please log in again.')
+        return redirect('login')
+
+    try:
+        user = User.objects.get(id=user_id)
+    except User.DoesNotExist:
+        messages.error(request, 'User not found. Please log in again.')
+        return redirect('login')
+
+    # Generate new OTP & Send Email
+    otp_code = user.generate_otp()
+
+    try:
+        subject = "🔑 Your New School Portal Login OTP"
+        user_name = user.get_full_name() or user.first_name or 'User'
+
+        context = {
+            'user_name': user_name,
+            'otp_code': otp_code,
+        }
+
+        html_content = render_to_string('accounts/otp_email.html', context)
+        text_content = f"Hello {user_name},\n\nYour new One-Time Password (OTP) for portal login is: {otp_code}\n\nThis code will expire in 5 minutes."
+
+        msg = EmailMultiAlternatives(
+            subject=subject,
+            body=text_content,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[user.email]
+        )
+        msg.attach_alternative(html_content, "text/html")
+        msg.send(fail_silently=False)
+
+        messages.success(request, f"A new OTP has been sent to {user.email}.")
+    except Exception as e:
+        messages.error(request, f"Failed to resend OTP email: {str(e)}")
+
+    return redirect('verify_otp')
 
 # --- LOGOUT ---
 def logout_view(request):

@@ -5,23 +5,25 @@
 {% block title %}School Administration Panel{% endblock %}
 
 {% block content %}
-<div class="container-fluid py-4" style="font-family: 'Poppins', sans-serif; background-color: #f8f9fa;"
-     xmlns:a="http://www.w3.org/1999/html">
+<div class="container-fluid py-4" style="font-family: 'Poppins', sans-serif; background-color: #f8f9fa;">
 
-    <!-- Top Dashboard Header with Logout -->
+    <!-- Top Dashboard Header with Actions & Logout -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
             <h2 class="fw-bold m-0" style="color: #0d2c54;">School Management Dashboard</h2>
             <p class="text-muted mb-0">Direct Control System for Admissions, Academics and Announcements</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
+            <button class="btn text-white fw-bold px-3 py-2 rounded-3" style="background-color: #0d2c54;" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+                <i class="fa-solid fa-user-plus me-2"></i>Add Admin
+            </button>
             <button class="btn text-white fw-bold px-3 py-2 rounded-3" style="background-color: #0d2c54;" data-bs-toggle="modal" data-bs-target="#addTeacherModal">
                 <i class="fa-solid fa-user-plus me-2"></i>Add Teacher
             </button>
             <button class="btn btn-warning text-dark fw-bold px-3 py-2 rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#globalAssignCourseModal">
-                <i class="fa-solid fa-book me-2"></i>Assign Course
+                <i class="fa-solid fa-book-bookmark me-2"></i>Assign Course
             </button>
-            <button class="btn btn-success text-white fw-bold px-3 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#addEventModal">
+            <button class="btn btn-success text-white fw-bold px-3 py-2 rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
                 <i class="fa-solid fa-bullhorn me-2"></i>Publish Event
             </button>
 
@@ -37,13 +39,14 @@
 
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-4" role="alert">
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-4 rounded-3 shadow-sm" role="alert">
                 {{ message }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         {% endfor %}
     {% endif %}
 
+    <!-- Stat Counters -->
     <div class="row g-4 mb-4">
         <div class="col-md-4">
             <div class="p-3 bg-white rounded-3 shadow-sm border" style="border-left: 5px solid #0d2c54 !important;">
@@ -64,66 +67,49 @@
             </div>
         </div>
     </div>
-<!-- Management Navigation Tabs -->
-    <ul class="nav nav-tabs mb-4 border-bottom" id="managementTabs" role="tablist">
-
-            <!-- 1. School Profile -->
-            <li class="nav-item">
-                <button class="nav-link fw-bold py-2.5" id="school-tab" data-bs-toggle="tab" data-bs-target="#school-pane" type="button" role="tab" aria-controls="school-pane" aria-selected="false">
-                    <i class="fa-solid fa-school me-2"></i>School Profile
-                </button>
-            </li>
-
-            <!-- 2. Admissions -->
-            <li class="nav-item">
-                <button class="nav-link fw-bold py-2.5" id="admissions-tab" data-bs-toggle="tab" data-bs-target="#admissions-pane" type="button" role="tab" aria-controls="admissions-pane" aria-selected="false">
-                    <i class="fa-solid fa-file-signature me-2"></i>Admissions
-                </button>
-            </li>
-
-            <!-- 3. Manage Faculty -->
-            <li class="nav-item">
-                <button class="nav-link fw-bold py-2.5" id="teachers-tab" data-bs-toggle="tab" data-bs-target="#teachers-pane" type="button" role="tab" aria-controls="teachers-pane" aria-selected="false">
-                    <i class="fa-solid fa-chalkboard-user me-2"></i>Manage Faculty
-                </button>
-            </li>
-
-            <!-- 4. Course Allocations -->
-            <li class="nav-item">
-                <button class="nav-link fw-bold py-2.5" id="assignments-tab" data-bs-toggle="tab" data-bs-target="#assignments-pane" type="button" role="tab" aria-controls="assignments-pane" aria-selected="false">
-                    <i class="fa-solid fa-scroll me-2"></i>Course Allocations
-                </button>
-            </li>
-
-            <!-- 5. School Events -->
-            <li class="nav-item">
-                <button class="nav-link fw-bold py-2.5" id="events-tab" data-bs-toggle="tab" data-bs-target="#events-pane" type="button" role="tab" aria-controls="events-pane" aria-selected="false">
-                    <i class="fa-solid fa-calendar-days me-2"></i>School Events
-                </button>
-            </li>
-
-            <!-- 6. Edit About Page -->
-            <li class="nav-item">
-
-                <button class="nav-link fw-bold py-2.5" id="about-tab" data-bs-toggle="tab" data-bs-target="#about-pane" type="button" role="tab" aria-controls="about-pane" aria-selected="false">
-                    <i class="fa-solid fa-address-card me-2"></i>Edit About Page
-                </button>
-            </li>
-
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs mb-4 border-bottom" id="managementTabs">
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}">
+                <i class="fa-solid fa-school me-2"></i>School Profile
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_admissions' %}active{% endif %}" href="{% url 'admin_dashboard_admissions' %}">
+                <i class="fa-solid fa-file-signature me-2"></i>Admissions
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_manage_faculty' %}active{% endif %}" href="{% url 'admin_dashboard_manage_faculty' %}">
+                <i class="fa-solid fa-chalkboard-user me-2"></i>Manage Faculty
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_course_allocation' %}active{% endif %}" href="{% url 'admin_dashboard_course_allocation' %}">
+                <i class="fa-solid fa-scroll me-2"></i>Course Allocations
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_school_events' %}active{% endif %}" href="{% url 'admin_dashboard_school_events' %}">
+                <i class="fa-solid fa-calendar-days me-2"></i>School Events
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_edit_about' %}active{% endif %}" href="{% url 'admin_dashboard_edit_about' %}">
+                <i class="fa-solid fa-address-card me-2"></i>Edit About Page
+            </a>
+        </li>
     </ul>
 
-    <div class="tab-content bg-white p-4 rounded-3 shadow-sm border">
-    {% include 'admin_dashboard/admissions.html' %}
-    {% include 'admin_dashboard/teachers.html' %}
-    {% include 'admin_dashboard/assignments.html' %}
-    {% include 'admin_dashboard/events.html' %}
-    {% include 'admin_dashboard/edit_about.html' %}
-    {% include 'admin_dashboard/school_settings.html' %}
-    </div>
+    <!-- Child View Contents -->
+    {% block contents %}
+    {% endblock %}
 
 </div>
 
-<!-- Modal 1: Add Teacher -->
+<!-- ==================== ALL POPUP MODALS ==================== -->
+
+<!-- ➕ Modal 1: Register New Teacher -->
 <div class="modal fade" id="addTeacherModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <form method="POST" action="{% url 'add_teacher_dashboard' %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
@@ -132,7 +118,7 @@
             <div class="modal-header border-0 px-4 pt-4 pb-2">
                 <div>
                     <h5 class="modal-title fw-bold" style="color: #0d2c54;">
-                        <i class="fa-solid fa-user-plus me-2"></i>Register New Teacher
+                        <i class="fa-solid fa-user-plus me-2 text-primary"></i>Register New Teacher
                     </h5>
                     <p class="text-muted small mb-0">Fill in the comprehensive teacher profile details below.</p>
                 </div>
@@ -140,6 +126,7 @@
             </div>
 
             <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
+
                 <!-- Section 1: Account Credentials & Identity -->
                 <div class="p-3 mb-3 bg-light rounded-3 border">
                     <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-id-card me-2"></i>Basic & Login Credentials</h6>
@@ -158,7 +145,20 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-secondary small">Account Password</label>
-                            <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank for default (Teacher@2026)">
+                            <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank for auto-generated password">
+                        </div>
+
+                        <!-- 🌟 Teaching Level / Role Selection -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary small">
+                                <i class="fa-solid fa-layer-group me-1 text-primary"></i>Teaching Level / Role (သင်ကြားမည့် အဆင့်/ရာထူး) <span class="text-danger">*</span>
+                            </label>
+                            <select name="teaching_level" class="form-select rounded-3 py-2" required>
+                                <option value="" disabled selected>-- ရာထူး/သင်ကြားမည့်အဆင့် ရွေးချယ်ပါ --</option>
+                                <option value="primary">မူလတန်းပြ (Primary Teacher)</option>
+                                <option value="middle">အလယ်တန်းပြ (Middle Teacher)</option>
+                                <option value="high">အထက်တန်းပြ (High Teacher)</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -227,7 +227,7 @@
                         </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check mb-2">
-                                <input class="form-check-input" type="checkbox" name="is_email_verified" id="isEmailVerified">
+                                <input class="form-check-input" type="checkbox" name="is_email_verified" id="isEmailVerified" checked>
                                 <label class="form-check-label fw-bold text-secondary small" for="isEmailVerified">
                                     Mark Email as Pre-Verified
                                 </label>
@@ -237,9 +237,9 @@
                 </div>
             </div>
 
-             <div class="modal-footer border-0 px-4 pb-4 pt-0">
-                <button type="button" class="btn btn-light btn-sm rounded-3 px-3 py-1.5 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-sm text-white rounded-3 px-3 py-1.5 fw-bold" style="background-color: #0d2c54;">
+            <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
                     <i class="fa-solid fa-save me-1"></i> Save & Create Account
                 </button>
             </div>
@@ -247,89 +247,218 @@
     </div>
 </div>
 
-<!-- Modal 2: Assign Course -->
-<div class="modal fade" id="globalAssignCourseModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-    <div class="modal-dialog modal-dialog-centered">
-        <form method="POST" action="{% url 'create_assignment_dashboard' %}" class="modal-content border-0 rounded-4 shadow-lg bg-white">
+<!-- ➕ Modal 2: Register New Admin -->
+    <div class="modal fade" id="addAdminModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form method="POST" action="{% url 'add_admin_dashboard' %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
             {% csrf_token %}
-            <div class="modal-header bg-warning text-dark border-0 px-4 pt-4 rounded-top-4">
-                <h5 class="modal-title fw-bold"><i class="fa-solid fa-book me-2"></i>Assign Course Allocation</h5>
+
+            <div class="modal-header border-0 px-4 pt-4 pb-2">
+                <div>
+                    <h5 class="modal-title fw-bold" style="color: #0d2c54;">
+                        <i class="fa-solid fa-user-plus me-2"></i>Register New Admin
+                    </h5>
+                    <p class="text-muted small mb-0">Fill in the administrative account credentials below.</p>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body px-4 pt-3">
+
+            <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-id-card me-2"></i>Basic & Login Credentials</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">First Name <span class="text-danger">*</span></label>
+                            <input type="text" name="first_name" class="form-control rounded-3" required placeholder="John">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Last Name</label>
+                            <input type="text" name="last_name" class="form-control rounded-3" placeholder="Doe">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" class="form-control rounded-3" required placeholder="admin@school.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Account Password</label>
+                            <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank for default (Admin@2026)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-address-book me-2"></i>Personal Identification & Phone</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Phone Number</label>
+                            <input type="text" name="phone" class="form-control rounded-3" placeholder="09123456789">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Date of Birth</label>
+                            <input type="date" name="date_of_birth" class="form-control rounded-3">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">NRC Number</label>
+                            <input type="text" name="nrc_number" class="form-control rounded-3" placeholder="12/DAGAMA(N)123456">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Passport / National ID</label>
+                            <input type="text" name="passport_number" class="form-control rounded-3" placeholder="Passport number">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 px-4 pb-4 pt-0">
+                <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                    <i class="fa-solid fa-save me-1"></i> Save & Create Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 📚 Modal 3: Assign Course Allocation (Dynamic Level Filtered) -->
+<div class="modal fade" id="globalAssignCourseModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="{% url 'admin_dashboard_course_allocation' %}" class="modal-content border-0 rounded-4 shadow-lg bg-white">
+            {% csrf_token %}
+
+            <div class="modal-header border-0 px-4 pt-4 pb-2" style="background-color: #f4b41a; border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title fw-bold text-dark">
+                    <i class="fa-solid fa-book-bookmark me-2"></i>Assign Course Allocation
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body px-4 py-3">
+                <!-- 1. SELECT LEVEL -->
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Select Teacher</label>
-                    <select name="teacher" class="form-select rounded-3" required>
-                        <option value="" disabled selected>Choose teacher...</option>
-                        {% for t in teachers %} <option value="{{ t.id }}">{{ t.first_name}} {{t.last_name }}</option> {% endfor %}
+                    <label class="form-label fw-bold text-secondary small">
+                        <i class="fa-solid fa-filter me-1 text-warning"></i>Select Academic Level <span class="text-danger">*</span>
+                    </label>
+                    <select id="allocationLevelSelect" class="form-select rounded-3 py-2 border-warning" required>
+                        <option value="" disabled selected>-- သင်ကြားမည့် အတန်းအဆင့် အရင်ရွေးပါ --</option>
+                        <option value="primary">မူလတန်းအဆင့် (Primary Level)</option>
+                        <option value="middle">အလယ်တန်းအဆင့် (Middle Level)</option>
+                        <option value="high">အထက်တန်းအဆင့် (High Level)</option>
                     </select>
                 </div>
+
+                <!-- 2. SELECT TEACHER -->
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Select Classroom Section</label>
-                    <select name="classroom" class="form-select rounded-3" required>
+                    <label class="form-label fw-bold text-secondary small">Select Teacher <span class="text-danger">*</span></label>
+                    <select name="teacher_id" id="allocationTeacherSelect" class="form-select rounded-3 py-2" required disabled>
+                        <option value="" disabled selected>-- အဆင့် ရွေးချယ်ပြီးမှ ဆရာ/မ ရွေးပါ --</option>
+                        {% for t in teachers %}
+                            <option value="{{ t.id }}" data-level="{{ t.teaching_level|default:'primary' }}" class="teacher-option">
+                                {{ t.get_full_name|default:t.username }} ({{ t.get_teaching_level_display|default:'Primary' }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- 3. SELECT CLASSROOM -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold text-secondary small">Select Classroom Section <span class="text-danger">*</span></label>
+                    <select name="classroom_id" class="form-select rounded-3 py-2" required>
                         <option value="" disabled selected>Choose room...</option>
-                        {% for c in classrooms %} <option value="{{ c.id }}">{{ c.name }}</option> {% endfor %}
+                        {% for room in classrooms %}
+                            <option value="{{ room.id }}">{{ room.name }}</option>
+                        {% endfor %}
                     </select>
                 </div>
+                <!-- 4. SELECT SUBJECT -->
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Select Subject Course</label>
-                    <select name="subject" class="form-select rounded-3" required>
+                    <label class="form-label fw-bold text-secondary small">Select Subject Course <span class="text-danger">*</span></label>
+                    <select name="subject_id" class="form-select rounded-3 py-2" required>
                         <option value="" disabled selected>Choose subject...</option>
-                        {% for s in subjects %} <option value="{{ s.id }}">{{ s.name }}</option> {% endfor %}
+                        {% for subj in subjects %}
+                            <option value="{{ subj.id }}">{{ subj.name }}</option>
+                        {% endfor %}
                     </select>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Academic Year Period</label>
+
+                <!-- 5. ACADEMIC YEAR -->
+                <div class="mb-2">
+                    <label class="form-label fw-bold text-secondary small">Academic Year Period</label>
                     <input type="text" name="academic_year" class="form-control rounded-3" value="2026-2027" required>
                 </div>
             </div>
+
             <div class="modal-footer border-0 px-4 pb-4">
                 <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-3 px-4">Confirm Allocation</button>
+                <button type="submit" class="btn fw-bold rounded-3 px-4" style="background-color: #f4b41a; color: #0d2c54;">
+                    Confirm Allocation
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Modal 3: Publish Event -->
+<!-- 📢 Modal 4: Publish School Event -->
 <div class="modal fade" id="addEventModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-    <div class="modal-dialog modal-dialog-centered">
-        <form method="POST" action="{% url 'add_event_dashboard' %}" enctype="multipart/form-data" class="modal-content border rounded-4 shadow-lg bg-white">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <form method="POST" action="{% url 'admin_dashboard_school_events' %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
             {% csrf_token %}
-            <div class="modal-header bg-success text-white border-0 px-4 pt-4 rounded-top-4">
-                <h5 class="modal-title fw-bold"><i class="fa-solid fa-bullhorn me-2"></i>Publish School Announcement</h5>
+
+            <div class="modal-header border-0 px-4 pt-4 pb-2" style="background-color: #0d2c54; border-radius: 16px 16px 0 0;">
+                <h5 class="modal-title fw-bold text-white">
+                    <i class="fa-solid fa-bullhorn me-2 text-warning"></i>Publish New School Event / Announcement
+                </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body px-4">
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Announcement / Event Title</label>
-                    <input type="text" name="title" class="form-control rounded-3" required placeholder="e.g., Annual Sports Day Meeting">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Event Description Details</label>
-                    <textarea name="description" class="form-control rounded-3" rows="4" required placeholder="Enter full news or event info..."></textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Scheduled Event Date</label>
-                    <input type="date" name="event_date" class="form-control rounded-3" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Cover Banner Image</label>
-                    <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+
+            <div class="modal-body px-4 py-3" style="max-height: 75vh; overflow-y: auto;">
+                <div class="p-3 mb-3 bg-light rounded-3 border">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-secondary small">Event Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control rounded-3" required placeholder="e.g., Annual Sports Day 2026">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Event Date <span class="text-danger">*</span></label>
+                            <input type="date" name="event_date" class="form-control rounded-3" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary small">Category</label>
+                            <select name="category" class="form-select rounded-3">
+                                <option value="academic">Academic & School Activity</option>
+                                <option value="sports">Sports & Competition</option>
+                                <option value="holiday">Holiday & Ceremony</option>
+                                <option value="announcement">Important Announcement</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-secondary small">Event Cover Banner</label>
+                            <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold text-secondary small">Event Details / Description <span class="text-danger">*</span></label>
+                            <textarea name="description" class="form-control rounded-3" rows="3" required placeholder="Enter event details..."></textarea>
+                        </div>
+                    </div>
                 </div>
             </div>
+
             <div class="modal-footer border-0 px-4 pb-4">
-                <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-success fw-bold rounded-3 px-4">Publish Live</button>
+                <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                    <i class="fa-solid fa-paper-plane me-1"></i> Publish Live
+                </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Modal 4: Add Classroom -->
+<!-- 🏫 Modal 5: Add Classroom -->
 <div class="modal fade" id="addClassroomModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-        <form method="POST" action="{% url 'add_classroom_dashboard' %}" class="modal-content border rounded-4 shadow-lg bg-white">
+        <form method="POST" action="{% url 'add_classroom_dashboard' %}" class="modal-content border-0 rounded-4 shadow-lg bg-white">
             {% csrf_token %}
             <div class="modal-header border-0 px-4 pt-4">
                 <h5 class="modal-title fw-bold" style="color: #0d2c54;"><i class="fa-solid fa-school me-2"></i>New Classroom</h5>
@@ -337,11 +466,11 @@
             </div>
             <div class="modal-body px-4">
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Class / Grade Name</label>
+                    <label class="form-label fw-bold text-secondary small">Class / Grade Name <span class="text-danger">*</span></label>
                     <input type="text" name="name" class="form-control rounded-3" required placeholder="e.g., Grade 10-A">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Room Number (Optional)</label>
+                    <label class="form-label fw-bold text-secondary small">Room Number (Optional)</label>
                     <input type="text" name="room_number" class="form-control rounded-3" placeholder="e.g., Room 302">
                 </div>
             </div>
@@ -353,10 +482,10 @@
     </div>
 </div>
 
-<!-- Modal 5: Add Subject -->
+<!-- 📖 Modal 6: Add Subject -->
 <div class="modal fade" id="addSubjectModal" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
     <div class="modal-dialog modal-dialog-centered modal-sm">
-        <form method="POST" action="{% url 'add_subject_dashboard' %}" class="modal-content border rounded-4 shadow-lg bg-white">
+        <form method="POST" action="{% url 'add_subject_dashboard' %}" class="modal-content border-0 rounded-4 shadow-lg bg-white">
             {% csrf_token %}
             <div class="modal-header border-0 px-4 pt-4">
                 <h5 class="modal-title fw-bold" style="color: #0d2c54;"><i class="fa-solid fa-book-open me-2"></i>New Subject</h5>
@@ -364,12 +493,12 @@
             </div>
             <div class="modal-body px-4">
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Subject Name</label>
-                    <input type="text" name="name" class="form-control rounded-3" required placeholder="e.g., English">
+                    <label class="form-label fw-bold text-secondary small">Subject Name <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control rounded-3" required placeholder="e.g., Mathematics">
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Subject Code</label>
-                    <input type="text" name="code" class="form-control rounded-3" required placeholder="e.g., ENG-10">
+                    <label class="form-label fw-bold text-secondary small">Subject Code</label>
+                    <input type="text" name="code" class="form-control rounded-3" placeholder="e.g., MATH-10">
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
@@ -380,15 +509,50 @@
     </div>
 </div>
 
+<!-- ⚙️ JavaScript: Modal Body Relocation & Dynamic Teacher Filter Logic -->
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        // Move all modals directly under body to prevent parent z-index bugs
-        document.querySelectorAll('.modal').forEach(function(modal) {
-            document.body.appendChild(modal);
-        });
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Move all modals directly under body to prevent z-index backdrop bugs
+    document.querySelectorAll('.modal').forEach(function(modal) {
+        document.body.appendChild(modal);
     });
 
+    // 2. Dynamic Teacher Filter by Level in Course Allocation Modal
+    const levelSelect = document.getElementById('allocationLevelSelect');
+    const teacherSelect = document.getElementById('allocationTeacherSelect');
+    const allOptions = Array.from(document.querySelectorAll('.teacher-option'));
 
+    if (levelSelect && teacherSelect) {
+        levelSelect.addEventListener('change', function() {
+            const selectedLevel = this.value;
+            teacherSelect.disabled = false;
+            teacherSelect.innerHTML = '<option value="" disabled selected>-- ဆရာ/မ ရွေးချယ်ပါ --</option>';
 
+            allOptions.forEach(opt => {
+                const teacherLevel = opt.getAttribute('data-level');
+                let isEligible = false;
+
+                if (selectedLevel === 'primary') {
+                    // Primary level: Primary, Middle, and High teachers are eligible
+                    isEligible = true;
+                } else if (selectedLevel === 'middle') {
+                    // Middle level: Middle and High teachers are eligible
+                    if (teacherLevel === 'middle' || teacherLevel === 'high') isEligible = true;
+                } else if (selectedLevel === 'high') {
+                    // High level: High teachers only
+                    if (teacherLevel === 'high') isEligible = true;
+                }
+
+                if (isEligible) {
+                    teacherSelect.appendChild(opt.cloneNode(true));
+                }
+            });
+
+            if (teacherSelect.options.length <= 1) {
+                teacherSelect.innerHTML = '<option value="" disabled selected>⚠️ ဤအဆင့်အတွက် သင်ကြားနိုင်သော ဆရာ/မ မရှိပါ</option>';
+            }
+        });
+    }
+});
 </script>
 {% endblock %}

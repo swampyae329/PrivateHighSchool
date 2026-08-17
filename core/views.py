@@ -35,7 +35,7 @@ def teacher_list(request):
     )
     assignments = ClassAssignment.objects.all()
     context = {'teachers': teachers, 'assignments': assignments, 'school_info': school_info}
-    return render(request, 'core/teachers.html', context)
+    return render(request, 'core/school_users.html', context)
 
 # Add this new function at the very bottom of core/views.py
 def event_list(request):

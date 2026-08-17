@@ -3,47 +3,119 @@
 {% block title %}My Profile{% endblock %}
 
 {% block content %}
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
-            <div class="bg-dark p-0 position-relative" style="height: 100px; background-image: url('https://images.unsplash.com/photo-1596495573175-975ffac2e75e?q=80&w=600&auto=format&fit=crop'); background-size: cover; background-position: center;"></div>
-            <div class="card-body text-center p-4">
-                <div class="position-relative d-inline-block mb-3" style="margin-top: -50px;">
-                    {% if teacher.image %}
-                        <img src="{{ teacher.image.url }}" class="rounded-circle border border-4 border-white shadow" style="width: 90px; height: 90px; object-fit: cover;">
-                    {% else %}
-                        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center border border-4 border-white shadow" style="width: 90px; height: 90px;">
-                            <i class="fa-solid fa-user-tie fs-2"></i>
-                        </div>
-                    {% endif %}
+<div class="row g-4 justify-content-center">
+    <div class="col-md-10 col-lg-9">
+
+        <!-- 🔒 1. OFFICIAL & LEGAL RECORDS (READ-ONLY) -->
+        <div class="bg-white p-4 rounded-4 shadow-sm border mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                <h5 class="fw-bold m-0" style="color: #0d2c54;">
+                    <i class="fa-solid fa-lock me-2 text-warning"></i>Official & Legal Records
+                </h5>
+                <span class="badge bg-light text-secondary border px-3 py-1.5 rounded-3 fw-bold"><i class="fa-solid fa-shield-halved me-1 text-primary"></i>Read-Only (Managed by Admin)</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">Full Name</label>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.name|default:request.user.get_full_name }}" readonly>
                 </div>
-                <h5 class="fw-bold m-0" style="color: #0d2c54;">{{ teacher.name|default:request.user.username }}</h5>
-                <p class="text-muted small mb-3">{{ request.user.email }}</p>
-                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-bold">Active Faculty</span>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">System Email Address</label>
+                    <input type="email" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.email|default:request.user.email }}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">Date of Birth</label>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.date_of_birth|date:'d M Y'|default:'Not Specified' }}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">NRC / Passport Number</label>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.nrc_number|default:teacher.passport_number|default:'Not Specified' }}" readonly>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label fw-bold text-secondary small">Official Joining Date</label>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.date_joined_organization|date:'d M Y'|default:'Not Specified' }}" readonly>
+                </div>
+                 <!-- 🌟 Teaching Level / Role (Read-Only) -->
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">
+                        <i class="fa-solid fa-layer-group me-1 text-primary"></i>Teaching Level / Role (သင်ကြားမည့် အတန်းအဆင့်)
+                    </label>
+                    <div class="form-control rounded-3 bg-light text-dark fw-semibold border py-2">
+                    {{ request.user.get_teaching_level_display|default:'မူလတန်းပြ (Primary Teacher)' }}
+                </div>
+            </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-8">
+
+        <!-- ✏️ 2. EDITABLE PERSONAL & CONTACT INFO (FORM) -->
         <div class="bg-white p-4 rounded-4 shadow-sm border">
-            <h5 class="fw-bold mb-4" style="color: #0d2c54;"><i class="fa-solid fa-id-card me-2"></i>Edit Personal Info</h5>
+            <h5 class="fw-bold mb-3 border-bottom pb-3" style="color: #0d2c54;">
+                <i class="fa-solid fa-pen-to-square me-2 text-primary"></i>Editable Contact & Personal Details
+            </h5>
+
             <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Full Name</label>
-                    <input type="text" name="name" class="form-control rounded-3" value="{{ teacher.name|default:'' }}" required>
+
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold text-secondary small">Phone Number</label>
+                        <input type="text" name="phone" class="form-control rounded-3 py-2" value="{{ teacher.phone|default:'' }}" placeholder="e.g., 09123456789">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-secondary small">Emergency Contact Person</label>
+                        <input type="text" name="emergency_contact_name" class="form-control rounded-3 py-2" value="{{ teacher.emergency_contact_name|default:'' }}" placeholder="Name of emergency contact">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-secondary small">Emergency Phone Number</label>
+                        <input type="text" name="emergency_contact_phone" class="form-control rounded-3 py-2" value="{{ teacher.emergency_contact_phone|default:'' }}" placeholder="Emergency phone">
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold text-secondary small">Permanent Residential Address</label>
+                        <textarea name="permanent_address" class="form-control rounded-3" rows="2" placeholder="Enter full address...">{{ teacher.permanent_address|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold text-secondary small">Biography / Academic Qualifications</label>
+                        <textarea name="bio" class="form-control rounded-3" rows="3" placeholder="Enter your academic details, experience...">{{ teacher.bio|default:'' }}</textarea>
+                    </div>
+
+                    <div class="col-md-12 mb-2">
+                        <label class="form-label fw-bold text-secondary small">Update Profile Avatar Photo</label>
+                        <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Biography / Qualifications</label>
-                    <textarea name="bio" class="form-control rounded-3" rows="4" placeholder="Enter your academic details, experience...">{{ teacher.bio|default:'' }}</textarea>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn text-white fw-bold px-4 py-2 rounded-3" style="background-color: #0d2c54;">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Save Profile Changes
+                    </button>
                 </div>
-                <div class="mb-4">
-                    <label class="form-label fw-bold text-secondary">Profile Avatar Photo</label>
-                    <input type="file" name="image" class="form-control rounded-3" accept="image/*">
-                </div>
-                <button type="submit" class="btn text-white fw-bold px-4 rounded-3" style="background-color: #0d2c54;">Save Changes</button>
             </form>
         </div>
+
     </div>
 </div>
+
+
+
+
+<!-- 🔄 AUTO SHOW OTP MODAL SCRIPT -->
+{% if show_otp_modal %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var myModal = new bootstrap.Modal(document.getElementById('otpModal'));
+        myModal.show();
+    });
+</script>
+{% endif %}
+
 {% endblock %}

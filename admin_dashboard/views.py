@@ -20,6 +20,7 @@ from admissions.models import (
 
 # Create your views here.
 Teacher = get_user_model()
+Admin = get_user_model()
 User = get_user_model()
 
 # =========================================================================
@@ -84,7 +85,296 @@ def admin_dashboard(request,section='school'):
         # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
     }
 
-    return render(request, 'admin_dashboard/dashboard.html', context)
+    return render(request, 'admin_dashboard/school_settings.html', context)
+
+@login_required(login_url='login')
+def admin_dashboard_admissions(request,section='school'):
+    pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
+
+    # Approve / Live ဖြစ်ပြီးသား Event များ
+    published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
+        '-event_date')
+    # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
+    school_info = PrivateHighSchool.objects.first()
+    teachers = Teacher.objects.filter(
+        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        is_active=True
+    ).prefetch_related(
+        Prefetch(
+            'classassignment_set',
+            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
+            queryset=ClassAssignment.objects.select_related('classroom', 'subject')
+        )
+    )
+
+
+
+    subjects = Subject.objects.all()
+    classrooms = Classroom.objects.all()
+    assignments = ClassAssignment.objects.select_related('teacher', 'classroom', 'subject').all()
+    recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
+    all_events = SchoolEvent.objects.order_by('-event_date')
+    about_page = AboutPage.objects.first()
+    # Fetch Hero Section singleton
+    hero_section, _ = HeroSection.objects.get_or_create(pk=1)
+    # List valid sections to prevent arbitrary values
+    valid_sections = ['school', 'admissions', 'teachers', 'assignments', 'events', 'about']
+
+    if section not in valid_sections:
+        section = 'school'  # Default fallback
+    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    context = {
+        'teachers': teachers,
+        'subjects': subjects,
+        'classrooms': classrooms,
+        'assignments': assignments,
+        'recent_applications': recent_applications,
+        'events': all_events,
+        'about_page': about_page,
+        'school_info': school_info,
+        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'published_events': published_events,
+        'hero_section': hero_section,
+        'admission_requirements': AdmissionRequirement.objects.all(),
+        'important_notices': ImportantNotice.objects.all(),
+        'broadcast_notices': Notice.objects.all(),
+        'faqs': FAQ.objects.all(),
+        'applications': AdmissionApplication.objects.all().order_by('-created_at'),
+        'active_section': section,
+        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
+    }
+
+    return render(request, 'admin_dashboard/admissions.html', context)
+
+@login_required(login_url='login')
+def admin_dashboard_manage_faculty(request,section='school'):
+    pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
+
+    # Approve / Live ဖြစ်ပြီးသား Event များ
+    published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
+        '-event_date')
+    # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
+    school_info = PrivateHighSchool.objects.first()
+    teachers = Teacher.objects.filter(
+        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        is_active=True
+    ).prefetch_related(
+        Prefetch(
+            'classassignment_set',
+            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
+            queryset=ClassAssignment.objects.select_related('classroom', 'subject')
+        )
+    )
+    admins = Admin.objects.filter(
+        role=Admin.Role.SUPER_ADMIN,
+        is_active=True
+    )
+
+
+
+    subjects = Subject.objects.all()
+    classrooms = Classroom.objects.all()
+    assignments = ClassAssignment.objects.select_related('teacher', 'classroom', 'subject').all()
+    recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
+    all_events = SchoolEvent.objects.order_by('-event_date')
+    about_page = AboutPage.objects.first()
+    # Fetch Hero Section singleton
+    hero_section, _ = HeroSection.objects.get_or_create(pk=1)
+
+    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    context = {
+        'teachers': teachers,
+        'subjects': subjects,
+        'classrooms': classrooms,
+        'assignments': assignments,
+        'recent_applications': recent_applications,
+        'events': all_events,
+        'about_page': about_page,
+        'school_info': school_info,
+        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'published_events': published_events,
+        'hero_section': hero_section,
+        'admission_requirements': AdmissionRequirement.objects.all(),
+        'important_notices': ImportantNotice.objects.all(),
+        'broadcast_notices': Notice.objects.all(),
+        'faqs': FAQ.objects.all(),
+        'applications': AdmissionApplication.objects.all().order_by('-created_at'),
+        'admins': admins,
+        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
+    }
+
+    return render(request, 'admin_dashboard/school_users.html', context)
+
+
+@login_required(login_url='login')
+def admin_dashboard_course_allocation(request):
+    pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
+
+    # Approve / Live ဖြစ်ပြီးသား Event များ
+    published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
+        '-event_date')
+    # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
+    school_info = PrivateHighSchool.objects.first()
+    teachers = Teacher.objects.filter(
+        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        is_active=True
+    ).prefetch_related(
+        Prefetch(
+            'classassignment_set',
+            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
+            queryset=ClassAssignment.objects.select_related('classroom', 'subject')
+        )
+    )
+
+
+
+    subjects = Subject.objects.all()
+    classrooms = Classroom.objects.all()
+    assignments = ClassAssignment.objects.select_related('teacher', 'classroom', 'subject').all()
+    recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
+    all_events = SchoolEvent.objects.order_by('-event_date')
+    about_page = AboutPage.objects.first()
+    # Fetch Hero Section singleton
+    hero_section, _ = HeroSection.objects.get_or_create(pk=1)
+
+    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    context = {
+        'teachers': teachers,
+        'subjects': subjects,
+        'classrooms': classrooms,
+        'assignments': assignments,
+        'recent_applications': recent_applications,
+        'events': all_events,
+        'about_page': about_page,
+        'school_info': school_info,
+        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'published_events': published_events,
+        'hero_section': hero_section,
+        'admission_requirements': AdmissionRequirement.objects.all(),
+        'important_notices': ImportantNotice.objects.all(),
+        'broadcast_notices': Notice.objects.all(),
+        'faqs': FAQ.objects.all(),
+        'applications': AdmissionApplication.objects.all().order_by('-created_at'),
+        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
+    }
+
+    return render(request, 'admin_dashboard/assignments.html', context)
+
+@login_required(login_url='login')
+def admin_dashboard_school_events(request):
+    pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
+    reject_events = SchoolEvent.objects.filter(status__iexact='Rejected').order_by('-created_at')
+    # Approve / Live ဖြစ်ပြီးသား Event များ
+    published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
+        '-event_date')
+    # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
+    school_info = PrivateHighSchool.objects.first()
+    teachers = Teacher.objects.filter(
+        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        is_active=True
+    ).prefetch_related(
+        Prefetch(
+            'classassignment_set',
+            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
+            queryset=ClassAssignment.objects.select_related('classroom', 'subject')
+        )
+    )
+
+
+
+    subjects = Subject.objects.all()
+    classrooms = Classroom.objects.all()
+    assignments = ClassAssignment.objects.select_related('teacher', 'classroom', 'subject').all()
+    recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
+    all_events = SchoolEvent.objects.order_by('-event_date')
+    about_page = AboutPage.objects.first()
+    # Fetch Hero Section singleton
+    hero_section, _ = HeroSection.objects.get_or_create(pk=1)
+
+    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    context = {
+        'teachers': teachers,
+        'subjects': subjects,
+        'classrooms': classrooms,
+        'assignments': assignments,
+        'recent_applications': recent_applications,
+        'events': all_events,
+        'about_page': about_page,
+        'school_info': school_info,
+        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'published_events': published_events,
+        'hero_section': hero_section,
+        'admission_requirements': AdmissionRequirement.objects.all(),
+        'important_notices': ImportantNotice.objects.all(),
+        'broadcast_notices': Notice.objects.all(),
+        'faqs': FAQ.objects.all(),
+        'applications': AdmissionApplication.objects.all().order_by('-created_at'),
+        'reject_events': reject_events,
+        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
+    }
+
+    return render(request, 'admin_dashboard/events.html', context)
+
+@login_required(login_url='login')
+def admin_dashboard_edit_about(request,section='school'):
+    pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
+
+    # Approve / Live ဖြစ်ပြီးသား Event များ
+    published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
+        '-event_date')
+    # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
+    school_info = PrivateHighSchool.objects.first()
+    teachers = Teacher.objects.filter(
+        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        is_active=True
+    ).prefetch_related(
+        Prefetch(
+            'classassignment_set',
+            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
+            queryset=ClassAssignment.objects.select_related('classroom', 'subject')
+        )
+    )
+
+
+
+    subjects = Subject.objects.all()
+    classrooms = Classroom.objects.all()
+    assignments = ClassAssignment.objects.select_related('teacher', 'classroom', 'subject').all()
+    recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
+    all_events = SchoolEvent.objects.order_by('-event_date')
+    about_page = AboutPage.objects.first()
+    # Fetch Hero Section singleton
+    hero_section, _ = HeroSection.objects.get_or_create(pk=1)
+    # List valid sections to prevent arbitrary values
+    valid_sections = ['school', 'admissions', 'teachers', 'assignments', 'events', 'about']
+
+    if section not in valid_sections:
+        section = 'school'  # Default fallback
+    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    context = {
+        'teachers': teachers,
+        'subjects': subjects,
+        'classrooms': classrooms,
+        'assignments': assignments,
+        'recent_applications': recent_applications,
+        'events': all_events,
+        'about_page': about_page,
+        'school_info': school_info,
+        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'published_events': published_events,
+        'hero_section': hero_section,
+        'admission_requirements': AdmissionRequirement.objects.all(),
+        'important_notices': ImportantNotice.objects.all(),
+        'broadcast_notices': Notice.objects.all(),
+        'faqs': FAQ.objects.all(),
+        'applications': AdmissionApplication.objects.all().order_by('-created_at'),
+        'active_section': section,
+        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
+    }
+
+    return render(request, 'admin_dashboard/edit_about.html', context)
+
+
 
 # Action View: Handle Admission Approval/Rejection
 def update_application_status(request, app_id, action):
@@ -105,7 +395,7 @@ def update_application_status(request, app_id, action):
         application.status = 'rejected'
         application.save()
         messages.error(request, f'Application for {application.student_name} has been rejected.')
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_admissions')
 
 def generate_random_password():
     # စာလုံးအသေး ၄ လုံးကို Random ရွေးချယ်ခြင်း
@@ -118,6 +408,56 @@ def generate_random_password():
 # Action View: Add Teacher directly from Dashboard
 @login_required(login_url='login')
 def add_teacher_dashboard(request):
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        email = request.POST.get('email', '').strip()
+        bio = request.POST.get('bio', '').strip()
+        teaching_level = request.POST.get('teaching_level', 'primary')  # 🌟 Teaching Level ဖတ်ယူခြင်း
+        image = request.FILES.get('image') or request.FILES.get('profile_picture')
+
+        # Username ဖန်တီးခြင်း
+        base_username = name.lower().replace(" ", "") if name else email.split('@')[0]
+        username = base_username
+        User = get_user_model()
+        counter = 1
+        while User.objects.filter(username=username).exists():
+            username = f"{base_username}{counter}"
+            counter += 1
+
+        # 🎲 Random Password ထုတ်ယူခြင်း
+        generated_password = generate_random_password()
+
+        # အကောင့်ဆောက်ခြင်းနှင့် teaching_level ထည့်သွင်းခြင်း
+        user_obj = User.objects.create_teacher(
+            username=username,
+            email=email,
+            password=generated_password
+        )
+        user_obj.first_name = name
+        user_obj.teaching_level = teaching_level  # 🌟 User Model ထဲ သိမ်းဆည်းခြင်း
+        if image:
+            user_obj.profile_picture = image
+        user_obj.save()
+
+        # Teacher Profile Record ဖန်တီးခြင်း
+        Teacher.objects.create(
+            user=user_obj,
+            name=name,
+            bio=bio,
+            image=image
+        )
+
+        # 📢 Password Alert ပြသခြင်း
+        messages.success(
+            request,
+            f'Teacher "{name}" added successfully! 🔑 Portal Account -> Username: {username} | Password: {generated_password}'
+        )
+
+    return redirect('admin_dashboard_manage_faculty')
+
+# Action View: Add Teacher directly from Dashboard
+@login_required(login_url='login')
+def add_admin_dashboard(request):
     if request.method == 'POST':
         name = request.POST.get('name')
         email = request.POST.get('email')
@@ -137,16 +477,17 @@ def add_teacher_dashboard(request):
         generated_password = generate_random_password()
 
         # အကောင့်ဆောက်ခြင်း
-        user_obj = User.objects.create_user(username=username, email=email, password=generated_password)
-        Teacher.objects.create(user=user_obj, name=name, bio=bio, image=image)
+        user_obj = User.objects.create_admin(username=username, email=email, password=generated_password)
+        Admin.objects.create(user=user_obj, name=name, bio=bio, image=image)
 
         # 📢 မျက်နှာပြင်ပေါ်တွင် ၎င်း Random Password အား Copy ကူးရန် တန်းပြပေးခြင်း
         messages.success(
             request,
-            f'Teacher "{name}" added successfully! 🔑 Portal Account -> Username: {username} | Password: {generated_password}'
+            f'Admin "{name}" added successfully! 🔑 Portal Account -> Username: {username} | Password: {generated_password}'
         )
 
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_manage_faculty')
+
 
 
 def generate_random_password(length=10):
@@ -157,7 +498,6 @@ def generate_random_password(length=10):
 def edit_teacher_dashboard(request, teacher_id):
     """📝 Edit Teacher Profile Details (Modifies CustomUser directly)"""
     if request.method == "POST":
-        # Fetch the teacher directly from the User model filtered by teacher role
         teacher = get_object_or_404(
             User, id=teacher_id, role=User.Role.TEACHER
         )
@@ -166,7 +506,6 @@ def edit_teacher_dashboard(request, teacher_id):
         first_name = request.POST.get("first_name", "").strip()
         last_name = request.POST.get("last_name", "").strip()
 
-        # Fallback if form sends a full name
         raw_name = request.POST.get("name", "").strip()
         if not first_name and raw_name:
             name_parts = raw_name.split(" ", 1)
@@ -174,6 +513,7 @@ def edit_teacher_dashboard(request, teacher_id):
             last_name = name_parts[1] if len(name_parts) > 1 else ""
 
         email = request.POST.get("email", "").strip()
+        teaching_level = request.POST.get("teaching_level", "primary") # 🌟 Teaching Level ဖတ်ယူခြင်း
         bio = request.POST.get("bio", "").strip() or None
         phone = request.POST.get("phone", "").strip() or None
         nrc_number = request.POST.get("nrc_number", "").strip() or None
@@ -217,6 +557,7 @@ def edit_teacher_dashboard(request, teacher_id):
                     teacher.email = email
                 teacher.first_name = first_name
                 teacher.last_name = last_name
+                teacher.teaching_level = teaching_level # 🌟 Teaching Level အသစ် Update လုပ်ခြင်း
 
                 if custom_password:
                     teacher.set_password(custom_password)
@@ -250,7 +591,105 @@ def edit_teacher_dashboard(request, teacher_id):
                 request, f"Failed to update teacher profile: {str(e)}"
             )
 
-    return redirect("admin_dashboard")
+    return redirect("admin_dashboard_manage_faculty")
+
+def edit_admin_dashboard(request, admin_id):
+    """📝 Edit Teacher Profile Details (Modifies CustomUser directly)"""
+    if request.method == "POST":
+        # Fetch the teacher directly from the User model filtered by teacher role
+        admin = get_object_or_404(
+            User, id=admin_id, role=User.Role.SUPER_ADMIN
+        )
+
+        # --- 1. Extract Form Data ---
+        first_name = request.POST.get("first_name", "").strip()
+        last_name = request.POST.get("last_name", "").strip()
+
+        # Fallback if form sends a full name
+        raw_name = request.POST.get("name", "").strip()
+        if not first_name and raw_name:
+            name_parts = raw_name.split(" ", 1)
+            first_name = name_parts[0]
+            last_name = name_parts[1] if len(name_parts) > 1 else ""
+
+        email = request.POST.get("email", "").strip()
+        bio = request.POST.get("bio", "").strip() or None
+        phone = request.POST.get("phone", "").strip() or None
+        nrc_number = request.POST.get("nrc_number", "").strip() or None
+        passport_number = request.POST.get("passport_number", "").strip() or None
+        date_of_birth = request.POST.get("date_of_birth") or None
+        permanent_address = (
+            request.POST.get("permanent_address", "").strip() or None
+        )
+        emergency_contact_name = (
+            request.POST.get("emergency_contact_name", "").strip() or None
+        )
+        emergency_contact_phone = (
+            request.POST.get("emergency_contact_phone", "").strip() or None
+        )
+        date_joined_organization = (
+            request.POST.get("date_joined_organization") or None
+        )
+        is_email_verified = request.POST.get("is_email_verified") == "on"
+
+        profile_picture = request.FILES.get("profile_picture")
+        contract_document = request.FILES.get("contract_document")
+        custom_password = request.POST.get("password", "").strip()
+
+        try:
+            with transaction.atomic():
+                # --- 2. Email Uniqueness Check ---
+                if (
+                    email
+                    and User.objects.filter(email=email)
+                    .exclude(id=admin.id)
+                    .exists()
+                ):
+                    messages.error(
+                        request,
+                        f'Email address "{email}" is already in use by another user.',
+                    )
+                    return redirect("admin_dashboard")
+
+                # --- 3. Update CustomUser Fields ---
+                if email:
+                    admin.email = email
+                admin.first_name = first_name
+                admin.last_name = last_name
+
+                if custom_password:
+                    admin.set_password(custom_password)
+
+                admin.bio = bio
+                admin.phone = phone
+                admin.nrc_number = nrc_number
+                admin.passport_number = passport_number
+                admin.date_of_birth = date_of_birth
+                admin.permanent_address = permanent_address
+                admin.emergency_contact_name = emergency_contact_name
+                admin.emergency_contact_phone = emergency_contact_phone
+                admin.date_joined_organization = date_joined_organization
+                admin.is_email_verified = is_email_verified
+
+                if profile_picture:
+                    admin.profile_picture = profile_picture
+                if contract_document:
+                    admin.contract_document = contract_document
+
+                admin.save()
+
+            display_name = admin.get_full_name() or admin.email
+            messages.success(
+                request,
+                f'Faculty profile for "{display_name}" updated successfully!',
+            )
+
+        except Exception as e:
+            messages.error(
+                request, f"Failed to update teacher profile: {str(e)}"
+            )
+
+    return redirect("admin_dashboard_manage_faculty")
 
 
 # 🔄 Toggle Teacher Duty Status (Active <-> Inactive)
@@ -268,7 +707,7 @@ def toggle_teacher_status(request, teacher_id):
     messages.warning(
         request, f'Status of "{display_name}" changed to {status_str}.'
     )
-    return redirect("admin_dashboard")
+    return redirect("admin_dashboard_manage_faculty")
 
 
 # 🔑 Reset Teacher Password to Default / Random
@@ -285,7 +724,7 @@ def reset_teacher_password(request, teacher_id):
         f'🔑 Password for "{display_name}" has been successfully reset to: "{new_random_password}"',
     )
 
-    return redirect("admin_dashboard")
+    return redirect("admin_dashboard_manage_faculty")
 
 
 def add_classroom_dashboard(request):
@@ -294,7 +733,7 @@ def add_classroom_dashboard(request):
         room_number = request.POST.get('room_number')
         Classroom.objects.create(name=name, room_number=room_number)
         messages.success(request, f'Classroom "{name}" has been created successfully!')
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_course_allocation')
 
 
 # 📚 Add New Subject
@@ -309,7 +748,7 @@ def add_subject_dashboard(request):
         else:
             Subject.objects.create(name=name, code=code)
             messages.success(request, f'Subject "{name}" has been added successfully!')
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_course_allocation')
 
 
 # Action View: Create Class Assignment directly from Dashboard
@@ -332,7 +771,7 @@ def create_assignment_dashboard(request):
         except Exception:
             messages.error(request, 'This specific assignment already exists for this academic year.')
 
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_manage_faculty')
 
 def add_event_dashboard(request):
     if request.method == 'POST':
@@ -343,7 +782,7 @@ def add_event_dashboard(request):
 
         SchoolEvent.objects.create(title=title, description=description, event_date=event_date, image=image)
         messages.success(request, f'New Event "{title}" published successfully!')
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_school_events')
 
 
 def edit_event_dashboard(request, event_id):
@@ -359,7 +798,7 @@ def edit_event_dashboard(request, event_id):
 
         event.save()
         messages.success(request, f'Event "{event.title}" updated successfully!')
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_school_events')
 
 
 # 🗑️ Delete Event Permanently
@@ -373,7 +812,16 @@ def delete_event_dashboard(request, event_id):
 
     event.delete()
     messages.error(request, f'Event "{title}" has been permanently deleted.')
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_school_events')
+
+# 🗑️ Delete Event Permanently
+def reject_event_dashboard(request, event_id):
+    event = get_object_or_404(SchoolEvent, id=event_id)
+    title = event.title
+    event.status = 'Rejected'
+    event.save()
+    messages.error(request, f'Event "{title}" has been rejected.')
+    return redirect('admin_dashboard_school_events')
 
 
 def update_about_dashboard(request):
@@ -423,7 +871,7 @@ def update_about_dashboard(request):
         # ပြင်ဆင်/ဖျက်သိမ်းပြီးသမျှကို ဒေတာဘေ့စ်ထဲ သိမ်းဆည်းခြင်း
         about_page.save()
 
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 def add_teacher_dashboard(request):
     User = get_user_model()
@@ -496,17 +944,7 @@ def add_teacher_dashboard(request):
         except Exception as e:
             messages.error(request, f'Failed to create teacher account: {str(e)}')
 
-    return redirect('admin_dashboard')
-
-def event_approvals(request):
-    pending_events = SchoolEvent.objects.filter(status='pending').order_by('-created_at')
-    approved_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')
-
-    context = {
-        'pending_events': pending_events,
-        'approved_events': approved_events,
-    }
-    return render(request, 'admin_dashboard/events.html', context)
+    return redirect('admin_dashboard_manage_faculty')
 
 
 # 2. Event ကို အတည်ပြုပေးရန် (Approve)
@@ -515,18 +953,7 @@ def approve_event(request, event_id):
     event.status = 'approved'
     event.save()
     messages.success(request, f'"{event.title}" ကို အတည်ပြုပေးလိုက်ပါပြီ။')
-    return redirect('event_approvals')
-
-
-# 3. Event ကို ပယ်ဖျက်ရန် (Reject with Remark)
-def reject_event(request, event_id):
-    if request.method == 'POST':
-        event = get_object_or_404(SchoolEvent, id=event_id)
-        event.status = 'rejected'
-        event.admin_remark = request.POST.get('admin_remark', 'Admin မှ ပယ်ဖျက်လိုက်ပါသည်။')
-        event.save()
-        messages.warning(request, f'"{event.title}" ကို ပယ်ဖျက်လိုက်ပါသည်။')
-    return redirect('event_approvals')
+    return redirect('admin_dashboard_school_events')
 
 
 # --- Action View: Update School Settings ---
@@ -611,7 +1038,7 @@ def update_hero_section_dashboard(request):
 
         hero.save()
         messages.success(request, "Hero section updated successfully!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 
 # --- Requirements Management ---
@@ -623,14 +1050,14 @@ def add_requirement_dashboard(request):
         if text:
             AdmissionRequirement.objects.create(requirement_text=text, order=order)
             messages.success(request, "Requirement added successfully!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 @login_required(login_url='login')
 def delete_requirement_dashboard(request, req_id):
     req = get_object_or_404(AdmissionRequirement, pk=req_id)
     req.delete()
     messages.success(request, "Requirement deleted!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 
 # --- Important Notices Management ---
@@ -642,14 +1069,14 @@ def add_important_notice_dashboard(request):
         if text:
             ImportantNotice.objects.create(notice_text=text, order=order)
             messages.success(request, "Notice requirement added!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 @login_required(login_url='login')
 def delete_important_notice_dashboard(request, notice_id):
     notice = get_object_or_404(ImportantNotice, pk=notice_id)
     notice.delete()
     messages.success(request, "Notice requirement deleted!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 
 # --- Broadcast Notices Management ---
@@ -660,7 +1087,7 @@ def add_broadcast_notice_dashboard(request):
         if msg:
             Notice.objects.create(message=msg, is_active=True)
             messages.success(request, "Broadcast notice created!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 @login_required(login_url='login')
 def toggle_broadcast_notice_dashboard(request, notice_id):
@@ -668,14 +1095,14 @@ def toggle_broadcast_notice_dashboard(request, notice_id):
     notice.is_active = not notice.is_active
     notice.save()
     messages.success(request, f"Broadcast notice updated to {'active' if notice.is_active else 'inactive'}.")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 @login_required(login_url='login')
 def delete_broadcast_notice_dashboard(request, notice_id):
     notice = get_object_or_404(Notice, pk=notice_id)
     notice.delete()
     messages.success(request, "Broadcast notice deleted!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 
 # --- FAQ Management ---
@@ -689,14 +1116,14 @@ def add_faq_dashboard(request):
         if question and answer:
             FAQ.objects.create(question=question, answer=answer, icon_class=icon, order=order)
             messages.success(request, "FAQ added successfully!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 @login_required(login_url='login')
 def delete_faq_dashboard(request, faq_id):
     faq = get_object_or_404(FAQ, pk=faq_id)
     faq.delete()
     messages.success(request, "FAQ item deleted!")
-    return redirect('admin_dashboard')
+    return redirect('admin_dashboard_edit_about')
 
 
 # --- Application Status Update ---

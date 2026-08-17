@@ -24,7 +24,17 @@
                         <h4 class="fw-bold m-0" style="color: #0d2c54;">Faculty Login</h4>
                         <p class="text-muted small mt-1 mb-0">Enter your credentials to receive a login OTP</p>
                     </div>
-
+                    {% if messages %}
+                    <div class="mb-3">
+                        {% for message in messages|slice:":1" %}
+                            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 shadow-sm" role="alert">
+                                <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
                     <!-- Form -->
                     <form method="POST" action="{% url 'login' %}" novalidate>
                         {% csrf_token %}

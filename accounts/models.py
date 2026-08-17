@@ -68,12 +68,29 @@ class CustomUserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 class CustomUser(AbstractUser):
+    class TeachingLevel(models.TextChoices):
+        PRIMARY = 'primary', _('မူလတန်းပြ (Primary Teacher)')
+        MIDDLE = 'middle', _('အလယ်တန်းပြ (Middle Teacher)')
+        HIGH = 'high', _('အထက်တန်းပြ (High Teacher)')
+
+
     # --- Role Definitions ---
     class Role(models.TextChoices):
         SUPER_ADMIN = 'SUPER_ADMIN', _('Super Admin / System Administrator')
         TEACHER = 'TEACHER', _('Teacher / Educator')
 
     # --- Authentication & Core Fields ---
+    teaching_level = models.CharField(
+        _('Teaching Level / Role'),
+        max_length=20,
+        choices=TeachingLevel.choices,
+        default=TeachingLevel.PRIMARY,
+        blank=True,
+        null=True,
+        help_text=_("Designates whether the teacher teaches Primary, Middle, or High level.")
+    )
+
+
     email = models.EmailField(
         _('Email Address'),
         unique=True,

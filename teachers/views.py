@@ -3,11 +3,18 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from core.models import ClassAssignment, SchoolEvent,Teacher
 from django.db.models import Q
+import random
+from django.core.mail import send_mail
+from django.conf import settings
+from django.contrib.auth import update_session_auth_hash
 
 # 1️⃣ TEACHER DASHBOARD HOME
 @login_required
 def teacher_dashboard(request):
     user_obj = request.user
+    if not user_obj.role == 'TEACHER':
+        return redirect('logout')
+
 
     # 1️⃣ Login ဝင်ထားသော User ၏ Teacher Profile ရှာထုတ်ခြင်း
     teacher = getattr(user_obj, 'teacher_profile', None)
@@ -35,19 +42,16 @@ def teacher_dashboard(request):
         'approved_events_count': approved_events_count,
     }
     return render(request, 'teacher_dashboard/dashboard.html', context)
-# 2️⃣ MY PROFILE PAGE
+
+
 @login_required
 def teacher_profile(request):
     user_obj = request.user
+    teacher = getattr(user_obj, 'teacher_profile', None) or Teacher.objects.filter(user=user_obj).first()
 
-    # 1️⃣ Login ဝင်ထားသော User ၏ Teacher Model ကို ရှာထုတ်ခြင်း
-    teacher = getattr(user_obj, 'teacher_profile', None)
-    if not teacher:
-        teacher = Teacher.objects.filter(user=user_obj).first()
     if not teacher and user_obj.email:
         teacher = Teacher.objects.filter(email=user_obj.email).first()
 
-    # လုံးဝ မရှိသေးပါက Auto ဖန်တီးပေးခြင်း
     if not teacher:
         teacher = Teacher.objects.create(
             user=user_obj,
@@ -55,46 +59,104 @@ def teacher_profile(request):
             email=user_obj.email
         )
 
-    # User နဲ့ Teacher Link ချိတ်ဆက်ထားခြင်း
     if teacher.user != user_obj:
         teacher.user = user_obj
         teacher.save()
 
-    # 2️⃣ Save Changes နှိပ်လိုက်ချိန် အလုပ်လုပ်မည့် Logic
     if request.method == 'POST':
-        name = request.POST.get('name', '').strip()
+        phone = request.POST.get('phone', '').strip()
+        emergency_contact_name = request.POST.get('emergency_contact_name', '').strip()
+        emergency_contact_phone = request.POST.get('emergency_contact_phone', '').strip()
+        permanent_address = request.POST.get('permanent_address', '').strip()
         bio = request.POST.get('bio', '').strip()
-        image = request.FILES.get('image')  # 🌟 Upload တင်လိုက်သော ပုံကို ရယူခြင်း
+        image = request.FILES.get('image')
 
-        # 🅰️ Name Update ပြုလုပ်ခြင်း (Teacher ရော User ပါ ပြိုင်တူ Update ဖြစ်မည်)
-        if name:
-            teacher.name = name  # Teacher Model ထဲ သိမ်းမည်
+        # 🌟 1. CustomUser (User Model) Data
+        if hasattr(user_obj, 'phone'): user_obj.phone = phone
+        if hasattr(user_obj, 'emergency_contact_name'): user_obj.emergency_contact_name = emergency_contact_name
+        if hasattr(user_obj, 'emergency_contact_phone'): user_obj.emergency_contact_phone = emergency_contact_phone
+        if hasattr(user_obj, 'permanent_address'): user_obj.permanent_address = permanent_address
+        if hasattr(user_obj, 'bio'): user_obj.bio = bio
 
-            # User Model ၏ First/Last Name ထဲသို ခွဲထည့်ခြင်း
-            name_parts = name.split(' ', 1)
-            user_obj.first_name = name_parts[0]
-            user_obj.last_name = name_parts[1] if len(name_parts) > 1 else ''
-            user_obj.save()
+        if image and hasattr(user_obj, 'profile_picture'):
+            user_obj.profile_picture = image
 
-        # 🅱️ Bio Update ပြုလုပ်ခြင်း
-        if bio is not None:
-            teacher.bio = bio
+        user_obj.save()  # Saves user model & handles file upload
 
-        # 🅲️ Image Update ပြုလုပ်ခြင်း (Teacher & User နှစ်ခုလုံး ထဲသိမ်းပေးမည်)
+        # 🌟 2. Teacher Profile Model Data
+        teacher.phone = phone
+        teacher.emergency_contact_name = emergency_contact_name
+        teacher.emergency_contact_phone = emergency_contact_phone
+        teacher.permanent_address = permanent_address
+        teacher.bio = bio
+
+        # Point to user_obj's saved profile picture field instead of re-reading request.FILES
         if image:
-            teacher.image = image  # Teacher Model ၏ image field
-            if hasattr(user_obj, 'profile_picture'):
-                user_obj.profile_picture = image  # CustomUser တွင် profile_picture ရှိပါက သိမ်းမည်
-            user_obj.save()
+            if hasattr(user_obj, 'profile_picture') and user_obj.profile_picture:
+                teacher.image = user_obj.profile_picture
+            else:
+                teacher.image = image
 
-        # Database တွင် အပြီးသတ် Save ခြင်း
         teacher.save()
-        messages.success(request, 'Your profile details and photo have been updated successfully!')
+
+        messages.success(request, 'Your profile details have been updated successfully!')
         return redirect('teacher_profile')
 
-    return render(request, 'teacher_dashboard/profile.html', {'teacher': teacher})
+    failed_attempts = request.session.get('pwd_failed_attempts', 0)
+    is_locked_out = failed_attempts >= 3
 
-# 3️⃣ CLASS ALLOCATIONS PAGE
+    context = {
+        'teacher': teacher,
+        'failed_attempts': failed_attempts,
+        'is_locked_out': is_locked_out,
+        'show_otp_modal': request.session.pop('show_otp_modal', False),
+    }
+    return render(request, 'teacher_dashboard/profile.html', context)
+
+def change_password_by_old(request):
+        if request.method == 'POST':
+            old_password = request.POST.get('old_password', '').strip()
+            new_password = request.POST.get('new_password', '').strip()
+            confirm_password = request.POST.get('confirm_password', '').strip()
+
+            failed_attempts = request.session.get('pwd_failed_attempts', 0)
+
+            # 🛑 ၃ ကြိမ်ပြည့်၍ Locked ဖြစ်နေပါက လက်မခံပါ
+            if failed_attempts >= 7:
+                messages.error(request,
+                               'စကားဝှက်အဟောင်း ၇ ကြိမ် မှားယွင်းထားသဖြင့် Locked ဖြစ်သွားပါသည်။ ကျေးဇူးပြု၍ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။')
+                return redirect('teacher_profile')
+
+            # 1. Old Password စစ်ခြင်း
+            if not request.user.check_password(old_password):
+                failed_attempts += 1
+                request.session['pwd_failed_attempts'] = failed_attempts
+
+                if failed_attempts >= 7:
+                    messages.error(request,
+                                   'စကားဝှက်အဟောင်း ၇ ကြိမ် မှားယွင်းသွားပါပြီ။ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။')
+                else:
+                    remaining = 7 - failed_attempts
+                    messages.error(request,
+                                   f'စကားဝှက်အဟောင်း မှားယွင်းနေပါသည်! (နောက်ထပ် {remaining} ကြိမ် မှားပါက Locked ဖြစ်ပါမည်)')
+                return redirect('teacher_profile')
+
+            # 2. New Password စစ်ခြင်း
+            if new_password != confirm_password:
+                    messages.error(request, 'စကားဝှက်အသစ် နှစ်ခု ကိုက်ညီမှု မရှိပါ။ ပြန်လည် ရိုက်ထည့်ပေးပါ။')
+                    return redirect('teacher_profile')
+
+            if len(new_password) < 6:
+                    messages.error(request, 'စကားဝှက်အသစ်သည် အနည်းဆုံး စာလုံး/ဂဏန်း ၆ လုံး ရှိရပါမည်။')
+                    return redirect('teacher_profile')
+            if request.user.check_password(old_password):
+                user = request.user
+                user.set_password(new_password)
+                user.save()
+                messages.success(request, 'စကားဝှက် အသစ်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ!')
+                return redirect('teacher_profile')
+
+
 
 @login_required
 def teacher_classes(request):
