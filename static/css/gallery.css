@@ -1,0 +1,265 @@
+/* ============================================================
+   GALLERY.CSS — Styles for gallery_list.html & album_detail.html
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   1. GALLERY LIST PAGE — Album Cards
+   ---------------------------------------------------------- */
+
+.gallery-card {
+    background: var(--white);
+    border-radius: 16px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+}
+
+.gallery-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.13);
+}
+
+.gallery-card .card-body {
+    border-top: 1px solid var(--border);
+}
+
+/* Ensure image fills container cleanly */
+.gallery-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.gallery-card:hover img {
+    transform: scale(1.04);
+}
+
+/* ----------------------------------------------------------
+   2. ALBUM DETAIL PAGE — Back Button
+   ---------------------------------------------------------- */
+
+.back-btn {
+    color: var(--primary);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: color 0.2s ease, gap 0.2s ease;
+    gap: 6px;
+}
+
+.back-btn:hover {
+    color: var(--secondary);
+    gap: 10px;
+}
+
+.back-btn svg {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.back-btn:hover svg {
+    transform: translateX(-3px);
+}
+
+/* ----------------------------------------------------------
+   3. ALBUM DETAIL PAGE — Header Banner
+   ---------------------------------------------------------- */
+
+.album-header-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 60%, #1d4ed8 100%);
+    border-radius: 20px !important;
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+}
+
+/* subtle texture overlay */
+.album-header-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 60%),
+        radial-gradient(circle at 10% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.album-header-banner h1,
+.album-header-banner p {
+    position: relative;
+    z-index: 1;
+}
+
+/* Category badge inside the banner */
+.badge-category {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(6px);
+}
+
+/* Stat boxes (pass rate / distinctions) */
+.backdrop-blur {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* ----------------------------------------------------------
+   4. ACADEMIC CATEGORY — Luxury Photo Cards
+   ---------------------------------------------------------- */
+
+.luxury-card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--border);
+}
+
+.luxury-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+}
+
+/* Aspect-ratio wrapper using padding-top trick */
+.card-media-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+.card-media-wrapper img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.luxury-card:hover .card-media-wrapper img {
+    transform: scale(1.06);
+}
+
+/* Caption below academic photo card */
+.photo-caption-box {
+    border-top: 1px solid var(--border);
+}
+
+.student-caption-text {
+    font-size: 0.8rem;
+    color: var(--dark);
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* ----------------------------------------------------------
+   5. EVENTS & EXTRACURRICULAR — Seamless Photo Wall
+   ---------------------------------------------------------- */
+
+.events-photo-wall {
+    columns: 3;
+    column-gap: 6px;
+}
+
+.wall-item {
+    break-inside: avoid;
+    margin-bottom: 6px;
+    overflow: hidden;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+}
+
+.wall-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.wall-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0);
+    transition: background 0.3s ease;
+    border-radius: 6px;
+}
+
+.wall-item:hover img {
+    transform: scale(1.04);
+    filter: brightness(0.88);
+}
+
+.wall-item:hover::after {
+    background: rgba(15, 23, 42, 0.12);
+}
+
+/* Responsive: 2 columns on tablet, 1 on mobile */
+@media (max-width: 767px) {
+    .events-photo-wall {
+        columns: 2;
+        column-gap: 4px;
+    }
+
+    .wall-item {
+        margin-bottom: 4px;
+    }
+}
+
+@media (max-width: 480px) {
+    .events-photo-wall {
+        columns: 2;
+        column-gap: 3px;
+    }
+
+    .wall-item {
+        margin-bottom: 3px;
+    }
+}
+
+/* ----------------------------------------------------------
+   6. FULLSCREEN IMAGE MODAL
+   ---------------------------------------------------------- */
+
+.modal-backdrop.show {
+    background-color: rgba(10, 14, 28, 0.88);
+}
+
+.modal-content.bg-transparent {
+    box-shadow: none;
+}
+
+.modal .img-fluid {
+    border-radius: 12px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+/* ----------------------------------------------------------
+   7. RESPONSIVE TWEAKS
+   ---------------------------------------------------------- */
+
+@media (max-width: 767px) {
+    .album-header-banner {
+        padding: 1.5rem !important;
+        min-height: auto;
+    }
+
+    .album-header-banner h1 {
+        font-size: 1.5rem !important;
+    }
+}
+
+@media (max-width: 575px) {
+    .luxury-card {
+        border-radius: 10px;
+    }
+}
