@@ -1203,9 +1203,10 @@ def edit_album_dashboard(request, album_id):
 
 @login_required(login_url='login')
 def delete_album_dashboard(request, album_id):
-    album = get_object_or_404(Album, id=album_id)
-    album.delete()
-    messages.success(request, "Album deleted successfully!")
+    if request.method == 'POST':
+        album = get_object_or_404(Album, id=album_id)
+        album.delete()
+        messages.success(request, "Album deleted successfully!")
     return redirect('admin_dashboard_gallery')
 
 
@@ -1247,7 +1248,8 @@ def edit_gallery_image_dashboard(request, image_id):
 
 @login_required(login_url='login')
 def delete_gallery_image_dashboard(request, image_id):
-    image = get_object_or_404(GalleryImage, id=image_id)
-    image.delete()
-    messages.success(request, "Photo deleted successfully!")
+    if request.method == 'POST':
+        image = get_object_or_404(GalleryImage, id=image_id)
+        image.delete()
+        messages.success(request, "Photo deleted successfully!")
     return redirect('admin_dashboard_gallery')

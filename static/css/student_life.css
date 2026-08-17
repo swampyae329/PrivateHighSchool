@@ -1,0 +1,190 @@
+/* ============================================================
+   STUDENT_LIFE.CSS — Styles for student_life.html
+   ============================================================ */
+
+/* ----------------------------------------------------------
+   1. HERO SECTION — Minimalist Centred Banner
+   ---------------------------------------------------------- */
+
+.student-hero-section {
+    text-align: center;
+    padding: 3.5rem 1.5rem 3rem;
+    position: relative;
+}
+
+/* Decorative pill tag above the title */
+.hero-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--secondary);
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    margin-bottom: 1rem;
+}
+
+/* Large editorial title */
+.student-hero-title {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 0.8rem;
+}
+
+/* Italic muted quote subtitle */
+.student-hero-subtitle {
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--text);
+    opacity: 0.8;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* ----------------------------------------------------------
+   2. GALLERY CONTAINER
+   ---------------------------------------------------------- */
+
+.student-gallery-container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 1rem 4rem;
+}
+
+/* ----------------------------------------------------------
+   3. MASONRY PHOTO WALL — CSS Columns layout
+   ---------------------------------------------------------- */
+
+.masonry-wall {
+    columns: 4;
+    column-gap: 8px;
+}
+
+.masonry-item {
+    break-inside: avoid;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    display: block;
+}
+
+.masonry-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.38s ease, filter 0.38s ease;
+    border-radius: 8px;
+}
+
+/* Subtle dark overlay on hover */
+.masonry-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0);
+    transition: background 0.32s ease;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.masonry-item:hover img {
+    transform: scale(1.04);
+    filter: brightness(0.85);
+}
+
+.masonry-item:hover::after {
+    background: rgba(15, 23, 42, 0.15);
+}
+
+/* ----------------------------------------------------------
+   4. LIGHTBOX MODAL — Fullscreen Minimalist
+   ---------------------------------------------------------- */
+
+.lightbox-modal .modal-content {
+    background: rgba(10, 14, 28, 0.96);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+}
+
+.lightbox-modal .modal-body {
+    padding: 2rem !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+}
+
+.lightbox-modal .modal-body img {
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.lightbox-modal .btn-close {
+    filter: invert(1) brightness(2);
+    opacity: 0.8;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox-modal .btn-close:hover {
+    opacity: 1;
+    transform: rotate(90deg) scale(1.1);
+}
+
+/* ----------------------------------------------------------
+   5. RESPONSIVE BREAKPOINTS
+   ---------------------------------------------------------- */
+
+/* Tablet: 3 columns */
+@media (max-width: 1024px) {
+    .masonry-wall {
+        columns: 3;
+        column-gap: 6px;
+    }
+    .masonry-item {
+        margin-bottom: 6px;
+    }
+}
+
+/* Phablet: 2 columns */
+@media (max-width: 640px) {
+    .masonry-wall {
+        columns: 2;
+        column-gap: 5px;
+    }
+    .masonry-item {
+        margin-bottom: 5px;
+    }
+
+    .student-hero-section {
+        padding: 2.5rem 1rem 2rem;
+    }
+
+    .student-hero-subtitle {
+        font-size: 0.9rem;
+    }
+}
+
+/* Mobile: still 2 columns (keeps the wall feel) */
+@media (max-width: 400px) {
+    .masonry-wall {
+        columns: 2;
+        column-gap: 4px;
+    }
+    .masonry-item {
+        margin-bottom: 4px;
+        border-radius: 5px;
+    }
+    .masonry-item img {
+        border-radius: 5px;
+    }
+}

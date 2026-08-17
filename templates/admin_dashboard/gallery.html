@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h5 class="fw-bold mb-1" style="color: #0d2c54;">
-                <i class="fa-solid fa-images me-2 text-primary"></i>School Gallery & Albums Management
+                <i class="fa-solid fa-images me-2 text-primary"></i>School Gallery &amp; Albums Management
             </h5>
             <p class="text-muted small mb-0">Organize photo albums, academic achievements, events, and extra-curricular galleries.</p>
         </div>
@@ -24,9 +24,10 @@
     <div class="row g-4">
         {% for album in albums %}
             <div class="col-md-6 col-lg-4">
-                <div class="card border rounded-3 shadow-sm h-100 position-relative">
+                <div class="card border rounded-3 shadow-sm h-100 position-relative d-flex flex-column">
+
                     <!-- Category Badge -->
-                    <span class="position-absolute top-0 start-0 m-2 badge bg-dark opacity-75 small">
+                    <span class="position-absolute top-0 start-0 m-2 badge bg-dark opacity-75 small" style="z-index:1;">
                         {{ album.get_category_display }}
                     </span>
 
@@ -40,17 +41,25 @@
                     {% endif %}
 
                     <div class="card-body p-3 d-flex flex-column">
+                        <!-- Title & Action Buttons -->
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h6 class="fw-bold text-dark mb-0">{{ album.title }}</h6>
-                            <div class="d-flex gap-2">
-                                <!-- Edit Album Button -->
-                                <button class="btn btn-link text-primary p-0 border-0 small" data-bs-toggle="modal" data-bs-target="#editAlbumModal{{ album.id }}" title="Edit Album">
+                            <div class="d-flex gap-2 align-items-center">
+                                <!-- Edit Album -->
+                                <button class="btn btn-link text-primary p-0 border-0 small"
+                                        data-bs-toggle="modal" data-bs-target="#editAlbumModal{{ album.id }}"
+                                        title="Edit Album">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
-                                <!-- Delete Album Button -->
-                                <a href="{% url 'delete_album_dashboard' album.id %}" class="text-danger small" onclick="return confirm('Delete this album and all its images?')" title="Delete Album">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </a>
+                                <!-- Delete Album (POST form for CSRF safety) -->
+                                <form method="POST" action="{% url 'delete_album_dashboard' album.id %}"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this album and all its images?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link text-danger p-0 border-0 small" title="Delete Album">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
                             </div>
                         </div>
 
@@ -58,7 +67,7 @@
                             <p class="text-muted small mb-2 text-truncate">{{ album.description }}</p>
                         {% endif %}
 
-                        <!-- Academic Statistics (if present) -->
+                        <!-- Academic Statistics -->
                         {% if album.pass_rate or album.distinction_count %}
                             <div class="p-2 bg-light rounded-2 mb-3 small border">
                                 {% if album.pass_rate %}
@@ -70,79 +79,91 @@
                             </div>
                         {% endif %}
 
-                        <!-- Photos Preview Thumbnails -->
+                        <!-- Photos Strip -->
                         <div class="mt-auto">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <small class="fw-bold text-muted"><i class="fa-solid fa-photo-film me-1"></i>Photos ({{ album.images.count }})</small>
-                                <button class="btn btn-sm btn-link text-decoration-none fw-bold p-0" data-bs-toggle="modal" data-bs-target="#uploadPhotosModal{{ album.id }}">
+                                <small class="fw-bold text-muted">
+                                    <i class="fa-solid fa-photo-film me-1"></i>Photos ({{ album.images.count }})
+                                </small>
+                                <button class="btn btn-sm btn-link text-decoration-none fw-bold p-0"
+                                        data-bs-toggle="modal" data-bs-target="#uploadPhotosModal{{ album.id }}">
                                     + Upload Photos
                                 </button>
                             </div>
 
+                            <!-- Thumbnail Horizontal Scroll -->
+                            <div class="d-flex gap-3 overflow-x-auto px-2 py-2" style="max-height: 125px; scrollbar-width: thin;">
+                                {% for photo in album.images.all %}
+                                    <div class="position-relative flex-shrink-0 my-1">
+                                        <!-- 85px x 85px Thumbnail -->
+                                        <img src="{{ photo.image.url }}" class="rounded-3 border shadow-sm"
+                                             style="width: 85px; height: 85px; object-fit: cover;">
 
-                        </div>
-                        <!-- Larger Thumbnails Strip with Side Padding & Horizontal Scroll -->
-                                <div class="d-flex gap-3 overflow-x-auto px-2 py-2" style="max-height: 125px; scrollbar-width: thin;">
-                                    {% for photo in album.images.all %}
-                                        <div class="position-relative flex-shrink-0 my-1">
-                                            <!-- 85px x 85px Thumbnail -->
-                                            <img src="{{ photo.image.url }}" class="rounded-3 border shadow-sm" style="width: 85px; height: 85px; object-fit: cover;">
+                                        <!-- Edit Photo Button -->
+                                        <button class="position-absolute top-0 start-0 bg-primary text-white rounded-circle border-0 d-flex align-items-center justify-content-center shadow-sm"
+                                                style="width: 22px; height: 22px; font-size: 10px; transform: translate(-30%, -30%);"
+                                                data-bs-toggle="modal" data-bs-target="#editPhotoModal{{ photo.id }}"
+                                                title="Edit Photo">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
 
-                                            <!-- Edit Photo Button -->
-                                            <button class="position-absolute top-0 start-0 bg-primary text-white rounded-circle border-0 d-flex align-items-center justify-content-center shadow-sm"
-                                                    style="width: 22px; height: 22px; font-size: 10px; transform: translate(-30%, -30%);"
-                                                    data-bs-toggle="modal" data-bs-target="#editPhotoModal{{ photo.id }}" title="Edit Photo">
-                                                <i class="fa-solid fa-pen"></i>
+                                        <!-- Delete Photo Button (POST form) -->
+                                        <form method="POST" action="{% url 'delete_gallery_image_dashboard' photo.id %}"
+                                              class="position-absolute top-0 end-0 m-0 p-0"
+                                              style="transform: translate(30%, -30%);"
+                                              onsubmit="return confirm('Delete this photo?')">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="bg-danger text-white rounded-circle border-0 d-flex align-items-center justify-content-center shadow-sm"
+                                                    style="width: 22px; height: 22px; font-size: 11px;"
+                                                    title="Delete Photo">
+                                                &times;
                                             </button>
+                                        </form>
+                                    </div>
 
-                                            <!-- Delete Photo Button -->
-                                            <a href="{% url 'delete_gallery_image_dashboard' photo.id %}"
-                                               class="position-absolute top-0 end-0 bg-danger text-white rounded-circle d-flex align-items-center justify-content-center text-decoration-none shadow-sm"
-                                               style="width: 22px; height: 22px; font-size: 11px; transform: translate(30%, -30%);"
-                                               onclick="return confirm('Delete photo?')" title="Delete Photo">
-                                                ×
-                                            </a>
-                                        </div>
-
-                                        <!-- MODAL: EDIT SINGLE PHOTO -->
-                                        <div class="modal fade" id="editPhotoModal{{ photo.id }}" tabindex="-1" aria-hidden="true">
-                                            <div class="modal-dialog modal-dialog-centered">
-                                                <form method="POST" action="{% url 'edit_gallery_image_dashboard' photo.id %}" enctype="multipart/form-data" class="modal-content rounded-4 border-0">
-                                                    {% csrf_token %}
-                                                    <div class="modal-header border-0 px-4 pt-4">
-                                                        <h5 class="modal-title fw-bold" style="color: #0d2c54;">Edit Photo</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                    </div>
-                                                    <div class="modal-body px-4">
-                                                       <div class="mb-3 text-center">
-                                                           <label class="form-label fw-bold small d-block text-start">Current Image</label>
-                                                           <div class="bg-light rounded-3 p-2 border d-flex justify-content-center align-items-center" style="max-height: 300px; overflow: hidden;">
-                                                               <img src="{{ photo.image.url }}" class="img-fluid rounded-2 shadow-sm" style="max-height: 280px; width: auto; object-fit: contain;">
-                                                           </div>
-                                                       </div>
-
-                                                        <div class="mb-3">
-                                                            <label class="form-label fw-bold small">Replace Image (Optional)</label>
-                                                            <input type="file" name="image" class="form-control rounded-3" accept="image/*">
-                                                        </div>
-
-                                                        <div class="mb-3">
-                                                            <label class="form-label fw-bold small">Caption</label>
-                                                            <textarea name="caption" class="form-control rounded-3" rows="2" placeholder="Photo caption...">{{ photo.caption|default:'' }}</textarea>
+                                    <!-- MODAL: EDIT SINGLE PHOTO -->
+                                    <div class="modal fade" id="editPhotoModal{{ photo.id }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <form method="POST" action="{% url 'edit_gallery_image_dashboard' photo.id %}"
+                                                  enctype="multipart/form-data" class="modal-content rounded-4 border-0">
+                                                {% csrf_token %}
+                                                <div class="modal-header border-0 px-4 pt-4">
+                                                    <h5 class="modal-title fw-bold" style="color: #0d2c54;">Edit Photo</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body px-4">
+                                                    <div class="mb-3 text-center">
+                                                        <label class="form-label fw-bold small d-block text-start">Current Image</label>
+                                                        <div class="bg-light rounded-3 p-2 border d-flex justify-content-center align-items-center" style="max-height: 300px; overflow: hidden;">
+                                                            <img src="{{ photo.image.url }}" class="img-fluid rounded-2 shadow-sm"
+                                                                 style="max-height: 280px; width: auto; object-fit: contain;">
                                                         </div>
                                                     </div>
-                                                    <div class="modal-footer border-0 px-4 pb-4">
-                                                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
-                                                        <button type="submit" class="btn btn-primary rounded-3 px-4">Save Changes</button>
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold small">Replace Image (Optional)</label>
+                                                        <input type="file" name="image" class="form-control rounded-3" accept="image/*">
                                                     </div>
-                                                </form>
-                                            </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-bold small">Caption</label>
+                                                        <textarea name="caption" class="form-control rounded-3" rows="2"
+                                                                  placeholder="Photo caption...">{{ photo.caption|default:'' }}</textarea>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-0 px-4 pb-4">
+                                                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                                                    <button type="submit" class="btn btn-primary rounded-3 px-4">Save Changes</button>
+                                                </div>
+                                            </form>
                                         </div>
-                                    {% empty %}
-                                        <span class="text-muted small fst-italic py-2">No photos inside this album yet.</span>
-                                    {% endfor %}
-                                </div>
+                                    </div>
+                                {% empty %}
+                                    <span class="text-muted small fst-italic py-2">No photos inside this album yet.</span>
+                                {% endfor %}
                             </div>
+                        </div>
+                    </div>
+
                     <div class="card-footer bg-white border-top-0 pt-0 pb-3 text-muted small text-end">
                         Created: {{ album.created_at|date:"d M Y" }}
                     </div>
@@ -152,7 +173,8 @@
             <!-- MODAL: EDIT ALBUM -->
             <div class="modal fade" id="editAlbumModal{{ album.id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">
-                    <form method="POST" action="{% url 'edit_album_dashboard' album.id %}" enctype="multipart/form-data" class="modal-content rounded-4 border-0 shadow-lg">
+                    <form method="POST" action="{% url 'edit_album_dashboard' album.id %}"
+                          enctype="multipart/form-data" class="modal-content rounded-4 border-0 shadow-lg">
                         {% csrf_token %}
                         <div class="modal-header border-0 px-4 pt-4">
                             <h5 class="modal-title fw-bold" style="color: #0d2c54;">Edit Album Details</h5>
@@ -162,40 +184,57 @@
                             <div class="row g-3 mb-3">
                                 <div class="col-md-7">
                                     <label class="form-label fw-bold small">Album Title</label>
-                                    <input type="text" name="title" class="form-control rounded-3" value="{{ album.title }}" required>
+                                    <input type="text" name="title" class="form-control rounded-3"
+                                           value="{{ album.title }}" required>
                                 </div>
                                 <div class="col-md-5">
                                     <label class="form-label fw-bold small">Category</label>
                                     <select name="category" class="form-select rounded-3">
                                         {% for cat_code, cat_name in category_choices %}
-                                            <option value="{{ cat_code }}" {% if album.category == cat_code %}selected{% endif %}>{{ cat_name }}</option>
+                                            <option value="{{ cat_code }}"
+                                                {% if album.category == cat_code %}selected{% endif %}>
+                                                {{ cat_name }}
+                                            </option>
                                         {% endfor %}
                                     </select>
                                 </div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold small">Description</label>
-                                <textarea name="description" class="form-control rounded-3" rows="2">{{ album.description|default:'' }}</textarea>
+                                <textarea name="description" class="form-control rounded-3"
+                                          rows="2">{{ album.description|default:'' }}</textarea>
                             </div>
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold small">Pass Rate (Optional)</label>
-                                    <input type="text" name="pass_rate" class="form-control rounded-3" value="{{ album.pass_rate|default:'' }}">
+                                    <input type="text" name="pass_rate" class="form-control rounded-3"
+                                           value="{{ album.pass_rate|default:'' }}" placeholder="e.g., 100%">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold small">Distinction Count / Info (Optional)</label>
-                                    <input type="text" name="distinction_count" class="form-control rounded-3" value="{{ album.distinction_count|default:'' }}">
+                                    <input type="text" name="distinction_count" class="form-control rounded-3"
+                                           value="{{ album.distinction_count|default:'' }}"
+                                           placeholder="e.g., 28 Distinction Holders">
                                 </div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold small">Cover Image (Optional)</label>
+                                {% if album.cover_image %}
+                                    <div class="mb-2">
+                                        <img src="{{ album.cover_image.url }}" class="rounded-3 border shadow-sm"
+                                             style="height: 80px; width: auto; object-fit: cover;"
+                                             alt="Current cover">
+                                        <small class="text-muted d-block mt-1">Current cover image</small>
+                                    </div>
+                                {% endif %}
                                 <input type="file" name="cover_image" class="form-control rounded-3" accept="image/*">
-                                <small class="text-muted d-block mt-1">Leave empty if you don't want to change the current cover image.</small>
+                                <small class="text-muted d-block mt-1">Leave empty to keep the current cover image.</small>
                             </div>
                         </div>
                         <div class="modal-footer border-0 px-4 pb-4">
                             <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn text-white rounded-3 px-4" style="background-color: #0d2c54;">Update Album</button>
+                            <button type="submit" class="btn text-white rounded-3 px-4"
+                                    style="background-color: #0d2c54;">Update Album</button>
                         </div>
                     </form>
                 </div>
@@ -204,21 +243,26 @@
             <!-- MODAL: UPLOAD PHOTOS TO ALBUM -->
             <div class="modal fade" id="uploadPhotosModal{{ album.id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered">
-                    <form method="POST" action="{% url 'add_gallery_images_dashboard' album.id %}" enctype="multipart/form-data" class="modal-content rounded-4 border-0">
+                    <form method="POST" action="{% url 'add_gallery_images_dashboard' album.id %}"
+                          enctype="multipart/form-data" class="modal-content rounded-4 border-0">
                         {% csrf_token %}
                         <div class="modal-header border-0 px-4 pt-4">
-                            <h5 class="modal-title fw-bold" style="color: #0d2c54;">Add Photos to "{{ album.title }}"</h5>
+                            <h5 class="modal-title fw-bold" style="color: #0d2c54;">
+                                Add Photos to &ldquo;{{ album.title }}&rdquo;
+                            </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                         </div>
                         <div class="modal-body px-4">
                             <div class="mb-3">
                                 <label class="form-label fw-bold small">Select Photo(s)</label>
-                                <input type="file" name="images" class="form-control rounded-3" accept="image/*" multiple required>
+                                <input type="file" name="images" class="form-control rounded-3"
+                                       accept="image/*" multiple required>
                                 <small class="text-muted">You can select multiple files at once.</small>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-bold small">Caption (Optional)</label>
-                                <textarea name="caption" class="form-control rounded-3" rows="2" placeholder="Brief caption for these uploaded photos..."></textarea>
+                                <textarea name="caption" class="form-control rounded-3" rows="2"
+                                          placeholder="Brief caption for these uploaded photos..."></textarea>
                             </div>
                         </div>
                         <div class="modal-footer border-0 px-4 pb-4">
@@ -228,6 +272,7 @@
                     </form>
                 </div>
             </div>
+
         {% empty %}
             <div class="col-12">
                 <div class="card border rounded-3 text-center py-5 shadow-sm">
@@ -235,7 +280,8 @@
                         <i class="fa-regular fa-images fa-3x text-muted mb-3"></i>
                         <h6 class="fw-bold text-dark">No Albums Created Yet</h6>
                         <p class="text-muted small">Start adding albums to showcase school events, academic records, and student life.</p>
-                        <button class="btn btn-primary btn-sm rounded-3 fw-bold px-3" data-bs-toggle="modal" data-bs-target="#addAlbumModal">
+                        <button class="btn btn-primary btn-sm rounded-3 fw-bold px-3"
+                                data-bs-toggle="modal" data-bs-target="#addAlbumModal">
                             + Create First Album
                         </button>
                     </div>
@@ -248,7 +294,8 @@
 <!-- MODAL: ADD NEW ALBUM -->
 <div class="modal fade" id="addAlbumModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <form method="POST" action="{% url 'add_album_dashboard' %}" enctype="multipart/form-data" class="modal-content rounded-4 border-0 shadow-lg">
+        <form method="POST" action="{% url 'add_album_dashboard' %}"
+              enctype="multipart/form-data" class="modal-content rounded-4 border-0 shadow-lg">
             {% csrf_token %}
             <div class="modal-header border-0 px-4 pt-4">
                 <h5 class="modal-title fw-bold" style="color: #0d2c54;">Create New Album</h5>
@@ -258,7 +305,8 @@
                 <div class="row g-3 mb-3">
                     <div class="col-md-7">
                         <label class="form-label fw-bold small">Album Title</label>
-                        <input type="text" name="title" class="form-control rounded-3" placeholder="e.g., Annual Sports Day 2026" required>
+                        <input type="text" name="title" class="form-control rounded-3"
+                               placeholder="e.g., Annual Sports Day 2026" required>
                     </div>
                     <div class="col-md-5">
                         <label class="form-label fw-bold small">Category</label>
@@ -271,26 +319,31 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Description</label>
-                    <textarea name="description" class="form-control rounded-3" rows="2" placeholder="Brief details about this album..."></textarea>
+                    <textarea name="description" class="form-control rounded-3" rows="2"
+                              placeholder="Brief details about this album..."></textarea>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
                         <label class="form-label fw-bold small">Pass Rate (Optional)</label>
-                        <input type="text" name="pass_rate" class="form-control rounded-3" placeholder="e.g., 100%">
+                        <input type="text" name="pass_rate" class="form-control rounded-3"
+                               placeholder="e.g., 100%">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold small">Distinction Count / Info (Optional)</label>
-                        <input type="text" name="distinction_count" class="form-control rounded-3" placeholder="e.g., 28 Distinction Holders">
+                        <input type="text" name="distinction_count" class="form-control rounded-3"
+                               placeholder="e.g., 28 Distinction Holders">
                     </div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Cover Image</label>
-                    <input type="file" name="cover_image" class="form-control rounded-3" accept="image/*" required>
+                    <input type="file" name="cover_image" class="form-control rounded-3"
+                           accept="image/*" required>
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
                 <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn text-white rounded-3 px-4" style="background-color: #0d2c54;">Create Album</button>
+                <button type="submit" class="btn text-white rounded-3 px-4"
+                        style="background-color: #0d2c54;">Create Album</button>
             </div>
         </form>
     </div>

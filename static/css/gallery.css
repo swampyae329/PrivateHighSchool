@@ -3,6 +3,15 @@
    ============================================================ */
 
 /* ----------------------------------------------------------
+   SHARED UTILITIES
+   ---------------------------------------------------------- */
+
+/* Used in gallery_list.html anchor wrapping cards */
+.color-dark {
+    color: var(--dark) !important;
+}
+
+/* ----------------------------------------------------------
    1. GALLERY LIST PAGE — Album Cards
    ---------------------------------------------------------- */
 
@@ -23,7 +32,11 @@
     border-top: 1px solid var(--border);
 }
 
-/* Ensure image fills container cleanly */
+/* Clip image zoom inside rounded card */
+.gallery-card .position-relative {
+    overflow: hidden;
+}
+
 .gallery-card img {
     width: 100%;
     height: 100%;
@@ -33,7 +46,7 @@
 }
 
 .gallery-card:hover img {
-    transform: scale(1.04);
+    transform: scale(1.05);
 }
 
 /* ----------------------------------------------------------
@@ -74,7 +87,7 @@
     min-height: 180px;
 }
 
-/* subtle texture overlay */
+/* Subtle radial texture overlay — sits behind all content */
 .album-header-banner::before {
     content: '';
     position: absolute;
@@ -83,10 +96,16 @@
         radial-gradient(circle at 80% 20%, rgba(255,255,255,0.06) 0%, transparent 60%),
         radial-gradient(circle at 10% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
     pointer-events: none;
+    z-index: 0;
 }
 
-.album-header-banner h1,
-.album-header-banner p {
+/* All direct children sit above the ::before overlay */
+.album-header-banner > * {
+    position: relative;
+    z-index: 1;
+}
+
+.album-header-banner .row {
     position: relative;
     z-index: 1;
 }
@@ -99,6 +118,9 @@
     letter-spacing: 0.08em;
     border: 1px solid rgba(255, 255, 255, 0.3);
     backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    position: relative;
+    z-index: 1;
 }
 
 /* Stat boxes (pass rate / distinctions) */
@@ -110,6 +132,11 @@
 /* ----------------------------------------------------------
    4. ACADEMIC CATEGORY — Luxury Photo Cards
    ---------------------------------------------------------- */
+
+/* photo-item-card: wrapper applied alongside luxury-card */
+.photo-item-card {
+    cursor: pointer;
+}
 
 .luxury-card {
     background: var(--white);
@@ -161,7 +188,7 @@
 }
 
 /* ----------------------------------------------------------
-   5. EVENTS & EXTRACURRICULAR — Seamless Photo Wall
+   5. EVENTS CATEGORY — Seamless Photo Wall
    ---------------------------------------------------------- */
 
 .events-photo-wall {
@@ -192,6 +219,7 @@
     background: rgba(15, 23, 42, 0);
     transition: background 0.3s ease;
     border-radius: 6px;
+    pointer-events: none;
 }
 
 .wall-item:hover img {
@@ -203,39 +231,24 @@
     background: rgba(15, 23, 42, 0.12);
 }
 
-/* Responsive: 2 columns on tablet, 1 on mobile */
-@media (max-width: 767px) {
-    .events-photo-wall {
-        columns: 2;
-        column-gap: 4px;
-    }
-
-    .wall-item {
-        margin-bottom: 4px;
-    }
-}
-
-@media (max-width: 480px) {
-    .events-photo-wall {
-        columns: 2;
-        column-gap: 3px;
-    }
-
-    .wall-item {
-        margin-bottom: 3px;
-    }
-}
-
 /* ----------------------------------------------------------
-   6. FULLSCREEN IMAGE MODAL
+   6. FULLSCREEN IMAGE MODAL (gallery_list + album_detail)
    ---------------------------------------------------------- */
 
 .modal-backdrop.show {
     background-color: rgba(10, 14, 28, 0.88);
+    opacity: 1 !important;
 }
 
+/* Transparent-bg modal (used in album_detail for ACADEMIC/EVENTS) */
 .modal-content.bg-transparent {
+    background: transparent !important;
+    border: none;
     box-shadow: none;
+}
+
+.modal-content.bg-transparent .btn-close-white {
+    filter: invert(1) brightness(2);
 }
 
 .modal .img-fluid {
@@ -246,6 +259,28 @@
 /* ----------------------------------------------------------
    7. RESPONSIVE TWEAKS
    ---------------------------------------------------------- */
+
+/* Events photo wall: tablet */
+@media (max-width: 991px) {
+    .events-photo-wall {
+        columns: 2;
+        column-gap: 5px;
+    }
+    .wall-item {
+        margin-bottom: 5px;
+    }
+}
+
+/* Events photo wall: mobile */
+@media (max-width: 575px) {
+    .events-photo-wall {
+        columns: 2;
+        column-gap: 4px;
+    }
+    .wall-item {
+        margin-bottom: 4px;
+    }
+}
 
 @media (max-width: 767px) {
     .album-header-banner {
