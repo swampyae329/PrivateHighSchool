@@ -110,6 +110,9 @@ def teacher_profile(request):
         'failed_attempts': failed_attempts,
         'is_locked_out': is_locked_out,
         'show_otp_modal': request.session.pop('show_otp_modal', False),
+        'show_forgot_otp_modal': request.session.pop('show_forgot_otp_modal', False),
+        'show_new_password_modal': request.session.pop('show_new_password_modal', False),
+
     }
     return render(request, 'teacher_dashboard/profile.html', context)
 
@@ -121,8 +124,8 @@ def change_password_by_old(request):
 
             failed_attempts = request.session.get('pwd_failed_attempts', 0)
 
-            # 🛑 ၃ ကြိမ်ပြည့်၍ Locked ဖြစ်နေပါက လက်မခံပါ
-            if failed_attempts >= 7:
+            # 🛑 ၅ ကြိမ်ပြည့်၍ Locked ဖြစ်နေပါက လက်မခံပါ
+            if failed_attempts >= 3:
                 messages.error(request,
                                'စကားဝှက်အဟောင်း ၇ ကြိမ် မှားယွင်းထားသဖြင့် Locked ဖြစ်သွားပါသည်။ ကျေးဇူးပြု၍ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။')
                 return redirect('teacher_profile')
@@ -132,11 +135,11 @@ def change_password_by_old(request):
                 failed_attempts += 1
                 request.session['pwd_failed_attempts'] = failed_attempts
 
-                if failed_attempts >= 7:
+                if failed_attempts >= 3:
                     messages.error(request,
                                    'စကားဝှက်အဟောင်း ၇ ကြိမ် မှားယွင်းသွားပါပြီ။ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။')
                 else:
-                    remaining = 7 - failed_attempts
+                    remaining = 3 - failed_attempts
                     messages.error(request,
                                    f'စကားဝှက်အဟောင်း မှားယွင်းနေပါသည်! (နောက်ထပ် {remaining} ကြိမ် မှားပါက Locked ဖြစ်ပါမည်)')
                 return redirect('teacher_profile')
@@ -242,6 +245,39 @@ def submission_history(request):
 
 
 @login_required(login_url='login')
+def change_password_request(request):
+    if request.method == 'POST':
+        # Form မှ ဒေတာများကို ဖတ်ယူခြင်း
+        old_password = request.POST.get('old_password')
+        new_password = request.POST.get('new_password')
+        confirm_password = request.POST.get('confirm_password')
+
+        user = request.user
+
+        # (၁) စကားဝှက်အဟောင်း မှန်/မမှန် စစ်ဆေးခြင်း
+        if not user.check_password(old_password):
+            messages.error(request, "စကားဝှက်အဟောင်း မှားယွင်းနေပါသည်။ သေချာစွာ ပြန်လည်ရိုက်ထည့်ပါ။")
+            return redirect('teacher_profile')
+
+        # (၂) စကားဝှက်အသစ် နှစ်ခု တူ/မတူ စစ်ဆေးခြင်း
+        if new_password != confirm_password:
+            messages.error(request, "စကားဝှက်အသစ်နှစ်ခု တူညီမှုမရှိပါ။ ပြန်လည်စစ်ဆေးပါ။")
+            return redirect('teacher_profile')
+
+        # (၃) အားလုံးမှန်ကန်ပါက Password အသစ် ပြောင်းပေးခြင်း
+        user.set_password(new_password)
+        user.save()
+
+        # (၄) Password ပြောင်းပြီးပါက Log Out ဖြစ်မသွားအောင် Session ကို Update ပြန်လုပ်ပေးခြင်း
+        update_session_auth_hash(request, user)
+
+        messages.success(request, "စကားဝှက်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ။")
+        return redirect('teacher_profile')
+
+    # POST method မဟုတ်ပါက Profile စာမျက်နှာသို ပြန်လွှတ်မည်
+    return redirect('teacher_profile')
+
+@login_required(login_url='login')
 def request_forgot_password_otp(request):
     user = request.user
     if not user.email:
@@ -264,7 +300,6 @@ def request_forgot_password_otp(request):
         print(f"Email Error: {e}")  # ယာယီ Error စစ်ရန်
 
     return redirect('teacher_profile')
-
 
 # (၂) ပိုထားသော OTP ကို မှန်/မမှန် စစ်ဆေးမည့် View
 @login_required(login_url='login')
