@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<!-- သီးသန့် CSS ဖိုင်ကို ချိတ်ဆက်ခြင်း -->
+<link rel="stylesheet" href="{% static 'css/student_life.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Minimalist Modern Hero Section -->
+<section class="student-hero-section">
+    <span class="hero-tag">Student Life</span>
+    <h1 class="student-hero-title">Life in Motion</h1>
+    <p class="student-hero-subtitle">
+        "Moments, memories, and everything in Between"
+    </p>
+</section>
+
+<!-- Pure Photo Gallery Wall (No Cards, No Box, No Captions) -->
+<div class="student-gallery-container">
+    <div class="masonry-wall">
+        {% for img in images %}
+        <div class="masonry-item" data-bs-toggle="modal" data-bs-target="#lightboxModal{{ img.id }}">
+            <img src="{{ img.image.url }}" alt="Student Life Moment" loading="lazy">
+        </div>
+
+        <!-- Fullscreen Minimalist Lightbox Modal -->
+        <div class="modal fade lightbox-modal" id="lightboxModal{{ img.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
+                <div class="modal-content">
+                    <div class="modal-body p-0 text-center position-relative">
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <img src="{{ img.image.url }}" class="img-fluid rounded-4 shadow-lg" style="max-height: 90vh; object-fit: contain;">
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5 w-100" style="grid-column: 1/-1;">
+            <p class="text-muted">No photos available in Student Life yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

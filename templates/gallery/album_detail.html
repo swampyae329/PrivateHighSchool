@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/gallery.css' %}?v=1.5">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Back Link -->
+    <div class="mb-3">
+        <a href="{% url 'gallery_list' %}" class="back-btn text-decoration-none d-inline-flex align-items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to All Collections
+        </a>
+    </div>
+
+    <!-- Header Banner Section -->
+    <div class="album-header-banner mb-4 p-4 p-md-5 rounded-4 text-white">
+        <div class="row align-items-center g-4">
+            <!-- Title & Description -->
+            <div class="{% if album.category == 'ACADEMIC' and album.pass_rate or album.distinction_count %}col-lg-7{% else %}col-12{% endif %}">
+                <span class="badge badge-category rounded-pill px-3 py-2 text-uppercase mb-3 d-inline-block">
+                    {{ album.get_category_display }}
+                </span>
+                <h1 class="display-6 fw-bold mb-2">{{ album.title }}</h1>
+                {% if album.description %}
+                    <p class="text-light opacity-75 mb-0 fs-6" style="line-height: 1.6;">{{ album.description }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Academic Achievements (ACADEMIC Category အတွက်သာ သီးသန့်ပြမည်) -->
+            {% if album.category == 'ACADEMIC' %}
+                {% if album.pass_rate or album.distinction_count %}
+                <div class="col-lg-5">
+                    <div class="row g-3">
+                        {% if album.pass_rate %}
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 bg-white bg-opacity-10 backdrop-blur text-center border border-light border-opacity-10">
+                                <div class="display-6 fw-bold text-info">{{ album.pass_rate }}</div>
+                                <small class="text-light opacity-75 fw-medium">Pass Rate</small>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if album.distinction_count %}
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 bg-white bg-opacity-10 backdrop-blur text-center border border-light border-opacity-10">
+                                <div class="fs-5 fw-bold text-warning">{{ album.distinction_count }}</div>
+                                <small class="text-light opacity-75 fw-medium">Distinctions</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Gallery Photos Display Section -->
+    {% if album.category == 'ACADEMIC' %}
+        <!-- 1. ACADEMIC CATEGORY: Photo Card with Student Info Below -->
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            {% for img in images %}
+            <div class="col">
+                <div class="luxury-card photo-item-card" data-bs-toggle="modal" data-bs-target="#imageModal{{ img.id }}">
+                    <div class="card-media-wrapper" style="padding-top: 100%;">
+                        <img src="{{ img.image.url }}" alt="{{ img.caption }}" loading="lazy">
+                    </div>
+                    {% if img.caption %}
+                    <div class="photo-caption-box p-3 text-center bg-white">
+                        <div class="student-caption-text">{{ img.caption|linebreaksbr }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Fullscreen Image Modal Popup -->
+            <div class="modal fade" id="imageModal{{ img.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content bg-transparent border-0">
+                        <div class="modal-body p-0 text-center position-relative">
+                            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <img src="{{ img.image.url }}" class="img-fluid rounded-4 shadow-lg mb-2" style="max-height: 85vh; object-fit: contain;">
+                            {% if img.caption %}
+                                <p class="text-white-50 small mt-2">{{ img.caption|linebreaksbr }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">No records added to this album yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <!-- 2. EVENTS & EXTRACURRICULAR CATEGORIES: Phone Gallery Style (Seamless Gapless Photo Grid / No Text Below) -->
+        <div class="events-photo-wall">
+            {% for img in images %}
+            <div class="wall-item" data-bs-toggle="modal" data-bs-target="#imageModal{{ img.id }}">
+                <img src="{{ img.image.url }}" alt="{{ album.title }}" loading="lazy">
+            </div>
+
+            <!-- Fullscreen Image Modal Popup -->
+            <div class="modal fade" id="imageModal{{ img.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content bg-transparent border-0">
+                        <div class="modal-body p-0 text-center position-relative">
+                            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <img src="{{ img.image.url }}" class="img-fluid rounded-4 shadow-lg mb-2" style="max-height: 85vh; object-fit: contain;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 w-100">
+                <p class="text-muted">No photos added to this album yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

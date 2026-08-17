@@ -30,6 +30,7 @@ urlpatterns = [
     path('admin_dashboard/', include('admin_dashboard.urls')),
     path('accounts/', include('accounts.urls')),
     path('teacher_dashboard/', include('teachers.urls')),
+    path('gallery/', include('gallery.urls')),
 
 ]
 if settings.DEBUG:
