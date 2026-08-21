@@ -1,14 +1,11 @@
 import string
 import secrets
 from django.db import transaction
-from django.core.mail import send_mail
-from django.conf import settings
+
 from core.models import AboutPage, StudentApplication, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool
 from django.contrib.auth import get_user_model
 from django.db.models import Prefetch
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
-from django.contrib import messages
 from admissions.models import (
     HeroSection,
     AdmissionRequirement,
@@ -18,6 +15,16 @@ from admissions.models import (
     AdmissionApplication
 )
 from gallery.models import Album,GalleryImage
+
+
+
+import re
+from playwright.sync_api import sync_playwright
+from django.contrib import messages
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.contrib.auth.decorators import login_required
+from django.template.loader import render_to_string
 
 # Create your views here.
 Teacher = get_user_model()
@@ -209,25 +216,50 @@ def admin_dashboard_manage_faculty(request,section='school'):
 
 @login_required(login_url='login')
 def admin_dashboard_course_allocation(request):
+    # =========================================================
+    # 🌟 NEW: Form မှ ပို့လိုက်သော Course Allocation ကို လက်ခံပြီး သိမ်းမည့်အပိုင်း 🌟
+    # =========================================================
+    if request.method == 'POST':
+        teacher_id = request.POST.get('teacher_id')
+        classroom_id = request.POST.get('classroom_id')  # HTML form မှ name='classroom_id' ဟု ပေးထားရန်လိုသည်
+        subject_id = request.POST.get('subject_id')  # HTML form မှ name='subject_id' ဟု ပေးထားရန်လိုသည်
+        academic_year = request.POST.get('academic_year')  # HTML form မှ name='academic_year' ဟု ပေးထားရန်လိုသည်
+
+        # Data အားလုံး ပါ/မပါ စစ်ဆေးပြီးမှ သိမ်းပါမည်
+        if teacher_id and classroom_id and subject_id:
+            ClassAssignment.objects.create(
+                teacher_id=teacher_id,
+                classroom_id=classroom_id,
+                subject_id=subject_id,
+                academic_year=academic_year
+            )
+            messages.success(request, "Course Allocation ကို အောင်မြင်စွာ သတ်မှတ်ပေးလိုက်ပါပြီ။")
+        else:
+            messages.error(request, "လိုအပ်သော အချက်အလက်များကို အပြည့်အစုံ ရွေးချယ်ပေးပါ။")
+
+        return redirect('admin_dashboard_course_allocation')
+    # =========================================================
+
+    # ----------------------------------------------------------------------
+    # အောက်ပါအပိုင်းများသည် အစ်ကို့မူလရှိပြီးသား Data များကို ဆွဲထုတ်သော အပိုင်းဖြစ်ပါသည်
+    # ----------------------------------------------------------------------
     pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
 
     # Approve / Live ဖြစ်ပြီးသား Event များ
     published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
         '-event_date')
+
     # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
     school_info = PrivateHighSchool.objects.first()
     teachers = Teacher.objects.filter(
-        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        role=Teacher.Role.TEACHER,
         is_active=True
     ).prefetch_related(
         Prefetch(
             'classassignment_set',
-            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
             queryset=ClassAssignment.objects.select_related('classroom', 'subject')
         )
     )
-
-
 
     subjects = Subject.objects.all()
     classrooms = Classroom.objects.all()
@@ -235,10 +267,9 @@ def admin_dashboard_course_allocation(request):
     recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
     all_events = SchoolEvent.objects.order_by('-event_date')
     about_page = AboutPage.objects.first()
-    # Fetch Hero Section singleton
     hero_section, _ = HeroSection.objects.get_or_create(pk=1)
 
-    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    # 2️⃣ Final Context Mapping
     context = {
         'teachers': teachers,
         'subjects': subjects,
@@ -248,7 +279,7 @@ def admin_dashboard_course_allocation(request):
         'events': all_events,
         'about_page': about_page,
         'school_info': school_info,
-        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'pending_events': pending_events,
         'published_events': published_events,
         'hero_section': hero_section,
         'admission_requirements': AdmissionRequirement.objects.all(),
@@ -256,32 +287,57 @@ def admin_dashboard_course_allocation(request):
         'broadcast_notices': Notice.objects.all(),
         'faqs': FAQ.objects.all(),
         'applications': AdmissionApplication.objects.all().order_by('-created_at'),
-        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
     }
 
     return render(request, 'admin_dashboard/assignments.html', context)
 
+
 @login_required(login_url='login')
 def admin_dashboard_school_events(request):
+    # =========================================================
+    # 🌟 NEW: Form ကနေ Event အသစ်တင်တာကို လက်ခံသိမ်းဆည်းမည့်အပိုင်း 🌟
+    # =========================================================
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        event_date = request.POST.get('event_date')
+        image = request.FILES.get('image')
+
+        # Model အတိုင်း Data သိမ်းမည် (Category ကို လုံးဝ ဖြုတ်ထားပါသည်)
+        SchoolEvent.objects.create(
+            title=title,
+            description=description,
+            event_date=event_date,
+            image=image,
+            author=request.user,  # ဘယ် Admin တင်တာလဲ မှတ်သားရန်
+            status='approved'  # Public Events စာမျက်နှာတွင် ချက်ချင်းပေါ်ရန်
+        )
+
+        messages.success(request, f'New Event "{title}" published successfully!')
+        return redirect('admin_dashboard_school_events')
+    # =========================================================
+
+    # ----------------------------------------------------------------------
+    # အောက်ပါအပိုင်းများသည် အစ်ကို့မူလရှိပြီးသား Data များကို ဆွဲထုတ်သော အပိုင်းဖြစ်ပါသည်
+    # ----------------------------------------------------------------------
     pending_events = SchoolEvent.objects.filter(status__iexact='pending').order_by('-created_at')
     reject_events = SchoolEvent.objects.filter(status__iexact='Rejected').order_by('-created_at')
+
     # Approve / Live ဖြစ်ပြီးသား Event များ
     published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved']).order_by(
         '-event_date')
+
     # 1️⃣ Fetch Data QuerySets for Management Tables & Dropdowns
     school_info = PrivateHighSchool.objects.first()
     teachers = Teacher.objects.filter(
-        role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
+        role=Teacher.Role.TEACHER,
         is_active=True
     ).prefetch_related(
         Prefetch(
             'classassignment_set',
-            # Reverse relation (ClassAssignment ထဲမှာ author/teacher field ကို တိုက်ရိုက်ချိတ်ထားလျှင်)
             queryset=ClassAssignment.objects.select_related('classroom', 'subject')
         )
     )
-
-
 
     subjects = Subject.objects.all()
     classrooms = Classroom.objects.all()
@@ -289,10 +345,11 @@ def admin_dashboard_school_events(request):
     recent_applications = StudentApplication.objects.order_by('-applied_at')[:10]
     all_events = SchoolEvent.objects.order_by('-event_date')
     about_page = AboutPage.objects.first()
+
     # Fetch Hero Section singleton
     hero_section, _ = HeroSection.objects.get_or_create(pk=1)
 
-    # 2️⃣ Final Context Mapping (အလယ်က ညှပ်နေတဲ့ context အပိုကြီးကို ရှင်းထုတ်ထားပါတယ်)
+    # 2️⃣ Final Context Mapping
     context = {
         'teachers': teachers,
         'subjects': subjects,
@@ -302,7 +359,7 @@ def admin_dashboard_school_events(request):
         'events': all_events,
         'about_page': about_page,
         'school_info': school_info,
-        'pending_events': pending_events,  # 👈 ဆရာမများ၏ Pending Request များ ဤနေရာမှတစ်ဆင့် ရောက်သွားပါမည်
+        'pending_events': pending_events,
         'published_events': published_events,
         'hero_section': hero_section,
         'admission_requirements': AdmissionRequirement.objects.all(),
@@ -311,7 +368,6 @@ def admin_dashboard_school_events(request):
         'faqs': FAQ.objects.all(),
         'applications': AdmissionApplication.objects.all().order_by('-created_at'),
         'reject_events': reject_events,
-        # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
     }
 
     return render(request, 'admin_dashboard/events.html', context)
@@ -377,25 +433,75 @@ def admin_dashboard_edit_about(request,section='school'):
 
 
 
-# Action View: Handle Admission Approval/Rejection
-def update_application_status(request, app_id, action):
-    application = get_object_or_404(StudentApplication, id=app_id)
-    if action == 'approve':
-        application.status = 'approved'
-        application.save()
 
-        # Auto Email System
-        subject = 'Admission Approved - Kan Zun Ahin Private High School'
-        message = f'Dear {application.parent_name},\n\nThe admission for {application.student_name} has been APPROVED.\n\nBest regards,\nAdmissions Team'
-        try:
-            send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [application.email], fail_silently=False)
-            messages.success(request, f'Application approved and email sent to {application.email}!')
-        except Exception as e:
-            messages.warning(request, f'Approved, but email failed: {str(e)}')
-    elif action == 'reject':
-        application.status = 'rejected'
-        application.save()
-        messages.error(request, f'Application for {application.student_name} has been rejected.')
+@login_required(login_url='login')
+def update_application_status_dashboard(request, app_id):
+    if request.method == 'POST':
+        app = get_object_or_404(AdmissionApplication, pk=app_id)
+        new_status = request.POST.get('status')
+
+        if new_status in ['pending', 'approved', 'rejected']:
+            app.status = new_status
+            app.save()
+
+            if new_status == 'approved':
+                subject = "Your application is confirmed"
+                guardian = app.guardian_name
+                student = app.student_name
+
+                # 1. Render HTML template to string
+                context = {'application': app}
+                html_string = render_to_string('admin_dashboard/application_detail_pdf.html', context, request=request)
+
+                # 2. Generate PDF bytes using Playwright Headless Chromium
+                pdf_file = None
+                try:
+                    with sync_playwright() as p:
+                        browser = p.chromium.launch(headless=True)
+                        page = browser.new_page()
+
+                        page.set_content(html_string, wait_until='networkidle')
+
+                        pdf_file = page.pdf(
+                            format='A4',
+                            print_background=True,
+                            margin={'top': '10mm', 'bottom': '10mm', 'left': '10mm', 'right': '10mm'}
+                        )
+                        browser.close()
+                except Exception as e:
+                    messages.error(request, f"Error generating application PDF: {str(e)}")
+                    return redirect('admin_dashboard_admissions')
+
+                if not pdf_file:
+                    messages.error(request, "Error generating application PDF.")
+                    return redirect('admin_dashboard_admissions')
+
+                # 3. Email message setup
+                text_content = f"Hello {guardian},\n\nWe accept {student}.\n\nPlease, download the attached application form and come to our school."
+
+                try:
+                    msg = EmailMultiAlternatives(
+                        subject=subject,
+                        body=text_content,
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        to=[app.email]
+                    )
+                    msg.attach_alternative(text_content, "text/html")
+
+                    clean_student_name = re.sub(r'[^\w\-_.]', '_', student)
+                    pdf_filename = f"Application_{clean_student_name}_{app.id}.pdf"
+                    msg.attach(pdf_filename, pdf_file, "application/pdf")
+
+                    msg.send(fail_silently=False)
+
+                    messages.success(request, "Application approved and email with PDF has been sent.")
+
+                except Exception as e:
+                    messages.error(request, f"Failed to send confirmation email: {str(e)}")
+                    return redirect('admin_dashboard_admissions')
+            else:
+                messages.success(request, f"Status for '{app.student_name}' updated to {new_status.title()}.")
+
     return redirect('admin_dashboard_admissions')
 
 def generate_random_password():
@@ -760,15 +866,47 @@ def create_assignment_dashboard(request):
         subject_id = request.POST.get('subject')
         academic_year = request.POST.get('academic_year')
 
+        # ဒီနေရာမှာ Teacher ဆိုတာ CustomUser (သို့) CustomUser နဲ့ချိတ်ထားတဲ့ Model လို့ ယူဆပါတယ်
         teacher = get_object_or_404(Teacher, id=teacher_id)
         classroom = get_object_or_404(Classroom, id=classroom_id)
         subject = get_object_or_404(Subject, id=subject_id)
+
+        # =========================================================
+        # 🌟 စည်းမျဉ်းသစ် - CustomUser ၏ Teaching Level ကို စစ်ဆေးခြင်း 🌟
+        # =========================================================
+
+        # ၁။ Model ပါ စာသားအတိုင်း အလေးချိန် (Weight) သတ်မှတ်ခြင်း
+        level_weights = {
+            'primary': 1,
+            'middle': 2,
+            'high': 3
+        }
+
+        # ၂။ ဆရာ/မ ၏ teaching_level ကို ဖမ်းယူခြင်း
+        # (အကယ်၍ Teacher သည် CustomUser နှင့် OneToOne ချိတ်ထားပါက teacher.user.teaching_level ဟု ပြင်ပါ)
+        t_level = teacher.teaching_level
+
+        # 🌟 သတိပြုရန်: အောက်ပါ c_level ကို သင့် Classroom model ပါ field အတိုင်း ပြင်ပါ 🌟
+        c_level = classroom.level
+
+        t_weight = level_weights.get(t_level, 0)
+        c_weight = level_weights.get(c_level, 0)
+
+        # ၃။ သင်ကြားခွင့် ရှိ/မရှိ စစ်ဆေးခြင်း
+        if t_weight < c_weight:
+            messages.error(
+                request,
+                f"Assignment Failed: {teacher.get_full_name()} ({teacher.get_teaching_level_display()}) သည် ဤအတန်းကို သင်ကြားခွင့် မရှိပါ။"
+            )
+            return redirect('admin_dashboard_manage_faculty')
+
+        # =========================================================
 
         try:
             ClassAssignment.objects.create(
                 teacher=teacher, classroom=classroom, subject=subject, academic_year=academic_year
             )
-            messages.success(request, f'Assigned {teacher.name} to {classroom.name} successfully!')
+            messages.success(request, f'Assigned successfully!')
         except Exception:
             messages.error(request, 'This specific assignment already exists for this academic year.')
 
@@ -1127,17 +1265,7 @@ def delete_faq_dashboard(request, faq_id):
     return redirect('admin_dashboard_edit_about')
 
 
-# --- Application Status Update ---
-@login_required(login_url='login')
-def update_application_status_dashboard(request, app_id):
-    if request.method == 'POST':
-        app = get_object_or_404(AdmissionApplication, pk=app_id)
-        new_status = request.POST.get('status')
-        if new_status in ['pending', 'approved', 'rejected']:
-            app.status = new_status
-            app.save()
-            messages.success(request, f"Status for '{app.student_name}' updated to {new_status.title()}.")
-    return redirect('admin_dashboard')
+
 
 @login_required(login_url='login')
 def admin_dashboard_gallery(request, section='gallery'):

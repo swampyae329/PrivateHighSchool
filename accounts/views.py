@@ -17,7 +17,10 @@ school_info = PrivateHighSchool.objects.first()
 # --- STEP 1: Email + Password Login ---
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('teacher_dashboard') if request.user.role == 'TEACHER' else redirect('admin_dashboard')
+        if request.user.role == 'TEACHER':
+            return redirect('teacher_dashboard')
+        if request.user.role == 'SUPER_ADMIN':
+            return redirect('admin_dashboard')
 
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()

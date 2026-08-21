@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Admission Application Summary</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Cinzel & Pyidaungsu (Myanmar Script Support) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Pyidaungsu:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Pyidaungsu', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff !important;
+            color: #212529;
+            padding: 10px;
+        }
+
+        .pdf-canvas {
+            background-color: #ffffff;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .school-title {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            padding: 0.75rem 1rem;
+        }
+
+        /* Prevent Bootstrap elements breaking inside PDF generation */
+        .col-6, .col-md-6 {
+            float: left;
+            width: 50% !important;
+        }
+
+        .col-12 {
+            float: left;
+            width: 100% !important;
+        }
+
+        .row::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+
+        .table-application th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pdfContent" class="pdf-canvas p-4">
+
+        <!-- Document Header -->
+        <div class="text-center border-bottom pb-4 mb-4">
+            <h2 class="fw-bold text-primary mb-1 school-title">KAN ZUN AHIN PRIVATE HIGH SCHOOL</h2>
+            <p class="text-muted mb-1 fw-semibold">Official Student Registration & Admission Application Form</p>
+            <small class="text-secondary">Application ID: #APP-{{ application.id }} | Date: {{ application.created_at|date:"d M Y" }}</small>
+            <div class="mt-3">
+                <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill">
+                    <i class="fa-solid fa-circle-check me-1"></i> Submission Completed
+                </span>
+            </div>
+        </div>
+
+        <!-- Section 1: Student Information -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <h5 class="fw-bold text-dark border-start border-4 border-primary ps-2 m-0 align-self-center">
+                1. Student Information <br>
+                <small class="text-muted fs-6 fw-normal">(ကျောင်းသား/သူ အချက်အလက်)</small>
+            </h5>
+
+            <!-- Photo Boxes -->
+            <div class="d-flex gap-2">
+                <div class="border border-secondary rounded bg-light text-center d-flex flex-column justify-content-center align-items-center" style="width: 65px; height: 85px; border-style: dashed !important;">
+                    <small class="text-muted fw-bold" style="font-size: 8.5px;">Photo<br>(1)</small>
+                </div>
+                <div class="border border-secondary rounded bg-light text-center d-flex flex-column justify-content-center align-items-center" style="width: 65px; height: 85px; border-style: dashed !important;">
+                    <small class="text-muted fw-bold" style="font-size: 8.5px;">Photo<br>(2)</small>
+                </div>
+                <div class="border border-secondary rounded bg-light text-center d-flex flex-column justify-content-center align-items-center" style="width: 65px; height: 85px; border-style: dashed !important;">
+                    <small class="text-muted fw-bold" style="font-size: 8.5px;">Photo<br>(3)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Data Table -->
+        <table class="table table-bordered table-application mb-4">
+            <tbody>
+                <tr>
+                    <th style="width: 40%" class="align-middle">
+                        ကျောင်းသား/သူ အမည် <br>
+                        <small class="text-muted fw-normal">(Student Name)</small>
+                    </th>
+                    <td class="align-middle fw-bold text-dark fs-6">{{ application.student_name }}</td>
+                </tr>
+                <tr>
+                    <th class="align-middle">
+                        မွေးသက္ကရာဇ် <br>
+                        <small class="text-muted fw-normal">(Date of Birth)</small>
+                    </th>
+                    <td class="align-middle">{{ application.date_of_birth|date:"d M Y" }}</td>
+                </tr>
+                <tr>
+                    <th class="align-middle">
+                        ကျောင်းသား မှတ်ပုံတင် / မွေးစာရင်း <br>
+                        <small class="text-muted fw-normal">(NRC / Birth Certificate)</small>
+                    </th>
+                    <td class="align-middle">{{ application.student_nrc|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <th class="align-middle">
+                        ကျား / မ <br>
+                        <small class="text-muted fw-normal">(Gender)</small>
+                    </th>
+                    <td class="align-middle">{{ application.get_gender_display|default:application.gender }}</td>
+                </tr>
+                <tr>
+                    <th class="align-middle">
+                        လျှောက်ထားသည့် အတန်း <br>
+                        <small class="text-muted fw-normal">(Grade Applying For)</small>
+                    </th>
+                    <td class="align-middle">
+                        <span class="badge bg-primary fs-6">{{ application.grade_applying_for }}</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br>
+        <br>
+        <!-- Section 2: Parents & Guardian Information -->
+        <h5 class="fw-bold text-dark border-start border-4 border-primary ps-2 mb-3 mt-4">
+            2. Parents & Guardian Information <small class="text-muted fs-6 fw-normal">(မိဘနှင့် အုပ်ထိန်းသူ အချက်အလက်)</small>
+        </h5>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Father's Name</small>
+                    <strong class="fs-6 text-dark">{{ application.father_name }}</strong>
+                </div>
+            </div>
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Father's NRC</small>
+                    <strong class="fs-6 text-dark">{{ application.father_nrc }}</strong>
+                </div>
+            </div>
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Mother's Name</small>
+                    <strong class="fs-6 text-dark">{{ application.mother_name }}</strong>
+                </div>
+            </div>
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Mother's NRC</small>
+                    <strong class="fs-6 text-dark">{{ application.mother_nrc }}</strong>
+                </div>
+            </div>
+
+            {% if application.guardian_name %}
+             <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Guardian's Name</small>
+                    <strong class="fs-6 text-dark">{{ application.guardian_name }}</strong>
+                </div>
+            </div>
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Guardian's NRC</small>
+                    <strong class="fs-6 text-dark">{{ application.guardian_nrc|default:"-" }}</strong>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <br>
+        <br>
+        <!-- Section 3: Contact & Address Information -->
+        <h5 class="fw-bold text-dark border-start border-4 border-primary ps-2 mb-3">
+            3. Contact & Address <small class="text-muted fs-6 fw-normal">(ဆက်သွယ်ရန်နှင့် နေရပ်လိပ်စာ)</small>
+        </h5>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Phone Number</small>
+                    <strong class="fs-6 text-dark">{{ application.phone }}</strong>
+                </div>
+            </div>
+            <div class="col-6 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Email Address</small>
+                    <strong class="fs-6 text-dark">{{ application.email|default:"-" }}</strong>
+                </div>
+            </div>
+            <div class="col-12 mb-2">
+                <div class="info-card">
+                    <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 10px;">Current Address</small>
+                    <strong class="fs-6 text-dark">{{ application.address }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Official Signature Area -->
+        <div class="mt-5 pt-3 border-top">
+            <div class="row text-center mt-3">
+                <div class="col-6 px-4">
+                    <p class="mb-5 text-muted fw-semibold">Parent / Guardian Signature</p>
+                    <div class="border-bottom border-dark border-2 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
+                    <small class="text-dark fw-bold">( Signature & Date )</small>
+                </div>
+
+                <div class="col-6 px-4">
+                    <p class="mb-5 text-muted fw-semibold">Authorized School Officer</p>
+                    <div class="border-bottom border-dark border-2 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
+                    <small class="text-dark fw-bold">( Signature & Stamp )</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Notice -->
+        <div class="mt-4 pt-3 text-center text-muted border-top" style="font-size: 11px;">
+            <p class="mb-0">This document serves as an official online pre-application form. Please bring a printed copy along with original NRC documents when visiting the school campus for enrollment.</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

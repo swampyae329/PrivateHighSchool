@@ -1,7 +1,9 @@
+import os
+
 from django.conf import settings
 from django.db import models
 from django.core.exceptions import ValidationError
-from django.core.validators import FileExtensionValidator, RegexValidator
+from django.core.validators import FileExtensionValidator, RegexValidator, slug_re
 from django.utils.translation import gettext_lazy as _
 from django.db.models.signals import pre_save, post_delete
 from django.dispatch import receiver
@@ -318,6 +320,38 @@ class AboutPage(models.Model):
     def str(self):
         return self.title
 
+# Replace 'AboutSection' with the actual model name where principal_image is defined
+@receiver(pre_save, sender=AboutPage)
+def delete_old_principal_image_on_change(sender, instance, **kwargs):
+    """
+    Deletes the old principal image from storage when a new one is uploaded.
+    """
+    if not instance.pk:
+        return False  # Instance is new, no existing old file to delete
+
+    try:
+        old_instance = AboutPage.objects.get(pk=instance.pk)
+    except AboutPage.DoesNotExist:
+        return False
+
+    # Check if principal_image was changed or replaced
+    if old_instance.principal_image and old_instance.principal_image != instance.principal_image:
+        if os.path.isfile(old_instance.principal_image.path):
+            os.remove(old_instance.principal_image.path)
+
+
+@receiver(post_delete, sender=AboutPage)
+def delete_principal_image_on_delete(sender, instance, **kwargs):
+    """
+    Deletes the principal image file from storage when the model instance is deleted.
+    """
+    if instance.principal_image and os.path.isfile(instance.principal_image.path):
+        os.remove(instance.principal_image.path)
+
+def principal_image_path(instance, filename):
+    ext = filename.split('.')[-1]
+    slug = instance.slug or 'principal_image'
+    return f'principal_image_{slug}.{ext}'
 
 # 1. Admission Application Model
 # =========================================================================
@@ -457,3 +491,25 @@ class Teacher(models.Model):
 
     def str(self):
         return self.name or self.email or f"Teacher #{self.id}"
+
+class ContactMessage(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    attachment = models.FileField(upload_to='contact_files/', blank=True, null=True)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.subject} - {self.name}"
+
+
+@receiver(post_delete, sender=ContactMessage)
+def delete_attachment_on_delete(sender, instance, **kwargs):
+    """
+    Deletes the principal image file from storage when the model instance is deleted.
+    """
+    if instance.attachment and os.path.isfile(instance.attachment.path):
+        os.remove(instance.attachment.path)
+
+

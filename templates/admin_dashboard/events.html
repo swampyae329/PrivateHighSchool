@@ -62,9 +62,8 @@
         <h6 class="fw-bold text-success mb-3">
             <i class="fa-solid fa-circle-check me-2"></i>Published Live Events
         </h6>
-
-        {% if published_events %}
-            <div class="table-responsive">
+      {% if published_events %}
+            <div class="table-responsive mb-4">
                 <table class="table table-hover align-middle border rounded-3 overflow-hidden">
                     <thead class="table-light">
                         <tr>
@@ -75,6 +74,7 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <!-- 🌟 (၁) Table အထဲတွင် <tr> များကိုသာ Loop ပတ်ထားပါသည် 🌟 -->
                         {% for event in published_events %}
                             <tr>
                                 <td>
@@ -101,55 +101,79 @@
                                     </a>
                                 </td>
                             </tr>
-
-                            <div class="modal fade" id="editEventModal-{{ event.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <form method="POST" action="{% url 'edit_event_dashboard' event.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white text-start">
-                                        {% csrf_token %}
-                                        <div class="modal-header bg-primary text-white border-0 px-4 pt-4 rounded-top-4">
-                                            <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i>Edit School Event</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body px-4 pt-3">
-                                            <div class="mb-3">
-                                                <label class="form-label fw-bold text-secondary">Event Title</label>
-                                                <input type="text" name="title" class="form-control rounded-3" value="{{ event.title }}" required>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label fw-bold text-secondary">Event Description</label>
-                                                <textarea name="description" class="form-control rounded-3" rows="4" required>{{ event.description }}</textarea>
-                                                </div>
-                                            <div class="mb-3">
-                                                <label class="form-label fw-bold text-secondary">Scheduled Date</label>
-                                                <input type="date" name="event_date" class="form-control rounded-3" value="{{ event.event_date|date:'Y-m-d' }}" required>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label fw-bold text-secondary">Cover Banner Image</label>
-                                                <input type="file" name="image" class="form-control rounded-3" accept="image/*">
-                                                {% if event.image %}
-                                                    <small class="text-muted mt-1 d-block">Current: <a href="{{ event.image.url }}" target="_blank">View Photo</a></small>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer border-0 px-4 pb-4">
-                                            <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                                            <button type="submit" class="btn btn-primary fw-bold rounded-3 px-4">Save Changes</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+
+            <!-- 🌟 (၂) Edit Modals များကို Table ၏ အပြင်ဘက်သို့ သီးသန့်ထုတ်၍ Loop ပတ်လိုက်ပါပြီ 🌟 -->
+            {% for event in published_events %}
+                <div class="modal fade" id="editEventModal-{{ event.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <form method="POST" action="{% url 'edit_event_dashboard' event.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white text-start">
+                            {% csrf_token %}
+
+                            <div class="modal-header border-0 px-4 pt-4 pb-2" style="background-color: #0d2c54; border-radius: 16px 16px 0 0;">
+                                <h5 class="modal-title fw-bold text-white">
+                                    <i class="fa-solid fa-pen-to-square me-2 text-warning"></i>Edit School Event
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+
+                            <div class="modal-body px-4 py-3" style="max-height: 75vh; overflow-y: auto;">
+                                <div class="p-3 mb-3 bg-light rounded-3 border">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold text-secondary small">Event Title <span class="text-danger">*</span></label>
+                                            <input type="text" name="title" class="form-control rounded-3" value="{{ event.title }}" required>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold text-secondary small">Scheduled Date <span class="text-danger">*</span></label>
+                                            <input type="date" name="event_date" class="form-control rounded-3" value="{{ event.event_date|date:'Y-m-d' }}" required>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label fw-bold text-secondary small">Cover Banner Image</label>
+                                            <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+                                            {% if event.image %}
+                                                <small class="text-muted mt-2 d-block">
+                                                    Current Photo: <a href="{{ event.image.url }}" target="_blank" class="text-primary text-decoration-none fw-bold">View Photo</a>
+                                                </small>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label fw-bold text-secondary small">Event Details / Description <span class="text-danger">*</span></label>
+                                            <textarea name="description" class="form-control rounded-3" rows="3" required>{{ event.description }}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-footer border-0 px-4 pb-4">
+                                <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+
         {% else %}
-            <div class="alert alert-light border text-muted d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small">
+            <div class="alert alert-light border text-muted d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small mb-4">
                 <i class="fa-solid fa-info-circle"></i> No published live events yet.
             </div>
         {% endif %}
-        <h6 class="fw-bold text-success mb-3">
-            <i class="fa-solid fa-circle-check me-2"></i>Rejected Events
+
+
+        <!-- 🌟 Rejected Events Section 🌟 -->
+        <h6 class="fw-bold text-danger mb-3 mt-4">
+            <i class="fa-solid fa-circle-xmark me-2"></i>Rejected Events
         </h6>
+
         {% if reject_events %}
             <div class="table-responsive">
                 <table class="table table-hover align-middle border rounded-3 overflow-hidden">
@@ -194,5 +218,6 @@
             </div>
         {% endif %}
     </div>
+
 
 {% endblock %}

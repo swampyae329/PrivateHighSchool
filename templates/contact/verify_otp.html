@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+Verify Email | Private High School
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= VERIFICATION SECTION ================= -->
+<section class="verify-section section-padding py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+
+                <div class="card shadow-sm border-0 p-4 p-md-5 text-center">
+
+                    <div class="icon-box mx-auto mb-3 text-primary fs-1">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <h3 class="fw-bold mb-3">Enter Verification Code</h3>
+                    <p class="text-muted mb-4">We've sent a 6-digit code to your email address. Enter it below to complete and submit your message.</p>
+
+                    <!-- Django Messages Alert -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show text-start" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- OTP Form -->
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            {{ form.otp }}
+                            {% if form.otp.errors %}
+                                <div class="text-danger small mt-1">{{ form.otp.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="primary-btn border-0 py-3 text-center text-decoration-none">
+                                Verify & Send Message
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Resend OTP Link -->
+                    <div class="mt-3 text-muted small">
+                        Didn't receive the code?
+                        <a href="{% url 'resend_otp' %}" class="text-decoration-none fw-semibold">Resend OTP</a>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'contact_us' %}" class="text-decoration-none text-muted small">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to Contact Form
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

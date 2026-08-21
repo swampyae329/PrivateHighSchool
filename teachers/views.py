@@ -116,48 +116,74 @@ def teacher_profile(request):
     }
     return render(request, 'teacher_dashboard/profile.html', context)
 
+from django.contrib.auth import update_session_auth_hash  # 1. ဒီ Import လေး ထည့်ပါ
+
+
 def change_password_by_old(request):
-        if request.method == 'POST':
-            old_password = request.POST.get('old_password', '').strip()
-            new_password = request.POST.get('new_password', '').strip()
-            confirm_password = request.POST.get('confirm_password', '').strip()
+    if request.method == "POST":
+        old_password = request.POST.get("old_password", "").strip()
+        new_password = request.POST.get("new_password", "").strip()
+        confirm_password = request.POST.get("confirm_password", "").strip()
 
-            failed_attempts = request.session.get('pwd_failed_attempts', 0)
+        failed_attempts = request.session.get("pwd_failed_attempts", 0)
 
-            # 🛑 ၅ ကြိမ်ပြည့်၍ Locked ဖြစ်နေပါက လက်မခံပါ
+        # 🛑 ၃ ကြိမ်ပြည့်၍ Locked ဖြစ်နေပါက လက်မခံပါ
+        if failed_attempts >= 3:
+            messages.error(
+                request,
+                "စကားဝှက်အဟောင်း မှားယွင်းမှု အကြိမ်အရေအတွက် ပြည့်သွားသဖြင့် Locked ဖြစ်သွားပါသည်။ ကျေးဇူးပြု၍ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။",
+            )
+            return redirect("teacher_profile")
+
+        # 1. Old Password စစ်ခြင်း
+        if not request.user.check_password(old_password):
+            failed_attempts += 1
+            request.session["pwd_failed_attempts"] = failed_attempts
+
             if failed_attempts >= 3:
-                messages.error(request,
-                               'စကားဝှက်အဟောင်း ၇ ကြိမ် မှားယွင်းထားသဖြင့် Locked ဖြစ်သွားပါသည်။ ကျေးဇူးပြု၍ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။')
-                return redirect('teacher_profile')
+                messages.error(
+                    request,
+                    "စကားဝှက်အဟောင်း မှားယွင်းမှု အကြိမ်အရေအတွက် ပြည့်သွားပါပြီ။ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။",
+                )
+            else:
+                remaining = 3 - failed_attempts
+                messages.error(
+                    request,
+                    f"စကားဝှက်အဟောင်း မှားယွင်းနေပါသည်! (နောက်ထပ် {remaining} ကြိမ် မှားပါက Locked ဖြစ်ပါမည်)",
+                )
+            return redirect("teacher_profile")
 
-            # 1. Old Password စစ်ခြင်း
-            if not request.user.check_password(old_password):
-                failed_attempts += 1
-                request.session['pwd_failed_attempts'] = failed_attempts
+        # 2. New Password စစ်ခြင်း
+        if new_password != confirm_password:
+            messages.error(
+                request,
+                "စကားဝှက်အသစ် နှစ်ခု ကိုက်ညီမှု မရှိပါ။ ပြန်လည် ရိုက်ထည့်ပေးပါ။",
+            )
+            return redirect("teacher_profile")
 
-                if failed_attempts >= 3:
-                    messages.error(request,
-                                   'စကားဝှက်အဟောင်း ၇ ကြိမ် မှားယွင်းသွားပါပြီ။ Admin ထံမှ Reset Password ပြန်လည် တောင်းဆိုပေးပါရန်။')
-                else:
-                    remaining = 3 - failed_attempts
-                    messages.error(request,
-                                   f'စကားဝှက်အဟောင်း မှားယွင်းနေပါသည်! (နောက်ထပ် {remaining} ကြိမ် မှားပါက Locked ဖြစ်ပါမည်)')
-                return redirect('teacher_profile')
+        if len(new_password) < 6:
+            messages.error(
+                request,
+                "စကားဝှက်အသစ်သည် အနည်းဆုံး စာလုံး/ဂဏန်း ၆ လုံး ရှိရပါမည်။",
+            )
+            return redirect("teacher_profile")
 
-            # 2. New Password စစ်ခြင်း
-            if new_password != confirm_password:
-                    messages.error(request, 'စကားဝှက်အသစ် နှစ်ခု ကိုက်ညီမှု မရှိပါ။ ပြန်လည် ရိုက်ထည့်ပေးပါ။')
-                    return redirect('teacher_profile')
+        # 3. Password ပြောင်းလဲခြင်း
+        user = request.user
+        user.set_password(new_password)
+        user.save()
 
-            if len(new_password) < 6:
-                    messages.error(request, 'စကားဝှက်အသစ်သည် အနည်းဆုံး စာလုံး/ဂဏန်း ၆ လုံး ရှိရပါမည်။')
-                    return redirect('teacher_profile')
-            if request.user.check_password(old_password):
-                user = request.user
-                user.set_password(new_password)
-                user.save()
-                messages.success(request, 'စကားဝှက် အသစ်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ!')
-                return redirect('teacher_profile')
+        # 🔑 Session ကို မပျက်သွားစေရန် Update လုပ်ပေးခြင်း (Logout မထွက်တော့ပါ)
+        update_session_auth_hash(request, user)
+
+        # Password အမှန်ရိုက်သွားသည့်အတွက် Failed attempts ကို ပြန်ရှင်းပေးခြင်း
+        if "pwd_failed_attempts" in request.session:
+            del request.session["pwd_failed_attempts"]
+
+        messages.success(
+            request, "စကားဝှက် အသစ်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ!"
+        )
+        return redirect("teacher_profile")
 
 
 
@@ -244,38 +270,7 @@ def submission_history(request):
 
 
 
-@login_required(login_url='login')
-def change_password_request(request):
-    if request.method == 'POST':
-        # Form မှ ဒေတာများကို ဖတ်ယူခြင်း
-        old_password = request.POST.get('old_password')
-        new_password = request.POST.get('new_password')
-        confirm_password = request.POST.get('confirm_password')
 
-        user = request.user
-
-        # (၁) စကားဝှက်အဟောင်း မှန်/မမှန် စစ်ဆေးခြင်း
-        if not user.check_password(old_password):
-            messages.error(request, "စကားဝှက်အဟောင်း မှားယွင်းနေပါသည်။ သေချာစွာ ပြန်လည်ရိုက်ထည့်ပါ။")
-            return redirect('teacher_profile')
-
-        # (၂) စကားဝှက်အသစ် နှစ်ခု တူ/မတူ စစ်ဆေးခြင်း
-        if new_password != confirm_password:
-            messages.error(request, "စကားဝှက်အသစ်နှစ်ခု တူညီမှုမရှိပါ။ ပြန်လည်စစ်ဆေးပါ။")
-            return redirect('teacher_profile')
-
-        # (၃) အားလုံးမှန်ကန်ပါက Password အသစ် ပြောင်းပေးခြင်း
-        user.set_password(new_password)
-        user.save()
-
-        # (၄) Password ပြောင်းပြီးပါက Log Out ဖြစ်မသွားအောင် Session ကို Update ပြန်လုပ်ပေးခြင်း
-        update_session_auth_hash(request, user)
-
-        messages.success(request, "စကားဝှက်ကို အောင်မြင်စွာ ပြောင်းလဲပြီးပါပြီ။")
-        return redirect('teacher_profile')
-
-    # POST method မဟုတ်ပါက Profile စာမျက်နှာသို ပြန်လွှတ်မည်
-    return redirect('teacher_profile')
 
 @login_required(login_url='login')
 def request_forgot_password_otp(request):

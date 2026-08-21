@@ -20,6 +20,33 @@
             </div>
         </section>
         {% endif %}
+        {% if about.principal_name %}
+        <section class="container my-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5" style="border: 2px solid #0d2c54;">
+                <div class="row align-items-center g-4 g-lg-5">
+                    <div class="col-12 col-md-4 text-center">
+                        <div class="d-inline-block w-100" style="max-width: 260px;">
+                            {% if about.principal_image %}
+                                <img src="{{ about.principal_image.url }}" alt="Principal" class="img-fluid rounded-3 shadow-sm" style="object-fit: cover; width: 100%;">
+                            {% else %}
+                                <img src="{% static 'images/about/school-about.jpg' %}" alt="Default Principal" class="img-fluid rounded-3 shadow-sm" style="object-fit: cover; width: 100%;">
+                            {% endif %}
+                            <br>
+                            <h3 class="fw-bold mb-2" style="color: #0d2c54">{{ about.principal_name }}</h3>
+
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-8">
+                        <span class="text-uppercase fw-bold d-block mb-1" style="color: #0d2c54; letter-spacing: 1px; font-size: 0.85rem;">Leadership Message</span>
+                        <h4 class="fw-bold mb-2" style="color: #0d2c54;">Message from the Principal</h4>
+                        <p class="text-muted" style="line-height: 1.8; text-align: justify; white-space: pre-line;">
+                            {{ about.principal_message }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% endif %}
 
         {% if about.vision or about.mission %}
         <section class="container mb-5">
@@ -55,31 +82,7 @@
         </section>
         {% endif %}
 
-        {% if about.principal_name %}
-        <section class="container my-5">
-            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5" style="border: 2px solid #0d2c54;">
-                <div class="row align-items-center g-4 g-lg-5">
-                    <div class="col-12 col-md-4 text-center">
-                        <div class="d-inline-block w-100" style="max-width: 260px;">
-                            {% if about.principal_image %}
-                                <img src="{{ about.principal_image.url }}" alt="Principal" class="img-fluid rounded-3 shadow-sm" style="object-fit: cover; width: 100%;">
-                            {% else %}
-                                <img src="{% static 'images/about/school-about.jpg' %}" alt="Default Principal" class="img-fluid rounded-3 shadow-sm" style="object-fit: cover; width: 100%;">
-                            {% endif %}
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-8">
-                        <span class="text-uppercase fw-bold d-block mb-1" style="color: #0d2c54; letter-spacing: 1px; font-size: 0.85rem;">Leadership Message</span>
-                        <h2 class="fw-bold mb-2" style="color: #0d2c54;">Message from the Principal</h2>
-                        <h6 class="fw-bold text-secondary mb-4">— {{ about.principal_name }}</h6>
-                        <p class="text-muted" style="line-height: 1.8; text-align: justify; white-space: pre-line;">
-                            {{ about.principal_message }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-        {% endif %}
+
 
     {% else %}
     <section class="container d-flex align-items-center justify-content-center" style="min-height: 55vh;">

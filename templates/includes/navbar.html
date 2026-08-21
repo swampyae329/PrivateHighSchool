@@ -31,12 +31,13 @@
                 <li class="nav-item">
                     <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
                 </li>
+
                 <li class="nav-item">
-                    <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+                    <a href="{% url 'gallery_list' %}" class="nav-link {% if request.resolver_match.url_name == 'gallery_list' %}active{% endif %}">Gallery</a>
                 </li>
 
                 <li class="nav-item">
-                    <a href="{% url 'admissions' %}" class="nav-link {% if request.resolver_match.url_name == 'apply_admission' %}active{% endif %}">Admissions</a>
+                    <a href="{% url 'admissions' %}" class="nav-link {% if request.resolver_match.url_name == 'admissions' %}active{% endif %}">Admissions</a>
                 </li>
 
                 <li class="nav-item">
@@ -44,12 +45,17 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="{% url 'event_list' %}" class="nav-link {% if request.resolver_match.url_name == 'event_list' %}active{% endif %}">Events</a>
+                    <a href="{% url 'event_list' %}" class="nav-link {% if request.resolver_match.url_name == 'event_list' %}active{% endif %}">News</a>
                 </li>
 
-                <li class="nav-item"><a href="{% url 'gallery_list' %}" class="nav-link">Gallery</a></li>
-                <li class="nav-item"><a href="#" class="nav-link">News</a></li>
-                <li class="nav-item"><a href="#" class="nav-link">Contact</a></li>
+                <li class="nav-item">
+                    <a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+                </li>
+                 <li class="nav-item">
+                    <a href="{% url 'contact_us' %}" class="nav-link {% if request.resolver_match.url_name == 'contact_us' %}active{% endif %}">Contact Us</a>
+                </li>
+
+
             </ul>
 
             <div class="nav-actions d-flex align-items-center gap-2 pt-2 pt-xl-0">

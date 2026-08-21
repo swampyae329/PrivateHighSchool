@@ -26,7 +26,7 @@ Admissions | International High School
     100% { background-position: 0% 0%; }
 }
 
-body {
+body-2 {
     font-family: 'Plus Jakarta Sans', sans-serif;
     color: #334155;
     background: linear-gradient(
@@ -320,163 +320,164 @@ background: rgba(255, 255, 255, 0.65) !important;
 </style>
 {% endblock %}
 {% block content %}
+<div class="body-2">
+    <!-- Silk Canvas Background Animation -->
+    <canvas id="silkCanvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1;"></canvas>
 
-<!-- Silk Canvas Background Animation -->
-<canvas id="silkCanvas" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1;"></canvas>
+    <!-- Hero Section -->
+    <section class="hero animate-fade-in"
+             {% if hero and hero.background_image %}
+             style="background-image: url('{{ hero.background_image.url }}');"
+             {% endif %}>
+        <div class="hero-content">
+            <span class="hero-subtitle-badge"><i class="fa-solid fa-graduation-cap me-2"></i> {{ hero.academic_year|default:"2026 - 2027 Academic Year" }}</span>
 
-<!-- Hero Section -->
-<section class="hero animate-fade-in"
-         {% if hero and hero.background_image %}
-         style="background-image: url('{{ hero.background_image.url }}');"
-         {% endif %}>
-    <div class="hero-content">
-        <span class="hero-subtitle-badge"><i class="fa-solid fa-graduation-cap me-2"></i> {{ hero.academic_year|default:"2026 - 2027 Academic Year" }}</span>
+            <h1>{{ hero.title|default:"Welcome to Admissions" }}</h1>
+            <p>{{ hero.subtitle|default:"Apply for the upcoming academic year" }}</p>
 
-        <h1>{{ hero.title|default:"Welcome to Admissions" }}</h1>
-        <p>{{ hero.subtitle|default:"Apply for the upcoming academic year" }}</p>
+            <!-- 🟢 is_open = True (ကျောင်းအပ်ဖွင့်ထားမှသာ) Admission Period Box နဲ့ Start Button ကို ပြမည် -->
+            {% if hero.is_open %}
+                <div class="d-inline-flex align-items-center gap-3 px-4 py-3 mb-4 rounded-4"
+                     style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(10px); border: 1.5px solid var(--kansas-brick-gold); box-shadow: 0 0 20px var(--kansas-neon-glow);">
 
-        <!-- 🟢 is_open = True (ကျောင်းအပ်ဖွင့်ထားမှသာ) Admission Period Box နဲ့ Start Button ကို ပြမည် -->
-        {% if hero.is_open %}
-            <div class="d-inline-flex align-items-center gap-3 px-4 py-3 mb-4 rounded-4"
-                 style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(10px); border: 1.5px solid var(--kansas-brick-gold); box-shadow: 0 0 20px var(--kansas-neon-glow);">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center"
+                         style="width: 45px; height: 45px; background: rgba(217, 119, 6, 0.2); border: 1px solid var(--kansas-brick-gold);">
+                        <i class="fa-solid fa-calendar-check fs-5" style="color: #fbbf24;"></i>
+                    </div>
 
-                <div class="rounded-circle d-flex align-items-center justify-content-center"
-                     style="width: 45px; height: 45px; background: rgba(217, 119, 6, 0.2); border: 1px solid var(--kansas-brick-gold);">
-                    <i class="fa-solid fa-calendar-check fs-5" style="color: #fbbf24;"></i>
+                    <div class="text-start">
+                        <span class="d-block text-uppercase fw-bold text-warning" style="font-size: 11px; letter-spacing: 1.5px;">Admission Period</span>
+                        <strong class="text-white fs-6 fw-bold">{{ hero.admission_period|default:"June 1 – July 31, 2026" }}</strong>
+                    </div>
                 </div>
+                <br>
 
-                <div class="text-start">
-                    <span class="d-block text-uppercase fw-bold text-warning" style="font-size: 11px; letter-spacing: 1.5px;">Admission Period</span>
-                    <strong class="text-white fs-6 fw-bold">{{ hero.admission_period|default:"June 1 – July 31, 2026" }}</strong>
+                <a href="#registration-form" class="hero-btn">Start Application <i class="fa-solid fa-arrow-right ms-2"></i></a>
+
+            <!-- 🔴 is_open = False (ကျောင်းအပ်ပိတ်သွားလျှင်) Box ရော ခလုတ်ပါ ပျောက်ပြီး Closed စာသားကြီးပဲ ပြမည် -->
+            {% else %}
+                <div class="d-inline-block px-4 py-3 rounded-4 my-3" style="background: rgba(220, 53, 69, 0.2); border: 2px dashed #dc3545;">
+                    <h2 class="text-danger fw-bold m-0" style="font-size: 1.8rem;">
+                        <i class="fa-solid fa-lock me-2"></i>Admissions Are Now Closed.
+                    </h2>
                 </div>
-            </div>
-            <br>
-
-            <a href="#registration-form" class="hero-btn">Start Application <i class="fa-solid fa-arrow-right ms-2"></i></a>
-
-        <!-- 🔴 is_open = False (ကျောင်းအပ်ပိတ်သွားလျှင်) Box ရော ခလုတ်ပါ ပျောက်ပြီး Closed စာသားကြီးပဲ ပြမည် -->
-        {% else %}
-            <div class="d-inline-block px-4 py-3 rounded-4 my-3" style="background: rgba(220, 53, 69, 0.2); border: 2px dashed #dc3545;">
-                <h2 class="text-danger fw-bold m-0" style="font-size: 1.8rem;">
-                    <i class="fa-solid fa-lock me-2"></i>Admissions Are Now Closed.
-                </h2>
-            </div>
-        {% endif %}
-    </div>
-</section>
-
-<!-- 2. How To Apply Section (Requirements & Important Notice) -->
-{% if hero.is_open %}
-<section class="timeline animate-fade-in">
-    <div class="text-center">
-        <h2 class="section-title">HOW TO APPLY</h2>
-    </div>
-
-    <!-- Requirements Box -->
-    <div class="step text-start my-2">
-        <div class="card-3d p-4 border-start border-5" style="border-left-color: var(--kansas-brick-gold) !important;">
-            <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">
-                <i class="fa-solid fa-clipboard-check me-2" style="color: var(--kansas-brick-gold);"></i> Admission Requirements:
-            </h5>
-            <ol class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2;">
-                {% for req in requirements %}
-                    <li>{{ req.requirement_text|safe }}</li>
-                {% empty %}
-                    <li>Certificate of Completion and Official Academic Transcript</li>
-                    <li>Three (3) passport-sized photographs</li>
-                    <li>Copies of the parents' NRC and Household Registration List</li>
-                {% endfor %}
-            </ol>
+            {% endif %}
         </div>
-    </div>
+    </section>
 
-    <!-- Important Notice Box -->
-    <div class="my-4">
-        <div class="card-notice-red">
-            <h5 class="fw-bold text-danger mb-3 d-flex align-items-center" style="font-size: 16px;">
-                <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i> IMPORTANT NOTICE
-            </h5>
-            <ul class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2; list-style-type: square;">
-                {% for imp in important_notices %}
-                    <li>{{ imp.notice_text|safe }}</li>
-
-{% empty %}
-                    <li>A parent or legal guardian must be present to complete the admission process.</li>
-                    <li>Please complete the online registration form before visiting the school.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<!-- 3. Broadcast Notices (Admin Banner) -->
-{% for notice in notices %}
-<div class="timeline animate-fade-in">
-    <div class="p-4 bg-warning-subtle text-dark rounded-4 border-start border-4 border-warning shadow-sm mb-4">
-        <i class="fa-solid fa-bullhorn me-2 text-warning"></i> <strong>Notice:</strong> {{ notice.message|safe }}
-    </div>
-</div>
-{% endfor %}
-
-<div class="container my-5 animate-fade-in">
-
-    <!-- 4. Registration Form Section -->
+    <!-- 2. How To Apply Section (Requirements & Important Notice) -->
     {% if hero.is_open %}
-    <section id="registration-form" class="registration-section py-3">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="form-card-3d">
-                    <h3 class="text-center mb-2 font-weight-bold" style="color: var(--navy-text); font-family: 'Cinzel', serif;">ONLINE ADMISSION FORM</h3>
-                    <p class="text-center text-muted mb-4" style="font-size: 14.5px;">Please fill in the required student information below to apply.</p>
+    <section class="timeline animate-fade-in">
+        <div class="text-center">
+            <h2 class="section-title">HOW TO APPLY</h2>
+        </div>
 
-                    {% if messages %}
-                        {% for message in messages %}
-                            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    {% endif %}
+        <!-- Requirements Box -->
+        <div class="step text-start my-2">
+            <div class="card-3d p-4 border-start border-5" style="border-left-color: var(--kansas-brick-gold) !important;">
+                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">
+                    <i class="fa-solid fa-clipboard-check me-2" style="color: var(--kansas-brick-gold);"></i> Admission Requirements:
+                </h5>
+                <ol class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2;">
+                    {% for req in requirements %}
+                        <li>{{ req.requirement_text|safe }}</li>
+                    {% empty %}
+                        <li>Certificate of Completion and Official Academic Transcript</li>
+                        <li>Three (3) passport-sized photographs</li>
+                        <li>Copies of the parents' NRC and Household Registration List</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
 
-                    <form method="POST">
-                        {% csrf_token %}
-                        {{ form.as_p }}
-                        <button type="submit" class="btn btn-submit-3d w-100 mt-4">
-                            Submit Application <i class="fa-solid fa-paper-plane ms-2"></i>
-                        </button>
-                    </form>
-                </div>
+        <!-- Important Notice Box -->
+        <div class="my-4">
+            <div class="card-notice-red">
+                <h5 class="fw-bold text-danger mb-3 d-flex align-items-center" style="font-size: 16px;">
+                    <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i> IMPORTANT NOTICE
+                </h5>
+                <ul class="mb-0 text-secondary ps-3" style="font-size: 14.5px; line-height: 2; list-style-type: square;">
+                    {% for imp in important_notices %}
+                        <li>{{ imp.notice_text|safe }}</li>
+
+    {% empty %}
+                        <li>A parent or legal guardian must be present to complete the admission process.</li>
+                        <li>Please complete the online registration form before visiting the school.</li>
+                    {% endfor %}
+                </ul>
             </div>
         </div>
     </section>
     {% endif %}
 
-    <!-- 5. FAQ Section -->
-    <section class="faq-section animate-fade-in">
-        <div class="text-center">
-            <h2 class="section-title">FAQ</h2>
+    <!-- 3. Broadcast Notices (Admin Banner) -->
+    {% for notice in notices %}
+    <div class="timeline animate-fade-in">
+        <div class="p-4 bg-warning-subtle text-dark rounded-4 border-start border-4 border-warning shadow-sm mb-4">
+            <i class="fa-solid fa-bullhorn me-2 text-warning"></i> <strong>Notice:</strong> {{ notice.message|safe }}
         </div>
+    </div>
+    {% endfor %}
 
-        <div class="accordion mt-2" id="admissionFAQ">
-            {% for faq in faqs %}
-            <div class="accordion-item">
-                <h2 class="accordion-header" id="heading{{ faq.id }}">
-                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %} rounded-3 fs-6" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ faq.id }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="collapse{{ faq.id }}">
-                        <i class="fa-solid {{ faq.icon_class|default:'fa-circle-question' }} me-2" style="color: var(--kansas-brick-gold);"></i> {{ faq.question }}
-                    </button>
-                </h2>
-                <div id="collapse{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ faq.id }}" data-bs-parent="#admissionFAQ">
-                    <div class="accordion-body text-secondary" style="font-size: 14px; line-height: 1.8;">
-                        {{ faq.answer|safe }}
+    <div class="container my-5 animate-fade-in">
+
+        <!-- 4. Registration Form Section -->
+        {% if hero.is_open %}
+        <section id="registration-form" class="registration-section py-3">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="form-card-3d">
+                        <h3 class="text-center mb-2 font-weight-bold" style="color: var(--navy-text); font-family: 'Cinzel', serif;">ONLINE ADMISSION FORM</h3>
+                        <p class="text-center text-muted mb-4" style="font-size: 14.5px;">Please fill in the required student information below to apply.</p>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-submit-3d w-100 mt-4">
+                                Submit Application <i class="fa-solid fa-paper-plane ms-2"></i>
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
-            {% empty %}
-            <p class="text-center text-muted py-4">No FAQs available at the moment.</p>
-            {% endfor %}
-        </div>
-    </section>
+        </section>
+        {% endif %}
 
+        <!-- 5. FAQ Section -->
+        <section class="faq-section animate-fade-in">
+            <div class="text-center">
+                <h2 class="section-title">FAQ</h2>
+            </div>
+
+            <div class="accordion mt-2" id="admissionFAQ">
+                {% for faq in faqs %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="heading{{ faq.id }}">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %} rounded-3 fs-6" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ faq.id }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="collapse{{ faq.id }}">
+                            <i class="fa-solid {{ faq.icon_class|default:'fa-circle-question' }} me-2" style="color: var(--kansas-brick-gold);"></i> {{ faq.question }}
+                        </button>
+                    </h2>
+                    <div id="collapse{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ faq.id }}" data-bs-parent="#admissionFAQ">
+                        <div class="accordion-body text-secondary" style="font-size: 14px; line-height: 1.8;">
+                            {{ faq.answer|safe }}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-muted py-4">No FAQs available at the moment.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+    </div>
 </div>
 
 <script>

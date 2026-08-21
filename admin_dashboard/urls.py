@@ -48,7 +48,6 @@ urlpatterns = [
     # Application Status
     path('admissions/application/status/<int:app_id>/', views.update_application_status_dashboard, name='update_application_status_dashboard'),
     path('dashboard/<str:section>/', views.admin_dashboard, name='admin_dashboard_section'),
-
     path('gallery/', views.admin_dashboard_gallery, name='admin_dashboard_gallery'),
     path('gallery/album/add/', views.add_album_dashboard, name='add_album_dashboard'),
     path('gallery/album/edit/<int:album_id>/', views.edit_album_dashboard, name='edit_album_dashboard'),

@@ -3,6 +3,9 @@ from django.utils import timezone
 from datetime import timedelta
 import random
 import string
+import os
+from django.db.models.signals import pre_save, post_delete, post_save
+from django.dispatch import receiver
 
 # 1. HERO SECTION
 class HeroSection(models.Model):
@@ -34,6 +37,32 @@ class HeroSection(models.Model):
 
     def __str__(self):
         return self.title
+
+@receiver(pre_save, sender=HeroSection)
+def delete_old_hero_image_on_change(sender, instance, **kwargs):
+    """
+    Deletes the old background image from storage when a new one is uploaded.
+    """
+    if not instance.pk:
+        return False  # New instance, no old file to delete
+
+    try:
+        old_instance = HeroSection.objects.get(pk=instance.pk)
+    except HeroSection.DoesNotExist:
+        return False
+
+    if old_instance.background_image and old_instance.background_image != instance.background_image:
+        if os.path.isfile(old_instance.background_image.path):
+            os.remove(old_instance.background_image.path)
+
+
+@receiver(post_delete, sender=HeroSection)
+def delete_hero_image_on_delete(sender, instance, **kwargs):
+    """
+    Deletes the background image file when the HeroSection instance is deleted.
+    """
+    if instance.background_image and os.path.isfile(instance.background_image.path):
+        os.remove(instance.background_image.path)
 
 
 # 2. HOW TO APPLY - REQUIREMENTS
@@ -158,6 +187,14 @@ class AdmissionApplication(models.Model):
 
     def __str__(self):
         return f"{self.student_name} - {self.grade_applying_for}"
+
+@receiver(post_save, sender=AdmissionApplication)
+def delete_rejected_application(sender, instance, created, **kwargs):
+    """
+    Auto-deletes the AdmissionApplication instance if its status is 'rejected'.
+    """
+    if not created and instance.status == 'rejected':
+        instance.delete()
 
 
 class EmailOTP(models.Model):

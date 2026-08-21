@@ -119,7 +119,6 @@ body.is-scrolling::-webkit-scrollbar-thumb {
 /* Active Pointer Cursors */
 .school-navbar .nav-link,
 .school-navbar .dropdown-item,
-.search-btn,
 .apply-btn {
     cursor: pointer !important;
 }

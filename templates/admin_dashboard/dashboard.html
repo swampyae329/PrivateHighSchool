@@ -1,9 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block extra_head %}
-{% endblock %}
 {% block title %}School Administration Panel{% endblock %}
-
 {% block content %}
 <div class="container-fluid py-4" style="font-family: 'Poppins', sans-serif; background-color: #f8f9fa;">
 
@@ -346,9 +343,9 @@
                     </label>
                     <select id="allocationLevelSelect" class="form-select rounded-3 py-2 border-warning" required>
                         <option value="" disabled selected>-- သင်ကြားမည့် အတန်းအဆင့် အရင်ရွေးပါ --</option>
-                        <option value="primary">မူလတန်းအဆင့် (Primary Level)</option>
-                        <option value="middle">အလယ်တန်းအဆင့် (Middle Level)</option>
-                        <option value="high">အထက်တန်းအဆင့် (High Level)</option>
+                       <option value="primary">မူလတန်းအဆင့်( Primary Level: Grade 1 to 5)</option>
+                        <option value="middle">အလယ်တန်းအဆင့် (Middle Level: Grade 6 to 9)</option>
+                        <option value="high">အထက်တန်းအဆင့်(High Level : Grade 10 to 12)</option>
                     </select>
                 </div>
 
@@ -429,15 +426,6 @@
                             <input type="date" name="event_date" class="form-control rounded-3" required>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-bold text-secondary small">Category</label>
-                            <select name="category" class="form-select rounded-3">
-                                <option value="academic">Academic & School Activity</option>
-                                <option value="sports">Sports & Competition</option>
-                                <option value="holiday">Holiday & Ceremony</option>
-                                <option value="announcement">Important Announcement</option>
-                            </select>
-                        </div>
                         <div class="col-md-12">
                             <label class="form-label fw-bold text-secondary small">Event Cover Banner</label>
                             <input type="file" name="image" class="form-control rounded-3" accept="image/*">
@@ -515,48 +503,63 @@
     </div>
 </div>
 
-<!-- ⚙️ JavaScript: Modal Body Relocation & Dynamic Teacher Filter Logic -->
+<!-- 🌟 Dynamic Dropdown & Hierarchical Teacher Logic 🌟 -->
+<!-- 🌟 Dynamic Dropdown (Strict Matching: အတိအကျသာ ပြမည်) 🌟 -->
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    // 1. Move all modals directly under body to prevent z-index backdrop bugs
-    document.querySelectorAll('.modal').forEach(function(modal) {
-        document.body.appendChild(modal);
-    });
-
-    // 2. Dynamic Teacher Filter by Level in Course Allocation Modal
+document.addEventListener('DOMContentLoaded', function() {
     const levelSelect = document.getElementById('allocationLevelSelect');
     const teacherSelect = document.getElementById('allocationTeacherSelect');
-    const allOptions = Array.from(document.querySelectorAll('.teacher-option'));
 
     if (levelSelect && teacherSelect) {
+        // Level များကို ဂဏန်းအလေးချိန် သတ်မှတ်ခြင်း (Primary=1, Middle=2, High=3)
+        const levelWeights = {
+            'primary': 1,
+            'middle': 2,
+            'high': 3
+        };
+
+        // မူလရှိနေသော ဆရာ/မ အားလုံး၏ စာရင်းကို အရင် မှတ်သားထားမည်
+        const allTeacherOptions = Array.from(teacherSelect.options).filter(opt => opt.value !== "");
+
         levelSelect.addEventListener('change', function() {
-            const selectedLevel = this.value;
+            // ရွေးချယ်လိုက်သော အတန်း၏ Level (ဥပမာ - primary)
+            const selectedLevel = this.value.toLowerCase();
+            const selectedWeight = levelWeights[selectedLevel] || 0;
+
+            // Box ကို ဖွင့်ပေးမည်
             teacherSelect.disabled = false;
-            teacherSelect.innerHTML = '<option value="" disabled selected>-- ဆရာ/မ ရွေးချယ်ပါ --</option>';
 
-            allOptions.forEach(opt => {
-                const teacherLevel = opt.getAttribute('data-level');
-                let isEligible = false;
+            // Teacher Box ထဲရှိ လက်ရှိစာရင်းများကို ရှင်းထုတ်မည်
+            teacherSelect.innerHTML = '';
 
-                if (selectedLevel === 'primary') {
-                    // Primary level: Primary, Middle, and High teachers are eligible
-                    isEligible = true;
-                } else if (selectedLevel === 'middle') {
-                    // Middle level: Middle and High teachers are eligible
-                    if (teacherLevel === 'middle' || teacherLevel === 'high') isEligible = true;
-                } else if (selectedLevel === 'high') {
-                    // High level: High teachers only
-                    if (teacherLevel === 'high') isEligible = true;
-                }
+            let hasTeacher = false;
 
-                if (isEligible) {
+            // 🌟 ဤနေရာတွင် အဆင့်မြင့်သော ဆရာ/မ များကိုပါ ထည့်သွင်းစစ်ထုတ်မည် 🌟
+            allTeacherOptions.forEach(opt => {
+                // Database မှ လာသော teacher ၏ teaching_level (primary, middle, high)
+                const teacherLevel = (opt.getAttribute('data-level') || '').toLowerCase();
+                const teacherWeight = levelWeights[teacherLevel] || 0;
+
+                // စည်းမျဉ်း - ဆရာ၏ Level သည် ရွေးထားသော အတန်း Level ထက် ကြီးရမည် သို့မဟုတ် ညီရမည် (Teacher >= Class)
+                if (teacherWeight >= selectedWeight) {
                     teacherSelect.appendChild(opt.cloneNode(true));
+                    hasTeacher = true; // သင်မည့်သူရှိကြောင်း မှတ်သားမည်
                 }
             });
 
-            if (teacherSelect.options.length <= 1) {
-                teacherSelect.innerHTML = '<option value="" disabled selected>⚠️ ဤအဆင့်အတွက် သင်ကြားနိုင်သော ဆရာ/မ မရှိပါ</option>';
+            // Default စာသားကို အပေါ်ဆုံးတွင် ပြန်တပ်ပေးမည်
+            const defaultOption = document.createElement('option');
+            defaultOption.value = "";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+
+            if (hasTeacher) {
+                defaultOption.textContent = "-- ဆရာ/မ ရွေးချယ်ပါ --";
+            } else {
+                defaultOption.textContent = "-- ဤအဆင့်အတွက် သင်ကြားခွင့်ရှိသော ဆရာ/မ မရှိသေးပါ --";
             }
+
+            teacherSelect.insertBefore(defaultOption, teacherSelect.firstChild);
         });
     }
 });

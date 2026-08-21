@@ -1,5 +1,6 @@
-[8/15/2026 5:00 PM] P P: {% extends "admin_dashboard/dashboard.html" %}
+{% extends "admin_dashboard/dashboard.html" %}
 {% load static %}
+{% block title %}Our Faculty & Teachers - Kan Zun Ahin{% endblock %}
 
 {% block contents %}
 
@@ -21,7 +22,7 @@
             <tbody>
                 {% for teacher in teachers %}
                 <!-- 🌟 ROW CLICK: Table Row တစ်ခုလုံး နှိပ်ပါက Profile Detail Modal ပွင့်မည် -->
-                <tr style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#teacherProfileModal-{{ teacher.id }}">
+                <tr style="cursor: pointer;" data-bs-toggle="modal" >
                     <td>
                         <div class="teacher-avatar-wrapper shadow-sm border rounded-3 overflow-hidden" style="width: 45px; height: 45px;">
                             {% if teacher.profile_picture %}
@@ -57,6 +58,11 @@
                     </td>
                     <!-- 🌟 ACTION HANDLERS -->
                     <td class="text-center" onclick="event.stopPropagation();">
+
+                        <button class="btn btn-sm btn-light text-primary border rounded-3 fw-bold me-1" data-bs-toggle="modal" data-bs-target="#teacherProfileModal-{{ teacher.id }}">
+                            <i class="fa-solid fa-edit me-1"></i> View
+                        </button>
+
                         <button class="btn btn-sm btn-light text-primary border rounded-3 fw-bold me-1" data-bs-toggle="modal" data-bs-target="#editTeacherModal-{{ teacher.id }}">
                             <i class="fa-solid fa-edit me-1"></i> Edit
                         </button>
@@ -73,6 +79,150 @@
                         </a>
                     </td>
                 </tr>
+                <div>
+                        <!-- 🔍 1. FULL COMPREHENSIVE TEACHER VIEW PROFILE MODAL (READ-ONLY) -->
+                    <div class="modal fade" id="teacherProfileModal-{{ teacher.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content border-0 rounded-4 shadow-lg bg-white overflow-hidden text-start">
+
+                                <!-- Modal Header Banner -->
+                                <div class="bg-dark p-4 position-relative text-center text-white" style="background: linear-gradient(135deg, #0d2c54 0%, #1e517b 100%);">
+                                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+
+                                    <div class="position-relative d-inline-block mb-2">
+                                        {% if teacher.profile_picture %}
+                                            <img src="{{ teacher.profile_picture.url }}" class="rounded-circle border border-3 border-white shadow" style="width: 85px; height: 85px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" style="width: 85px; height: 85px;">
+                                                <i class="fa-solid fa-user-tie fs-2"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <h5 class="fw-bold mb-0">{% if teacher.get_full_name %}{{ teacher.get_full_name }}{% else %}{{ teacher.email }}{% endif %}</h5>
+                                    <p class="small text-white-50 mb-2"><i class="fa-regular fa-envelope me-1"></i>{{ teacher.email }}</p>
+                                    {% if teacher.is_active %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">Active Faculty</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">Inactive Account</span>
+                                    {% endif %}
+
+                                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">
+                                        <i class="fa-solid fa-layer-group me-1"></i>{{ teacher.get_teaching_level_display|default:'Primary Teacher' }}
+                                    </span>
+                                </div>
+
+                                <!-- Modal Body Details -->
+                                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
+                                    <div class="row g-4">
+
+                                        <!-- A. Teaching Allocations (Departments) -->
+                                        <div class="col-md-12">
+                                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
+                                                <i class="fa-solid fa-chalkboard-user me-2 text-primary"></i>Teaching Allocations (Departments)
+                                            </h6>
+                                            {% if teacher.classassignment_set.all %}
+                                                <div class="row g-2">
+                                                    {% for assignment in teacher.classassignment_set.all %}
+                                                        <div class="col-md-6">
+                                                            <div class="p-3 rounded-3 bg-white border shadow-sm d-flex align-items-center gap-3">
+                                                                <div class="p-2.5 bg-primary-subtle text-primary rounded-3">
+                                                                    <i class="fa-solid fa-chalkboard fs-5"></i>
+                                                                </div>
+                                                                <div class="lh-sm">
+                                                                    <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1 mb-1" style="font-size: 11px;">
+                                                                        {{ assignment.classroom.name }}
+                                                                    </span>
+                                                                    <div class="fw-bold text-dark fs-6">{{ assignment.subject.name }}</div>
+                                                                    <small class="text-muted" style="font-size: 0.75rem;">
+                                                                        <i class="fa-regular fa-calendar me-1"></i>{{ assignment.academic_year }}
+                                                                    </small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <p class="text-muted small italic mb-0"><i class="fa-solid fa-info-circle me-1"></i>No academic assignments allocated yet.</p>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- B. Personal & Legal Identifications -->
+                                        <div class="col-md-12">
+                                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
+                                                <i class="fa-solid fa-id-card me-2 text-primary"></i>Personal & Legal Identifications
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block fw-bold">Date of Birth</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.date_of_birth|date:"d M Y"|default:"Not Specified" }}</span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block fw-bold">NRC / Passport Number</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.nrc_number|default:teacher.passport_number|default:"Not Specified" }}</span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block fw-bold">Official Joining Date</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.date_joined_organization|date:"d M Y"|default:"Not Specified" }}</span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <small class="text-muted d-block fw-bold">Contract / NDA Document</small>
+                                                    {% if teacher.contract_document %}
+                                                        <a href="{{ teacher.contract_document.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-2 py-0 px-2 fw-bold mt-1">
+                                                            <i class="fa-solid fa-file-arrow-down me-1"></i>View Document
+                                                        </a>
+                                                    {% else %}
+                                                        <span class="text-muted small italic">No Document Uploaded</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- C. Contact & Emergency Details -->
+                                        <div class="col-md-12">
+                                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
+                                                <i class="fa-solid fa-phone-volume me-2 text-primary"></i>Contact & Emergency Details
+                                            </h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <small class="text-muted d-block fw-bold">Phone Number</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.phone|default:"Not Provided" }}</span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <small class="text-muted d-block fw-bold">Emergency Contact Person</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.emergency_contact_name|default:"Not Provided" }}</span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <small class="text-muted d-block fw-bold">Emergency Phone</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.emergency_contact_phone|default:"Not Provided" }}</span>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <small class="text-muted d-block fw-bold">Permanent Residential Address</small>
+                                                    <span class="text-dark small fw-semibold">{{ teacher.permanent_address|default:"Not Provided" }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- D. Biography / Summary -->
+                                        <div class="col-md-12">
+                                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
+                                                <i class="fa-solid fa-align-left me-2 text-primary"></i>About / Biography
+                                            </h6>
+                                            <p class="text-secondary small mb-0 bg-light p-3 rounded-3 border" style="white-space: pre-line;">{{ teacher.bio|default:"No biography details provided." }}</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="modal-footer bg-light border-0 px-4 py-3">
+                                    <button type="button" class="btn btn-secondary rounded-3 px-4 fw-bold btn-sm" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
                 {% empty %}
                 <tr><td colspan="5" class="text-center text-muted p-4">No faculty records found.</td></tr>
                 {% endfor %}
@@ -147,437 +297,296 @@
 
     </div>
 </div>
+    {% for teacher in teachers %}
+        <!-- ✏️ 2. EDIT TEACHER PROFILE MODAL (ဆရာ/မ အတွက် သီးသန့် + Teaching Level အပြည့်အစုံ) -->
+                          <div>
+                            <div class="modal fade" id="editTeacherModal-{{ teacher.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <form method="POST" action="{% url 'edit_teacher_dashboard' teacher.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
+                                        {% csrf_token %}
+                                        <div class="modal-header border-0 px-4 pt-4 pb-2">
+                                            <div>
+                                                <h5 class="modal-title fw-bold" style="color: #0d2c54;">
+                                                    <i class="fa-solid fa-user-pen me-2 text-primary"></i>Edit Faculty Profile
+                                                </h5>
+                                                <p class="text-muted small mb-0">
+                                                    Update account credentials, legal information, and documents for
+                                                    <strong>{% if teacher.get_full_name %}{{ teacher.get_full_name }}{% else %}{{ teacher.email }}{% endif %}</strong>.
+                                                </p>
+                                            </div>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+
+                                        <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
+
+                                            <!-- Section 1: Basic & Login Credentials -->
+                                            <div class="p-3 mb-3 bg-light rounded-3 border">
+                                                <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-id-card me-2"></i>Basic & Login Credentials</h6>
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">First Name <span class="text-danger">*</span></label>
+                                                        <input type="text" name="first_name" class="form-control rounded-3" value="{{ teacher.first_name|default:'' }}" required placeholder="John">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Last Name</label>
+                                                        <input type="text" name="last_name" class="form-control rounded-3" value="{{ teacher.last_name|default:'' }}" placeholder="Doe">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Email Address</label>
+                                                        <input type="email" name="email" class="form-control rounded-3" value="{{ teacher.email|default:'' }}" placeholder="teacher@school.com">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">New Password (Optional)</label>
+                                                        <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank to keep existing password">
+                                                    </div>
+                                                    <!-- 🌟 TEACHING LEVEL / ROLE DROPDOWN -->
+                                                    <div class="col-12">
+                                                        <label class="form-label fw-bold text-secondary small">
+                                                            <i class="fa-solid fa-layer-group me-1 text-primary"></i>Teaching Level / Role (သင်ကြားမည့် အဆင့်/ရာထူး) <span class="text-danger">*</span>
+                                                        </label>
+                                                        <select name="teaching_level" class="form-select rounded-3 py-2" required>
+                                                            <option value="primary" {% if teacher.teaching_level == 'primary' %}selected{% endif %}>မူလတန်းပြ (Primary Teacher)</option>
+                                                            <option value="middle" {% if teacher.teaching_level == 'middle' %}selected{% endif %}>အလယ်တန်းပြ (Middle Teacher)</option>
+                                                            <option value="high" {% if teacher.teaching_level == 'high' %}selected{% endif %}>အထက်တန်းပြ (High Teacher)</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Section 2: Personal Identification & Phone -->
+                                            <div class="p-3 mb-3 bg-light rounded-3 border">
+                                                <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-address-book me-2"></i>Personal Identification & Phone</h6>
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Phone Number</label>
+                                                        <input type="text" name="phone" class="form-control rounded-3" value="{{ teacher.phone|default:'' }}" placeholder="09123456789 or +959...">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Date of Birth</label>
+                                                        <input type="date" name="date_of_birth" class="form-control rounded-3" value="{{ teacher.date_of_birth|date:'Y-m-d' }}">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">NRC Number (မှတ်ပုံတင်)</label>
+                                                        <input type="text" name="nrc_number" class="form-control rounded-3" value="{{ teacher.nrc_number|default:'' }}" placeholder="12/DAGAMA(N)123456">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Passport / National ID</label>
+                                                        <input type="text" name="passport_number" class="form-control rounded-3" value="{{ teacher.passport_number|default:'' }}" placeholder="Passport number">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Section 3: Emergency Contact & Address -->
+                                            <div class="p-3 mb-3 bg-light rounded-3 border">
+                                                <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-shield-halved me-2"></i>Emergency Contact & Address</h6>
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Emergency Contact Name</label>
+                                                        <input type="text" name="emergency_contact_name" class="form-control rounded-3" value="{{ teacher.emergency_contact_name|default:'' }}" placeholder="Contact person name">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Emergency Contact Phone</label>
+                                                        <input type="text" name="emergency_contact_phone" class="form-control rounded-3" value="{{ teacher.emergency_contact_phone|default:'' }}" placeholder="Emergency phone number">
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <label class="form-label fw-bold text-secondary small">Permanent Legal Address</label>
+                                                        <textarea name="permanent_address" class="form-control rounded-3" rows="2" placeholder="Full residential address...">{{ teacher.permanent_address|default:'' }}</textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Section 4: Profile, Documents & Settings -->
+                                            <div class="p-3 mb-2 bg-light rounded-3 border">
+                                                <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-folder-open me-2"></i>Profile, Documents & Settings</h6>
+                                                <div class="row g-3">
+                                                    <div class="col-12">
+                                                        <label class="form-label fw-bold text-secondary small">Biography / Summary</label>
+                                                        <textarea name="bio" class="form-control rounded-3" rows="2" placeholder="Enter teacher background, qualifications...">{{ teacher.bio|default:'' }}</textarea>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Profile Photo</label>
+                                                        <input type="file" name="profile_picture" class="form-control rounded-3" accept="image/*">
+                                                        {% if teacher.profile_picture %}
+                                                            <div class="mt-1 small text-muted">Current: <a href="{{ teacher.profile_picture.url }}" target="_blank">View Photo</a></div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Contract / NDA Document</label>
+                                                        <input type="file" name="contract_document" class="form-control rounded-3">
+                                                        {% if teacher.contract_document %}
+                                                            <div class="mt-1 small text-muted">Current: <a href="{{ teacher.contract_document.url }}" target="_blank">View File</a></div>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-bold text-secondary small">Official Joining Date</label>
+                                                        <input type="date" name="date_joined_organization" class="form-control rounded-3" value="{{ teacher.date_joined_organization|date:'Y-m-d' }}">
+                                                    </div>
+                                                    <div class="col-md-6 d-flex align-items-end">
+                                                        <div class="form-check mb-2">
+                                                            <input class="form-check-input" type="checkbox" name="is_email_verified" id="editEmailVerified-{{ teacher.id }}" {% if teacher.is_email_verified %}checked{% endif %}>
+                                                            <label class="form-check-label fw-bold text-secondary small" for="editEmailVerified-{{ teacher.id }}">
+                                                                Mark Email as Pre-Verified
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        <div class="modal-footer border-0 px-4 pb-4">
+                                            <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                                                <i class="fa-solid fa-save me-1"></i> Update Records
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- 🔑 3. RESET PASSWORD MODAL -->
+                            <div class="modal fade" id="resetPasswordModal-{{ teacher.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+                                <div class="modal-dialog modal-dialog-centered modal-sm">
+                                    <div class="modal-content border rounded-4 shadow-lg bg-white">
+                                        <div class="modal-body text-center p-4">
+                                            <div class="mb-3 text-warning d-inline-block p-3 rounded-circle" style="background-color: rgba(244, 180, 26, 0.1);">
+                                                <i class="fa-solid fa-rotate-left fs-2"></i>
+                                            </div>
+                                            <h5 class="fw-bold mb-2" style="color: #0d2c54;">Reset Password?</h5>
+                                            <p class="text-muted small mb-4">Are you sure you want to reset <strong>"{% if teacher.get_full_name %}{{ teacher.get_full_name }}{% else %}{{ teacher.email }}{% endif %}"</strong>'s password to default <strong>"Teacher@2026"</strong>?</p>
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <button type="button" class="btn btn-sm btn-light rounded-3 px-3 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                                                <a href="{% url 'reset_teacher_password' teacher.id %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-3 px-3">Yes, Reset It</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                          </div>
+    {% endfor %}
 
 <!-- ==================== ALL MODALS SECTION ==================== -->
 
-{% for admin in admins %}
+    {% for admin in admins %}
 
-    <!-- 🔍 ADMIN VIEW PROFILE DETAIL MODAL -->
-    <div class="modal fade" id="adminProfileModal-{{ admin.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden bg-white text-start">
-                <div class="modal-header border-0 bg-dark p-4 text-center position-relative text-white" style="background: linear-gradient(135deg, #0d2c54 0%, #1e517b 100%);">
-                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <div class="position-relative d-inline-block mb-2">
-                        {% if admin.profile_picture %}
-                            <img src="{{ admin.profile_picture.url }}" class="rounded-circle border border-3 border-white shadow" style="width: 85px; height: 85px; object-fit: cover;">
-                        {% else %}
-                            <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" style="width: 85px; height: 85px;">
-                                <i class="fa-solid fa-user-gear fs-2"></i>
-                            </div>
-                        {% endif %}
-                    </div>
-                    <h5 class="fw-bold mb-0">{% if admin.get_full_name %}{{ admin.get_full_name }}{% else %}{{ admin.email }}{% endif %}</h5>
-                    <p class="small text-white-50 mb-2"><i class="fa-regular fa-envelope me-1"></i>{{ admin.email }}</p>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">System Administrator</span>
-                </div>
-
-                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
-                    <div class="row g-4">
-                        <div class="col-md-12">
-                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3"><i class="fa-solid fa-id-card me-2 text-primary"></i>Personal Identifications</h6>
-                            <div class="row g-3">
-                                <div class="col-md-6"><small class="text-muted d-block fw-bold">Date of Birth</small><span class="text-dark small fw-semibold">{{ admin.date_of_birth|date:"d M Y"|default:"Not Specified" }}</span></div>
-                                <div class="col-md-6"><small class="text-muted d-block fw-bold">NRC / Passport</small><span class="text-dark small fw-semibold">{{ admin.nrc_number|default:admin.passport_number|default:"Not Specified" }}</span></div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-12">
-                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3"><i class="fa-solid fa-phone-volume me-2 text-primary"></i>Contact Details</h6>
-                            <div class="row g-3">
-                                <div class="col-md-6"><small class="text-muted d-block fw-bold">Phone</small><span class="text-dark small fw-semibold">{{ admin.phone|default:"Not Provided" }}</span></div>
-                                <div class="col-md-6"><small class="text-muted d-block fw-bold">Address</small><span class="text-dark small fw-semibold">{{ admin.permanent_address|default:"Not Provided" }}</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer bg-light border-0 px-4 py-2">
-                    <button type="button" class="btn btn-secondary rounded-3 px-4 fw-bold btn-sm" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ✏️ EDIT ADMIN PROFILE MODAL (Admin အတွက် သီးသန့်) -->
-    <div class="modal fade" id="editAdminModal-{{ admin.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <form method="POST" action="{% url 'edit_admin_dashboard' admin.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
-                {% csrf_token %}
-
-                <div class="modal-header border-0 px-4 pt-4 pb-2">
-                    <div>
-                        <h5 class="modal-title fw-bold" style="color: #0d2c54;">
-                            <i class="fa-solid fa-user-pen me-2"></i>Edit Admin Profile
-                        </h5>
-                        <p class="text-muted small mb-0">
-                            Update account credentials for <strong>{% if admin.get_full_name %}{{ admin.get_full_name }}{% else %}{{ admin.email }}{% endif %}</strong>.
-                        </p>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
-                    <div class="p-3 mb-3 bg-light rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-id-card me-2"></i>Basic & Login Credentials</h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">First Name <span class="text-danger">*</span></label>
-                                <input type="text" name="first_name" class="form-control rounded-3" value="{{ admin.first_name|default:'' }}" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Last Name</label>
-                                <input type="text" name="last_name" class="form-control rounded-3" value="{{ admin.last_name|default:'' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Email Address</label>
-                                <input type="email" name="email" class="form-control rounded-3" value="{{ admin.email|default:'' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">New Password (Optional)</label>
-                                <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank to keep existing">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="p-3 mb-3 bg-light rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-address-book me-2"></i>Personal Identification & Phone</h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Phone Number</label>
-                                <input type="text" name="phone" class="form-control rounded-3" value="{{ admin.phone|default:'' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Date of Birth</label>
-                                <input type="date" name="date_of_birth" class="form-control rounded-3" value="{{ admin.date_of_birth|date:'Y-m-d' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">NRC Number</label>
-                                <input type="text" name="nrc_number" class="form-control rounded-3" value="{{ admin.nrc_number|default:'' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Passport / National ID</label>
-                                <input type="text" name="passport_number" class="form-control rounded-3" value="{{ admin.passport_number|default:'' }}">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
-                        <i class="fa-solid fa-save me-1"></i> Update Records
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-{% endfor %}
-
-{% for teacher in teachers %}
-
-    <!-- 🔍 1. FULL COMPREHENSIVE TEACHER VIEW PROFILE MODAL (READ-ONLY) -->
-    <div class="modal fade" id="teacherProfileModal-{{ teacher.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content border-0 rounded-4 shadow-lg bg-white overflow-hidden text-start">
-
-                <!-- Modal Header Banner -->
-                <div class="bg-dark p-4 position-relative text-center text-white" style="background: linear-gradient(135deg, #0d2c54 0%, #1e517b 100%);">
-                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
-
-                    <div class="position-relative d-inline-block mb-2">
-                        {% if teacher.profile_picture %}
-                            <img src="{{ teacher.profile_picture.url }}" class="rounded-circle border border-3 border-white shadow" style="width: 85px; height: 85px; object-fit: cover;">
-                        {% else %}
-                            <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" style="width: 85px; height: 85px;">
-                                <i class="fa-solid fa-user-tie fs-2"></i>
-                            </div>
-                        {% endif %}
-                    </div>
-                    <h5 class="fw-bold mb-0">{% if teacher.get_full_name %}{{ teacher.get_full_name }}{% else %}{{ teacher.email }}{% endif %}</h5>
-                    <p class="small text-white-50 mb-2"><i class="fa-regular fa-envelope me-1"></i>{{ teacher.email }}</p>
-                    {% if teacher.is_active %}
-                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">Active Faculty</span>
-                    {% else %}
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">Inactive Account</span>
-                    {% endif %}
-
-                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">
-                        <i class="fa-solid fa-layer-group me-1"></i>{{ teacher.get_teaching_level_display|default:'Primary Teacher' }}
-                    </span>
-                </div>
-
-                <!-- Modal Body Details -->
-                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
-                    <div class="row g-4">
-
-                        <!-- A. Teaching Allocations (Departments) -->
-                        <div class="col-md-12">
-                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
-                                <i class="fa-solid fa-chalkboard-user me-2 text-primary"></i>Teaching Allocations (Departments)
-                            </h6>
-                            {% if teacher.classassignment_set.all %}
-                                <div class="row g-2">
-                                    {% for assignment in teacher.classassignment_set.all %}
-                                        <div class="col-md-6">
-                                            <div class="p-3 rounded-3 bg-white border shadow-sm d-flex align-items-center gap-3">
-                                                <div class="p-2.5 bg-primary-subtle text-primary rounded-3">
-                                                    <i class="fa-solid fa-chalkboard fs-5"></i>
-                                                </div>
-                                                <div class="lh-sm">
-                                                    <span class="badge bg-secondary-subtle text-secondary border rounded-pill px-2 py-1 mb-1" style="font-size: 11px;">
-                                                        {{ assignment.classroom.name }}
-                                                    </span>
-                                                    <div class="fw-bold text-dark fs-6">{{ assignment.subject.name }}</div>
-                                                    <small class="text-muted" style="font-size: 0.75rem;">
-                                                        <i class="fa-regular fa-calendar me-1"></i>{{ assignment.academic_year }}
-                                                    </small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    {% endfor %}
-                                </div>
+        <!-- 🔍 ADMIN VIEW PROFILE DETAIL MODAL -->
+        <div class="modal fade" id="adminProfileModal-{{ admin.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden bg-white text-start">
+                    <div class="modal-header border-0 bg-dark p-4 text-center position-relative text-white" style="background: linear-gradient(135deg, #0d2c54 0%, #1e517b 100%);">
+                        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <div class="position-relative d-inline-block mb-2">
+                            {% if admin.profile_picture %}
+                                <img src="{{ admin.profile_picture.url }}" class="rounded-circle border border-3 border-white shadow" style="width: 85px; height: 85px; object-fit: cover;">
                             {% else %}
-                                <p class="text-muted small italic mb-0"><i class="fa-solid fa-info-circle me-1"></i>No academic assignments allocated yet.</p>
+                                <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center mx-auto shadow" style="width: 85px; height: 85px;">
+                                    <i class="fa-solid fa-user-gear fs-2"></i>
+                                </div>
                             {% endif %}
                         </div>
-
-                        <!-- B. Personal & Legal Identifications -->
-                        <div class="col-md-12">
-                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
-                                <i class="fa-solid fa-id-card me-2 text-primary"></i>Personal & Legal Identifications
-                            </h6>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <small class="text-muted d-block fw-bold">Date of Birth</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.date_of_birth|date:"d M Y"|default:"Not Specified" }}</span>
-                                </div>
-                                <div class="col-md-6">
-                                    <small class="text-muted d-block fw-bold">NRC / Passport Number</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.nrc_number|default:teacher.passport_number|default:"Not Specified" }}</span>
-                                </div>
-                                <div class="col-md-6">
-                                    <small class="text-muted d-block fw-bold">Official Joining Date</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.date_joined_organization|date:"d M Y"|default:"Not Specified" }}</span>
-                                </div>
-                                <div class="col-md-6">
-                                    <small class="text-muted d-block fw-bold">Contract / NDA Document</small>
-                                    {% if teacher.contract_document %}
-                                        <a href="{{ teacher.contract_document.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-2 py-0 px-2 fw-bold mt-1">
-                                            <i class="fa-solid fa-file-arrow-down me-1"></i>View Document
-                                        </a>
-                                    {% else %}
-                                        <span class="text-muted small italic">No Document Uploaded</span>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- C. Contact & Emergency Details -->
-                        <div class="col-md-12">
-                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
-                                <i class="fa-solid fa-phone-volume me-2 text-primary"></i>Contact & Emergency Details
-                            </h6>
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <small class="text-muted d-block fw-bold">Phone Number</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.phone|default:"Not Provided" }}</span>
-                                </div>
-                                <div class="col-md-4">
-                                    <small class="text-muted d-block fw-bold">Emergency Contact Person</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.emergency_contact_name|default:"Not Provided" }}</span>
-                                </div>
-                                <div class="col-md-4">
-                                    <small class="text-muted d-block fw-bold">Emergency Phone</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.emergency_contact_phone|default:"Not Provided" }}</span>
-                                </div>
-                                <div class="col-md-12">
-                                    <small class="text-muted d-block fw-bold">Permanent Residential Address</small>
-                                    <span class="text-dark small fw-semibold">{{ teacher.permanent_address|default:"Not Provided" }}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- D. Biography / Summary -->
-                        <div class="col-md-12">
-                            <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
-                                <i class="fa-solid fa-align-left me-2 text-primary"></i>About / Biography
-                            </h6>
-                            <p class="text-secondary small mb-0 bg-light p-3 rounded-3 border" style="white-space: pre-line;">{{ teacher.bio|default:"No biography details provided." }}</p>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="modal-footer bg-light border-0 px-4 py-3">
-                    <button type="button" class="btn btn-secondary rounded-3 px-4 fw-bold btn-sm" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ✏️ 2. EDIT TEACHER PROFILE MODAL (ဆရာ/မ အတွက် သီးသန့် + Teaching Level အပြည့်အစုံ) -->
-    <div class="modal fade" id="editTeacherModal-{{ teacher.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <form method="POST" action="{% url 'edit_teacher_dashboard' teacher.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
-                {% csrf_token %}
-                <div class="modal-header border-0 px-4 pt-4 pb-2">
-                    <div>
-                        <h5 class="modal-title fw-bold" style="color: #0d2c54;">
-                            <i class="fa-solid fa-user-pen me-2 text-primary"></i>Edit Faculty Profile
-                        </h5>
-                        <p class="text-muted small mb-0">
-                            Update account credentials, legal information, and documents for
-                            <strong>{% if teacher.get_full_name %}{{ teacher.get_full_name }}{% else %}{{ teacher.email }}{% endif %}</strong>.
-                        </p>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-
-                <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
-
-                    <!-- Section 1: Basic & Login Credentials -->
-                    <div class="p-3 mb-3 bg-light rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-id-card me-2"></i>Basic & Login Credentials</h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">First Name <span class="text-danger">*</span></label>
-                                <input type="text" name="first_name" class="form-control rounded-3" value="{{ teacher.first_name|default:'' }}" required placeholder="John">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Last Name</label>
-                                <input type="text" name="last_name" class="form-control rounded-3" value="{{ teacher.last_name|default:'' }}" placeholder="Doe">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Email Address</label>
-                                <input type="email" name="email" class="form-control rounded-3" value="{{ teacher.email|default:'' }}" placeholder="teacher@school.com">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">New Password (Optional)</label>
-                                <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank to keep existing password">
-                            </div>
-                            <!-- 🌟 TEACHING LEVEL / ROLE DROPDOWN -->
-                            <div class="col-12">
-                                <label class="form-label fw-bold text-secondary small">
-                                    <i class="fa-solid fa-layer-group me-1 text-primary"></i>Teaching Level / Role (သင်ကြားမည့် အဆင့်/ရာထူး) <span class="text-danger">*</span>
-                                </label>
-                                <select name="teaching_level" class="form-select rounded-3 py-2" required>
-                                    <option value="primary" {% if teacher.teaching_level == 'primary' %}selected{% endif %}>မူလတန်းပြ (Primary Teacher)</option>
-                                    <option value="middle" {% if teacher.teaching_level == 'middle' %}selected{% endif %}>အလယ်တန်းပြ (Middle Teacher)</option>
-                                    <option value="high" {% if teacher.teaching_level == 'high' %}selected{% endif %}>အထက်တန်းပြ (High Teacher)</option>
-                                </select>
-                            </div>
-                        </div>
+                        <h5 class="fw-bold mb-0">{% if admin.get_full_name %}{{ admin.get_full_name }}{% else %}{{ admin.email }}{% endif %}</h5>
+                        <p class="small text-white-50 mb-2"><i class="fa-regular fa-envelope me-1"></i>{{ admin.email }}</p>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-bold" style="font-size: 11px;">System Administrator</span>
                     </div>
 
-                    <!-- Section 2: Personal Identification & Phone -->
-                    <div class="p-3 mb-3 bg-light rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-address-book me-2"></i>Personal Identification & Phone</h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Phone Number</label>
-                                <input type="text" name="phone" class="form-control rounded-3" value="{{ teacher.phone|default:'' }}" placeholder="09123456789 or +959...">
+                    <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3"><i class="fa-solid fa-id-card me-2 text-primary"></i>Personal Identifications</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6"><small class="text-muted d-block fw-bold">Date of Birth</small><span class="text-dark small fw-semibold">{{ admin.date_of_birth|date:"d M Y"|default:"Not Specified" }}</span></div>
+                                    <div class="col-md-6"><small class="text-muted d-block fw-bold">NRC / Passport</small><span class="text-dark small fw-semibold">{{ admin.nrc_number|default:admin.passport_number|default:"Not Specified" }}</span></div>
+                                </div>
                             </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Date of Birth</label>
-                                <input type="date" name="date_of_birth" class="form-control rounded-3" value="{{ teacher.date_of_birth|date:'Y-m-d' }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">NRC Number (မှတ်ပုံတင်)</label>
-                                <input type="text" name="nrc_number" class="form-control rounded-3" value="{{ teacher.nrc_number|default:'' }}" placeholder="12/DAGAMA(N)123456">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Passport / National ID</label>
-                                <input type="text" name="passport_number" class="form-control rounded-3" value="{{ teacher.passport_number|default:'' }}" placeholder="Passport number">
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Section 3: Emergency Contact & Address -->
-                    <div class="p-3 mb-3 bg-light rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-shield-halved me-2"></i>Emergency Contact & Address</h6>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Emergency Contact Name</label>
-                                <input type="text" name="emergency_contact_name" class="form-control rounded-3" value="{{ teacher.emergency_contact_name|default:'' }}" placeholder="Contact person name">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Emergency Contact Phone</label>
-                                <input type="text" name="emergency_contact_phone" class="form-control rounded-3" value="{{ teacher.emergency_contact_phone|default:'' }}" placeholder="Emergency phone number">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label fw-bold text-secondary small">Permanent Legal Address</label>
-                                <textarea name="permanent_address" class="form-control rounded-3" rows="2" placeholder="Full residential address...">{{ teacher.permanent_address|default:'' }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Section 4: Profile, Documents & Settings -->
-                    <div class="p-3 mb-2 bg-light rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-folder-open me-2"></i>Profile, Documents & Settings</h6>
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <label class="form-label fw-bold text-secondary small">Biography / Summary</label>
-                                <textarea name="bio" class="form-control rounded-3" rows="2" placeholder="Enter teacher background, qualifications...">{{ teacher.bio|default:'' }}</textarea>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Profile Photo</label>
-                                <input type="file" name="profile_picture" class="form-control rounded-3" accept="image/*">
-                                {% if teacher.profile_picture %}
-                                    <div class="mt-1 small text-muted">Current: <a href="{{ teacher.profile_picture.url }}" target="_blank">View Photo</a></div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Contract / NDA Document</label>
-                                <input type="file" name="contract_document" class="form-control rounded-3">
-                                {% if teacher.contract_document %}
-                                    <div class="mt-1 small text-muted">Current: <a href="{{ teacher.contract_document.url }}" target="_blank">View File</a></div>
-                                {% endif %}
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold text-secondary small">Official Joining Date</label>
-                                <input type="date" name="date_joined_organization" class="form-control rounded-3" value="{{ teacher.date_joined_organization|date:'Y-m-d' }}">
-                            </div>
-                            <div class="col-md-6 d-flex align-items-end">
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input" type="checkbox" name="is_email_verified" id="editEmailVerified-{{ teacher.id }}" {% if teacher.is_email_verified %}checked{% endif %}>
-                                    <label class="form-check-label fw-bold text-secondary small" for="editEmailVerified-{{ teacher.id }}">
-                                        Mark Email as Pre-Verified
-                                    </label>
+                            <div class="col-md-12">
+                                <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3"><i class="fa-solid fa-phone-volume me-2 text-primary"></i>Contact Details</h6>
+                                <div class="row g-3">
+                                    <div class="col-md-6"><small class="text-muted d-block fw-bold">Phone</small><span class="text-dark small fw-semibold">{{ admin.phone|default:"Not Provided" }}</span></div>
+                                    <div class="col-md-6"><small class="text-muted d-block fw-bold">Address</small><span class="text-dark small fw-semibold">{{ admin.permanent_address|default:"Not Provided" }}</span></div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                </div>
-                <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
-                        <i class="fa-solid fa-save me-1"></i> Update Records
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- 🔑 3. RESET PASSWORD MODAL -->
-    <div class="modal fade" id="resetPasswordModal-{{ teacher.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-        <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content border rounded-4 shadow-lg bg-white">
-                <div class="modal-body text-center p-4">
-                    <div class="mb-3 text-warning d-inline-block p-3 rounded-circle" style="background-color: rgba(244, 180, 26, 0.1);">
-                        <i class="fa-solid fa-rotate-left fs-2"></i>
-                    </div>
-                    <h5 class="fw-bold mb-2" style="color: #0d2c54;">Reset Password?</h5>
-                    <p class="text-muted small mb-4">Are you sure you want to reset <strong>"{% if teacher.get_full_name %}{{ teacher.get_full_name }}{% else %}{{ teacher.email }}{% endif %}"</strong>'s password to default <strong>"Teacher@2026"</strong>?</p>
-                    <div class="d-flex justify-content-center gap-2">
-                        <button type="button" class="btn btn-sm btn-light rounded-3 px-3 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                        <a href="{% url 'reset_teacher_password' teacher.id %}" class="btn btn-sm btn-warning text-dark fw-bold rounded-3 px-3">Yes, Reset It</a>
+                    <div class="modal-footer bg-light border-0 px-4 py-2">
+                        <button type="button" class="btn btn-secondary rounded-3 px-4 fw-bold btn-sm" data-bs-dismiss="modal">Close</button>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-{% endfor %}
+        <!-- ✏️ EDIT ADMIN PROFILE MODAL (Admin အတွက် သီးသန့်) -->
+        <div class="modal fade" id="editAdminModal-{{ admin.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <form method="POST" action="{% url 'edit_admin_dashboard' admin.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white">
+                    {% csrf_token %}
+
+                    <div class="modal-header border-0 px-4 pt-4 pb-2">
+                        <div>
+                            <h5 class="modal-title fw-bold" style="color: #0d2c54;">
+                                <i class="fa-solid fa-user-pen me-2"></i>Edit Admin Profile
+                            </h5>
+                            <p class="text-muted small mb-0">
+                                Update account credentials for <strong>{% if admin.get_full_name %}{{ admin.get_full_name }}{% else %}{{ admin.email }}{% endif %}</strong>.
+                            </p>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
+                        <div class="p-3 mb-3 bg-light rounded-3 border">
+                            <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-id-card me-2"></i>Basic & Login Credentials</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">First Name <span class="text-danger">*</span></label>
+                                    <input type="text" name="first_name" class="form-control rounded-3" value="{{ admin.first_name|default:'' }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Last Name</label>
+                                    <input type="text" name="last_name" class="form-control rounded-3" value="{{ admin.last_name|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Email Address</label>
+                                    <input type="email" name="email" class="form-control rounded-3" value="{{ admin.email|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">New Password (Optional)</label>
+                                    <input type="password" name="password" class="form-control rounded-3" placeholder="Leave blank to keep existing">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 mb-3 bg-light rounded-3 border">
+                            <h6 class="fw-bold mb-3 text-primary"><i class="fa-solid fa-address-book me-2"></i>Personal Identification & Phone</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Phone Number</label>
+                                    <input type="text" name="phone" class="form-control rounded-3" value="{{ admin.phone|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Date of Birth</label>
+                                    <input type="date" name="date_of_birth" class="form-control rounded-3" value="{{ admin.date_of_birth|date:'Y-m-d' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">NRC Number</label>
+                                    <input type="text" name="nrc_number" class="form-control rounded-3" value="{{ admin.nrc_number|default:'' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary small">Passport / National ID</label>
+                                    <input type="text" name="passport_number" class="form-control rounded-3" value="{{ admin.passport_number|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-0 px-4 pb-4">
+                        <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                            <i class="fa-solid fa-save me-1"></i> Update Records
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% endfor %}
 
 {% endblock %}
