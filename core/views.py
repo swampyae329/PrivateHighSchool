@@ -25,7 +25,7 @@ def home(request):
     school_info = PrivateHighSchool.objects.first()
 
     upcoming_events = SchoolEvent.objects.filter(status='approved').order_by('event_date')[:3]
-    return render(request, 'core/home.html', {'events': upcoming_events, 'school_info': school_info})
+    return render(request, 'core/home.html', {'news': upcoming_events, 'school_info': school_info})
 
 
 def about_view(request):
@@ -51,13 +51,54 @@ def teacher_list(request):
 def event_list(request):
     school_info = PrivateHighSchool.objects.first()
     active_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')
-    return render(request, 'core/event.html', {'school_info': school_info,'events': active_events })
+    return render(request, 'core/event.html', {'school_info': school_info,'news': active_events })
 
+def news_details(request, pk):
+    school_info = PrivateHighSchool.objects.first()
+    news = get_object_or_404(SchoolEvent, pk=pk)
+    images = news.images.all()
+
+    return render(request, 'core/news_details.html', {'news': news, 'images': images, 'school_info': school_info})
 
 def contact_view(request):
+    school_info = PrivateHighSchool.objects.first()
     if request.method == 'POST':
         form = ContactForm(request.POST, request.FILES)
         if form.is_valid():
+            email = form.cleaned_data['email']
+
+            # --- FILE VALIDATION (Size & Type) ---
+            if 'attachment' in request.FILES:
+                attachment = request.FILES['attachment']
+
+                # 1. File Size Check (Max 5MB)
+                max_file_size = 2 * 1024 * 1024  # 2 MB in bytes
+                if attachment.size > max_file_size:
+                    messages.error(request, 'File size exceeds the 2MB limit. Please upload a smaller file.')
+                    return render(request, 'contact/contact_us.html', {'form': form, 'school_info': school_info})
+
+                # 2. File Extension Check (PDF and Word only)
+                allowed_extensions = ['.pdf', '.doc', '.docx']
+                ext = os.path.splitext(attachment.name)[1].lower()
+                if ext not in allowed_extensions:
+                    messages.error(request,
+                                   'Invalid file type. Only PDF and Word documents (.pdf, .doc, .docx) are allowed.')
+                    return render(request, 'contact/contact_us.html', {'form': form, 'school_info': school_info})
+            # -------------------------------------
+
+            # --- RATE LIMIT CHECK (Max 5 per day) ---
+            one_day_ago = timezone.now() - timedelta(days=1)
+            recent_messages_count = ContactMessage.objects.filter(
+                email=email,
+                submitted_at__gte=one_day_ago
+            ).count()
+
+            if recent_messages_count >= 3:
+                messages.error(request,
+                               'You have reached the maximum limit of 3 contact messages per day. Please try again tomorrow.')
+                return render(request, 'contact/contact_us.html', {'form': form, 'school_info': school_info})
+            # ----------------------------------------
+
             # 1. Handle file temporary storage if uploaded
             file_path = None
             if 'attachment' in request.FILES:
@@ -69,7 +110,7 @@ def contact_view(request):
             # 2. Store form data temporarily in session (No DB save yet)
             request.session['pending_contact_data'] = {
                 'name': form.cleaned_data['name'],
-                'email': form.cleaned_data['email'],
+                'email': email,
                 'subject': form.cleaned_data['subject'],
                 'message': form.cleaned_data['message'],
                 'attachment': file_path,
@@ -78,14 +119,14 @@ def contact_view(request):
             # 3. Generate OTP and store time for cooldown tracking
             otp = random.randint(100000, 999999)
             request.session['contact_otp'] = otp
-            request.session['otp_sent_time'] = time.time()  # current timestamp
+            request.session['otp_sent_time'] = time.time()
 
             # 4. Send OTP email
             send_mail(
                 subject='Verify Your Contact Message',
                 message=f"Hello {form.cleaned_data['name']},\n\nYour OTP code to verify your contact submission is: {otp}\n\nIf you did not request this, please ignore this email.",
                 from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[form.cleaned_data['email']],
+                recipient_list=[email],
             )
 
             messages.info(request, 'An OTP has been sent to your email address.')
@@ -93,11 +134,12 @@ def contact_view(request):
     else:
         form = ContactForm()
 
-    return render(request, 'contact/contact_us.html', {'form': form})
+    return render(request, 'contact/contact_us.html', {'form': form, 'school_info': school_info})
 
 
 def verify_otp_view(request):
     pending_data = request.session.get('pending_contact_data')
+    school_info = PrivateHighSchool.objects.first()
     if not pending_data:
         messages.warning(request, 'No active verification session found. Please fill out the form again.')
         return redirect('contact_us')
@@ -139,7 +181,7 @@ def verify_otp_view(request):
     else:
         form = OTPForm()
 
-    return render(request, 'contact/verify_otp.html', {'form': form})
+    return render(request, 'contact/verify_otp.html', {'form': form, 'school_info': school_info})
 
 
 def resend_otp_view(request):

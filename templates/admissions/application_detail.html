@@ -4,6 +4,8 @@
 {% block title %}Official Admission Application Summary{% endblock %}
 
 {% block content %}
+
+
 <div class="container my-5 animate-fade-in">
     <!-- Top Action Bar -->
     <div class="d-flex justify-content-between align-items-center mb-4 no-print">
@@ -13,6 +15,15 @@
         <button id="downloadPdfBtn" class="btn btn-primary rounded-pill px-4 shadow">
             <i class="fa-solid fa-file-pdf me-2"></i> Download Official Application (PDF)
         </button>
+    </div>
+    <!-- 🟢 Navy Blue Text Notice -->
+    <div class="container mb-5 no-print">
+        <div class="p-3 rounded-3 text-center border border-2" style="border-color: #001f3f !important; background-color: #f8f9fa;">
+            <p class="mb-0 fw-bold" style="color: #001f3f; font-size: 0.95rem; line-height: 1.6;">
+                <i class="fa-solid fa-circle-info me-2" style="color: #001f3f;"></i>
+                အသိပေးချက် : ကျောင်းဘက်မှ Confirmation Email လက်ခံရရှိပြီးမှသာလျှင် ကျောင်းသို့ အုပ်ထိန်းသူကိုယ်တိုင်လာရောက်၍ ကျောင်းအပ်ခြင်းဆောင်ရွက်ပါရန် အသိပေးအပ်ပါသည်။
+            </p>
+        </div>
     </div>
 
     <!-- Legal Application Document (PDF Export Content) -->
@@ -194,15 +205,6 @@
     </div>
 </div>
 
-<!-- 🟢 Navy Blue Text Notice -->
-<div class="container mb-5 no-print">
-    <div class="p-3 rounded-3 text-center border border-2" style="border-color: #001f3f !important; background-color: #f8f9fa;">
-        <p class="mb-0 fw-bold" style="color: #001f3f; font-size: 0.95rem; line-height: 1.6;">
-            <i class="fa-solid fa-circle-info me-2" style="color: #001f3f;"></i>
-            အသိပေးချက် : ကျောင်းဘက်မှ Confirmation Email လက်ခံရရှိပြီးမှသာလျှင် ကျောင်းသို့ အုပ်ထိန်းသူကိုယ်တိုင်လာရောက်၍ ကျောင်းအပ်ခြင်းဆောင်ရွက်ပါရန် အသိပေးအပ်ပါသည်။
-        </p>
-    </div>
-</div>
 
 <!-- html2pdf Library Script -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>

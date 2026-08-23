@@ -31,9 +31,7 @@
                         {% if album.cover_image %}
                             <img src="{{ album.cover_image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ album.title }}">
                         {% endif %}
-                        <span class="position-absolute top-0 start-0 m-3 badge bg-white text-dark shadow-sm rounded-pill px-3 py-2 fw-semibold">
-                            {{ album.get_category_display }}
-                        </span>
+
                     </div>
                     <div class="card-body p-4">
                         <h5 class="fw-bold text-dark mb-2">{{ album.title }}</h5>

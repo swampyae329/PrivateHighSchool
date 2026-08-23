@@ -3,221 +3,362 @@
 
 {% block contents %}
 
+<div class="mb-4 p-4 p-md-5 bg-white rounded-3 border shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold mb-1" style="color: #0d2c54;">
+                <i class="fa-solid fa-calendar-check me-2 text-primary"></i>School News & Event Management
+            </h5>
+            <p class="text-muted small mb-0">Review teacher submissions and manage live published news with edit and delete controls.</p>
+        </div>
+    </div>
 
-    <div class="mb-4 p-4 p-md-5 bg-white rounded-3 border shadow-sm">
-        <h5 class="fw-bold mb-1" style="color: #0d2c54;">
-            <i class="fa-solid fa-calendar-check me-2 text-primary"></i>School Events Management
-        </h5>
-        <p class="text-muted small mb-4">Review teacher submissions and manage live published school events with edit and delete controls.</p>
+    <!-- 🌟 1. Pending Review Requests 🌟 -->
+    <h6 class="fw-bold text-warning mb-3">
+        <i class="fa-solid fa-hourglass-half me-2"></i>Pending Review Requests
+    </h6>
 
-        <h6 class="fw-bold text-warning mb-3">
-            <i class="fa-solid fa-hourglass-half me-2"></i>Pending Review Requests
-        </h6>
-
-        {% if pending_events %}
-            <div class="table-responsive mb-4">
-                <table class="table table-hover align-middle border rounded-3 overflow-hidden">
-                    <thead class="table-light">
+    {% if pending_events %}
+        <div class="table-responsive mb-4">
+            <table class="table table-hover align-middle border rounded-3 overflow-hidden">
+                <thead class="table-light">
+                    <tr>
+                        <th>Teacher / Author</th>
+                        <th>Title & Scheduled Date</th>
+                        <th>Description</th>
+                        <th>Banner</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in pending_events %}
                         <tr>
-                            <th>Teacher / Author</th>
-                            <th>Title & Scheduled Date</th>
-                            <th>Description</th>
-                            <th>Image</th>
-                            <th class="text-end">Actions</th>
+                            <td><strong>{{ event.author.get_full_name|default:event.author.username }}</strong></td>
+                            <td>
+                                <div class="fw-bold" style="color: #0d2c54;">{{ event.title }}</div>
+                                <small class="text-muted">{{ event.event_date|date:"d M Y" }}</small>
+                            </td>
+                            <td><small class="text-secondary">{{ event.description|truncatewords:10 }}</small></td>
+                            <td>
+                                {% if event.image %}
+                                    <img src="{{ event.image.url }}" class="rounded shadow-sm" style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <span class="text-muted small">No Image</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'approve_event' event.id %}" class="btn btn-sm btn-success fw-bold rounded-2">Approve</a>
+                                <a href="{% url 'reject_event_dashboard' event.id %}" class="btn btn-sm btn-outline-danger fw-bold rounded-2">Reject</a>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {% for event in pending_events %}
-                            <tr>
-                                <td><strong>{{ event.author.get_full_name|default:event.author.username }}</strong></td>
-                                <td>
-                                    <div class="fw-bold" style="color: #0d2c54;">{{ event.title }}</div>
-                                    <small class="text-muted">{{ event.event_date|date:"d M Y" }}</small>
-                                </td>
-                                <td><small class="text-secondary">{{ event.description|truncatewords:10 }}</small></td>
-                                <td>
-                                    {% if event.image %}
-                                        <img src="{{ event.image.url }}" class="rounded shadow-sm" style="width: 40px; height: 40px; object-fit: cover;">
-                                    {% else %}
-                                        <span class="text-muted small">No Image</span>
-                                    {% endif %}
-                                </td>
-                                <td class="text-end">
-                                    <a href="{% url 'approve_event' event.id %}" class="btn btn-sm btn-success fw-bold rounded-2">Approve</a>
-                                    <a href="{% url 'reject_event_dashboard' event.id %}" class="btn btn-sm btn-outline-danger fw-bold rounded-2">Reject</a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="alert alert-light border border-success-subtle text-success d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 mb-4 small fw-bold">
-                <i class="fa-solid fa-circle-check text-success"></i> No pending event requests.
-            </div>
-        {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border border-success-subtle text-success d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 mb-4 small fw-bold">
+            <i class="fa-solid fa-circle-check text-success"></i> No pending news requests.
+        </div>
+    {% endif %}
 
-        <hr class="my-4 text-muted opacity-25">
+    <hr class="my-4 text-muted opacity-25">
 
-        <h6 class="fw-bold text-success mb-3">
-            <i class="fa-solid fa-circle-check me-2"></i>Published Live Events
-        </h6>
-      {% if published_events %}
-            <div class="table-responsive mb-4">
-                <table class="table table-hover align-middle border rounded-3 overflow-hidden">
-                    <thead class="table-light">
+    <!-- 🌟 2. Published News Section 🌟 -->
+    <h6 class="fw-bold text-success mb-3">
+        <i class="fa-solid fa-circle-check me-2"></i>Published News
+    </h6>
+
+    {% if published_events %}
+        <div class="table-responsive mb-4">
+            <table class="table table-hover align-middle border rounded-3 overflow-hidden">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">Banner</th>
+                        <th>Title & Scheduled Date</th>
+                        <th>Description</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in published_events %}
                         <tr>
-                            <th style="width: 80px;">Banner</th>
-                            <th>Title & Scheduled Date</th>
-                            <th>Description</th>
-                            <th class="text-end">Actions</th>
+                            <td>
+                                {% if event.image %}
+                                    <img src="{{ event.image.url }}" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                        <i class="fa-solid fa-image"></i>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-bold" style="color: #0d2c54;">{{ event.title }}</div>
+                                <small class="text-muted"><i class="fa-solid fa-calendar-day me-1"></i>{{ event.event_date|date:"d M Y" }}</small>
+                            </td>
+                            <td><small class="text-secondary">{{ event.description|truncatewords:10 }}</small></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary fw-bold me-1 rounded-2" data-bs-toggle="modal" data-bs-target="#editEventModal-{{ event.id }}">
+                                    <i class="fa-solid fa-pen-to-square me-1"></i>Edit
+                                </button>
+
+                                <a href="{% url 'delete_event_dashboard' event.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Are you sure you want to delete this event?');">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </a>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <!-- 🌟 (၁) Table အထဲတွင် <tr> များကိုသာ Loop ပတ်ထားပါသည် 🌟 -->
-                        {% for event in published_events %}
-                            <tr>
-                                <td>
-                                    {% if event.image %}
-                                        <img src="{{ event.image.url }}" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
-                                    {% else %}
-                                        <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                            <i class="fa-solid fa-image"></i>
-                                        </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border text-muted d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small mb-4">
+            <i class="fa-solid fa-info-circle"></i> No published News yet.
+        </div>
+    {% endif %}
+
+    <!-- 🌟 3. Rejected News Section 🌟 -->
+    <h6 class="fw-bold text-danger mb-3 mt-4">
+        <i class="fa-solid fa-circle-xmark me-2"></i>Rejected News
+    </h6>
+
+    {% if reject_events %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle border rounded-3 overflow-hidden">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 80px;">Banner</th>
+                        <th>Title & Scheduled Date</th>
+                        <th>Description</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in reject_events %}
+                        <tr>
+                            <td>
+                                {% if event.image %}
+                                    <img src="{{ event.image.url }}" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                        <i class="fa-solid fa-image"></i>
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="fw-bold" style="color: #0d2c54;">{{ event.title }}</div>
+                                <small class="text-muted"><i class="fa-solid fa-calendar-day me-1"></i>{{ event.event_date|date:"d M Y" }}</small>
+                            </td>
+                            <td><small class="text-secondary">{{ event.description|truncatewords:10 }}</small></td>
+                            <td class="text-end">
+                                <a href="{% url 'delete_event_dashboard' event.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Are you sure you want to delete this event?');">
+                                    <i class="fa-solid fa-trash-can"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-light border text-muted d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small">
+            <i class="fa-solid fa-info-circle"></i> No rejected News yet.
+        </div>
+    {% endif %}
+</div>
+
+<!-- ========================================================================= -->
+<!-- 🌟 ALL MODALS OUTSIDE MAIN CONTAINERS TO PREVENT Z-INDEX / BACKDROP ISSUES 🌟 -->
+<!-- ========================================================================= -->
+
+{% for event in published_events %}
+    <!-- 🟢 MODAL: EDIT EVENT 🟢 -->
+    <div class="modal fade" id="editEventModal-{{ event.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1055;">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <form method="POST" action="{% url 'edit_event_dashboard' event.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white text-start">
+                {% csrf_token %}
+
+                <div class="modal-header border-0 px-4 pt-4 pb-2" style="background-color: #0d2c54; border-radius: 16px 16px 0 0;">
+                    <h5 class="modal-title fw-bold text-white">
+                        <i class="fa-solid fa-pen-to-square me-2 text-warning"></i>Edit News
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body px-4 py-3" style="max-height: 75vh; overflow-y: auto;">
+                    <div class="p-3 mb-3 bg-light rounded-3 border">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary small">News Title <span class="text-danger">*</span></label>
+                                <input type="text" name="title" class="form-control rounded-3" value="{{ event.title }}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary small">Published Date <span class="text-danger">*</span></label>
+                                <input type="date" name="event_date" class="form-control rounded-3 bg-light" value="{{ event.event_date|date:'Y-m-d' }}" readonly>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-secondary small">Cover Banner Image</label>
+                                <input type="file" name="image" class="form-control rounded-3" accept="image/*">
+                                {% if event.image %}
+                                    <small class="text-muted mt-2 d-block">
+                                        Current Photo: <a href="{{ event.image.url }}" target="_blank" class="text-primary text-decoration-none fw-bold">View Photo</a>
+                                    </small>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold text-secondary small">News Details / Description <span class="text-danger">*</span></label>
+                                <textarea name="description" class="form-control rounded-3" rows="3" required>{{ event.description }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Photos Strip -->
+                    <div class="p-3 bg-light rounded-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="fw-bold text-muted">
+                                <i class="fa-solid fa-photo-film me-1"></i>News Photos ({{ event.images.count }})
+                            </small>
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none fw-bold p-0"
+                                    data-bs-toggle="modal" data-bs-target="#uploadPhotosModal{{ event.id }}">
+                                + Upload Photos
+                            </button>
+                        </div>
+
+                        <!-- Thumbnail Horizontal Scroll -->
+                        <div class="d-flex gap-3 overflow-x-auto px-2 py-2" style="max-height: 125px; scrollbar-width: thin;">
+                            {% for photo in event.images.all %}
+                               <div class="position-relative flex-shrink-0 my-1">
+                                    {% if photo.news_image %}
+                                        <img src="{{ photo.news_image.url }}" class="rounded-3 border shadow-sm" style="width: 85px; height: 85px; object-fit: cover;">
                                     {% endif %}
-                                </td>
-                                <td>
-                                    <div class="fw-bold" style="color: #0d2c54;">{{ event.title }}</div>
-                                    <small class="text-muted"><i class="fa-solid fa-calendar-day me-1"></i>{{ event.event_date|date:"d M Y" }}</small>
-                                </td>
-                                <td><small class="text-secondary">{{ event.description|truncatewords:10 }}</small></td>
-                                <td class="text-end">
-                                    <button class="btn btn-sm btn-outline-primary fw-bold me-1 rounded-2" data-bs-toggle="modal" data-bs-target="#editEventModal-{{ event.id }}">
-                                        <i class="fa-solid fa-pen-to-square me-1"></i>Edit
+
+                                    <!-- Edit Photo Button (Top-Left) -->
+                                    <button type="button" class="position-absolute top-0 start-0 bg-primary text-white rounded-circle border-0 d-flex align-items-center justify-content-center shadow-sm"
+                                            style="width: 22px; height: 22px; font-size: 10px; transform: translate(-30%, -30%);"
+                                            data-bs-toggle="modal" data-bs-target="#editPhotoModal{{ photo.id }}"
+                                            title="Edit Photo">
+                                        <i class="fa-solid fa-pen"></i>
                                     </button>
 
-                                    <a href="{% url 'delete_event_dashboard' event.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Are you sure you want to delete this event?');">
-                                        <i class="fa-solid fa-trash-can"></i> Delete
-                                    </a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- 🌟 (၂) Edit Modals များကို Table ၏ အပြင်ဘက်သို့ သီးသန့်ထုတ်၍ Loop ပတ်လိုက်ပါပြီ 🌟 -->
-            {% for event in published_events %}
-                <div class="modal fade" id="editEventModal-{{ event.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
-                        <form method="POST" action="{% url 'edit_event_dashboard' event.id %}" enctype="multipart/form-data" class="modal-content border-0 rounded-4 shadow-lg bg-white text-start">
-                            {% csrf_token %}
-
-                            <div class="modal-header border-0 px-4 pt-4 pb-2" style="background-color: #0d2c54; border-radius: 16px 16px 0 0;">
-                                <h5 class="modal-title fw-bold text-white">
-                                    <i class="fa-solid fa-pen-to-square me-2 text-warning"></i>Edit School Event
-                                </h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-
-                            <div class="modal-body px-4 py-3" style="max-height: 75vh; overflow-y: auto;">
-                                <div class="p-3 mb-3 bg-light rounded-3 border">
-                                    <div class="row g-3">
-                                        <div class="col-md-6">
-                                            <label class="form-label fw-bold text-secondary small">Event Title <span class="text-danger">*</span></label>
-                                            <input type="text" name="title" class="form-control rounded-3" value="{{ event.title }}" required>
-                                        </div>
-
-                                        <div class="col-md-6">
-                                            <label class="form-label fw-bold text-secondary small">Scheduled Date <span class="text-danger">*</span></label>
-                                            <input type="date" name="event_date" class="form-control rounded-3" value="{{ event.event_date|date:'Y-m-d' }}" required>
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <label class="form-label fw-bold text-secondary small">Cover Banner Image</label>
-                                            <input type="file" name="image" class="form-control rounded-3" accept="image/*">
-                                            {% if event.image %}
-                                                <small class="text-muted mt-2 d-block">
-                                                    Current Photo: <a href="{{ event.image.url }}" target="_blank" class="text-primary text-decoration-none fw-bold">View Photo</a>
-                                                </small>
-                                            {% endif %}
-                                        </div>
-
-                                        <div class="col-md-12">
-                                            <label class="form-label fw-bold text-secondary small">Event Details / Description <span class="text-danger">*</span></label>
-                                            <textarea name="description" class="form-control rounded-3" rows="3" required>{{ event.description }}</textarea>
-                                        </div>
-                                    </div>
+                                    <!-- Delete Photo Button (Top-Right) -->
+                                    <button type="button"
+                                            class="position-absolute top-0 end-0 bg-danger text-white rounded-circle border-0 d-flex align-items-center justify-content-center shadow-sm"
+                                            data-bs-toggle="modal" data-bs-target="#deletePhotoModal{{ photo.id }}"
+                                            style="width: 22px; height: 22px; font-size: 11px; transform: translate(30%, -30%);"
+                                            title="Delete Photo">
+                                            &times;
+                                    </button>
                                 </div>
-                            </div>
+                            {% empty %}
+                                <span class="text-muted small fst-italic py-2">No photos in this gallery yet.</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
 
-                            <div class="modal-footer border-0 px-4 pb-4">
-                                <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
-                                    <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
-                                </button>
-                            </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-3 px-4 fw-bold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn text-white rounded-3 px-4 fw-bold" style="background-color: #0d2c54;">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🟡 MODAL: UPLOAD NEW GALLERY PHOTOS 🟡 -->
+    <div class="modal fade" id="uploadPhotosModal{{ event.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="POST" action="{% url 'add_news_images' event.id %}" enctype="multipart/form-data" class="modal-content rounded-4 border-0 shadow-lg">
+                {% csrf_token %}
+                <div class="modal-header border-0 px-4 pt-4">
+                    <h5 class="modal-title fw-bold" style="color: #0d2c54;">
+                        <i class="fa-solid fa-file-circle-plus me-2 text-primary"></i>Upload News Photos
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body px-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Select Image <span class="text-danger">*</span></label>
+                        <input type="file" name="news_image" class="form-control rounded-3" accept="image/*" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Caption (Optional)</label>
+                        <textarea name="caption" class="form-control rounded-3" rows="2" placeholder="Photo caption..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4">Upload Photo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% for photo in event.images.all %}
+    <!-- 🔴 MODAL: DELETE CONFIRMATION 🔴 -->
+        <div class="modal fade" id="deletePhotoModal{{ photo.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+            <div class="modal-dialog modal-dialog-centered modal-sm">
+                <div class="modal-content border-0 rounded-4 shadow-lg text-center p-3">
+                    <div class="modal-body">
+                        <i class="fa-solid fa-circle-exclamation text-danger fa-3x mb-3"></i>
+                        <h6 class="fw-bold text-dark">Delete Photo?</h6>
+                        <p class="text-muted small mb-0">Are you sure you want to remove this photo from the gallery?</p>
+
+                        {% if photo.news_image %}
+                            <img src="{{ photo.news_image.url }}" class="rounded-3 border my-3" style="width: 80px; height: 80px; object-fit: cover;">
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-sm btn-light rounded-3 px-3 fw-bold" data-bs-dismiss="modal">Cancel</button>
+
+                        <form method="POST" action="{% url 'delete_news_image_dashboard' photo.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger rounded-3 px-3 fw-bold">Delete</button>
                         </form>
                     </div>
                 </div>
-            {% endfor %}
-
-        {% else %}
-            <div class="alert alert-light border text-muted d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small mb-4">
-                <i class="fa-solid fa-info-circle"></i> No published live events yet.
             </div>
-        {% endif %}
-
-
-        <!-- 🌟 Rejected Events Section 🌟 -->
-        <h6 class="fw-bold text-danger mb-3 mt-4">
-            <i class="fa-solid fa-circle-xmark me-2"></i>Rejected Events
-        </h6>
-
-        {% if reject_events %}
-            <div class="table-responsive">
-                <table class="table table-hover align-middle border rounded-3 overflow-hidden">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 80px;">Banner</th>
-                            <th>Title & Scheduled Date</th>
-                            <th>Description</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for event in reject_events %}
-                            <tr>
-                                <td>
-                                    {% if event.image %}
-                                        <img src="{{ event.image.url }}" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
-                                    {% else %}
-                                        <div class="bg-secondary text-white rounded d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
-                                            <i class="fa-solid fa-image"></i>
-                                        </div>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <div class="fw-bold" style="color: #0d2c54;">{{ event.title }}</div>
-                                    <small class="text-muted"><i class="fa-solid fa-calendar-day me-1"></i>{{ event.event_date|date:"d M Y" }}</small>
-                                </td>
-                                <td><small class="text-secondary">{{ event.description|truncatewords:10 }}</small></td>
-                                <td class="text-end">
-                                    <a href="{% url 'delete_event_dashboard' event.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Are you sure you want to delete this event?');">
-                                        <i class="fa-solid fa-trash-can"></i> Delete
-                                    </a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        </div>
+    {% endfor %}
+    <!-- 🔵 MODALS: EDIT INDIVIDUAL GALLERY PHOTOS 🔵 -->
+    {% for photo in event.images.all %}
+        <div class="modal fade" id="editPhotoModal{{ photo.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+            <div class="modal-dialog modal-dialog-centered">
+                <form method="POST" action="{% url 'edit_news_image_dashboard' photo.id %}" enctype="multipart/form-data" class="modal-content rounded-4 border-0 shadow-lg">
+                    {% csrf_token %}
+                    <div class="modal-header border-0 px-4 pt-4">
+                        <h5 class="modal-title fw-bold" style="color: #0d2c54;">Edit Photo</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body px-4">
+                        <div class="mb-3 text-center">
+                            <label class="form-label fw-bold small d-block text-start">Current Image</label>
+                            {% if photo.news_image %}
+                                <div class="bg-light rounded-3 p-2 border d-flex justify-content-center align-items-center" style="max-height: 250px; overflow: hidden;">
+                                    <img src="{{ photo.news_image.url }}" class="img-fluid rounded-2 shadow-sm" style="max-height: 230px; width: auto; object-fit: contain;">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Replace Image (Optional)</label>
+                            <input type="file" name="news_image" class="form-control rounded-3" accept="image/*">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Caption</label>
+                            <textarea name="caption" class="form-control rounded-3" rows="2" placeholder="Photo caption...">{{ photo.caption|default:'' }}</textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 px-4 pb-4">
+                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">Save Changes</button>
+                    </div>
+                </form>
             </div>
-        {% else %}
-            <div class="alert alert-light border text-muted d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 small">
-                <i class="fa-solid fa-info-circle"></i> No rejected events yet.
-            </div>
-        {% endif %}
-    </div>
-
+        </div>
+    {% endfor %}
+{% endfor %}
 
 {% endblock %}

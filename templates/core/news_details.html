@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<!-- သီးသန့် CSS ဖိုင်ကို ချိတ်ဆက်ခြင်း -->
+<link rel="stylesheet" href="{% static 'css/student_life.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Back Button -->
+    <div class="container pt-2 mb-0">
+        <div class="mb-3">
+            <a href="{% url 'event_list' %}" class="btn btn-light border shadow-sm rounded-3 fw-semibold text-secondary d-inline-flex align-items-center gap-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to News</span>
+            </a>
+        </div>
+    </div>
+    <div class="container py-5" style="font-family: 'Poppins', sans-serif;">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold" style="color: #0d2c54;">News & Upcoming School Events</h2>
+        </div>
+           <div class="container pt-2 mb-0">
+                <div class=" mb-4 p-4 p-md-5 rounded-4 text-">
+                    <div class="row align-items-center g-4">
+                        <!-- Title & Description -->
+                        <div class="col-12">
+                            <h1 class="display-6 fw-bold mb-2">{{ news.title }}</h1>
+                            <br>
+                            {% if news.description %}
+                            <p class="text-black opacity-75 mb-0 fs-6" style="line-height: 1.6;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ news.description }}</p>
+                            <br>
+                            <p class="text-black opacity-75 mb-0 fs-6" style="line-height: 1.6;">&nbsp;&nbsp;Published Date : {{ news.event_date }}</p>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+           </div>
+    </div>
+
+
+
+    <!-- Pure Photo Gallery Wall (No Cards, No Box, No Captions) -->
+    <div class="student-gallery-container">
+        <div class="masonry-wall">
+            {% if images %}
+                {% for img in images %}
+                <div class="masonry-item" data-bs-toggle="modal" data-bs-target="#lightboxModal{{ img.id }}">
+                    <img src="{{ img.news_image.url }}" alt="Student Life Moment" loading="lazy">
+                </div>
+
+                <!-- Fullscreen Minimalist Lightbox Modal -->
+                <div class="modal fade lightbox-modal" id="lightboxModal{{ img.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-body p-0 text-center position-relative">
+                                <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <img src="{{ img.news_image.url }}" class="img-fluid rounded-4 shadow-lg" style="max-height: 90vh; object-fit: contain;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 w-100" style="column-span: all;">
+                    <p class="text-muted">No photos available in this News yet.</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                    {% if news.image %}
+                        <div class="masonry-item" data-bs-toggle="modal" data-bs-target="#lightboxModals{{ news.id }}">
+                            <img src="{{ news.image.url }}" alt="Student Life Moment" loading="lazy">
+                        </div>
+                        <div class="modal fade lightbox-modal" id="lightboxModals{{ news.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-xl">
+                                <div class="modal-content">
+                                    <div class="modal-body p-0 text-center position-relative">
+                                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        <img src="{{ news.image.url }}" class="img-fluid rounded-4 shadow-lg" style="max-height: 90vh; object-fit: contain;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}

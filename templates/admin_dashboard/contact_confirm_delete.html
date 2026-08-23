@@ -1,0 +1,26 @@
+{% extends "admin_dashboard/dashboard.html" %}
+{% load static %}
+
+{% block contents %}
+
+<div class="mb-4 p-4 p-md-5 bg-white rounded-3 border shadow-sm mx-auto" style="max-width: 600px;">
+
+    <div class="text-center py-4">
+        <div class="mb-3 text-danger">
+            <i class="fa-solid fa-triangle-exclamation fa-3x"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">Confirm Message Deletion</h4>
+        <p class="text-muted small mb-4">
+            Are you sure you want to delete the message regarding <strong>&ldquo;{{ message.subject }}&rdquo;</strong> from <strong>{{ message.name }}</strong>? This action will also delete any associated attachment files from storage and cannot be undone.
+        </p>
+
+        <form method="POST" class="d-flex justify-content-center gap-2">
+            {% csrf_token %}
+            <a href="{% url 'admin_contact_list' %}" class="btn btn-light rounded-3 px-4 border">Cancel</a>
+            <button type="submit" class="btn btn-danger rounded-3 px-4">Yes, Delete</button>
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

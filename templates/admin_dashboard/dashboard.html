@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'admin_base.html' %}
 {% load static %}
 {% block title %}School Administration Panel{% endblock %}
 {% block content %}
@@ -21,7 +21,7 @@
                 <i class="fa-solid fa-book-bookmark me-2"></i>Assign Course
             </button>
             <button class="btn btn-success text-white fw-bold px-3 py-2 rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
-                <i class="fa-solid fa-bullhorn me-2"></i>Publish Event
+                <i class="fa-solid fa-bullhorn me-2"></i>Publish News
             </button>
 
             <!-- Secure Logout Form -->
@@ -73,7 +73,7 @@
         </li>
         <li class="nav-item">
             <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_admissions' %}active{% endif %}" href="{% url 'admin_dashboard_admissions' %}">
-                <i class="fa-solid fa-file-signature me-2"></i>Admissions
+                <i class="fa-solid fa-user-plus me-2"></i>Admissions
             </a>
         </li>
         <li class="nav-item">
@@ -83,27 +83,30 @@
         </li>
         <li class="nav-item">
             <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_course_allocation' %}active{% endif %}" href="{% url 'admin_dashboard_course_allocation' %}">
-                <i class="fa-solid fa-scroll me-2"></i>Course Allocations
+                <i class="fa-solid fa-book-open me-2"></i>Course Allocations
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_school_events' %}active{% endif %}" href="{% url 'admin_dashboard_school_events' %}">
-                <i class="fa-solid fa-calendar-days me-2"></i>School Events
+                <i class="fa-solid fa-newspaper me-2"></i>News
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_edit_about' %}active{% endif %}" href="{% url 'admin_dashboard_edit_about' %}">
-                <i class="fa-solid fa-address-card me-2"></i>Edit About Page
+                <i class="fa-solid fa-circle-info me-2"></i>Edit About Page
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_dashboard_gallery' %}active{% endif %}" href="{% url 'admin_dashboard_gallery' %}">
-                <i class="fa-solid fa-address-card me-2"></i>Edit Gallery
+                <i class="fa-solid fa-images me-2"></i>Edit Gallery
             </a>
         </li>
-
+        <li class="nav-item">
+            <a class="nav-link fw-bold py-2.5 {% if request.resolver_match.url_name == 'admin_contact_list' or request.resolver_match.url_name == 'admin_contact_detail' or request.resolver_match.url_name == 'admin_contact_delete' %}active{% endif %}" href="{% url 'admin_contact_list' %}">
+                <i class="fa-solid fa-envelope me-2"></i>Contact Us
+            </a>
+        </li>
     </ul>
-
     <!-- Child View Contents -->
     {% block contents %}
     {% endblock %}
@@ -408,7 +411,7 @@
 
             <div class="modal-header border-0 px-4 pt-4 pb-2" style="background-color: #0d2c54; border-radius: 16px 16px 0 0;">
                 <h5 class="modal-title fw-bold text-white">
-                    <i class="fa-solid fa-bullhorn me-2 text-warning"></i>Publish New School Event / Announcement
+                    <i class="fa-solid fa-bullhorn me-2 text-warning"></i>Publish News / Announcement
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -417,22 +420,22 @@
                 <div class="p-3 mb-3 bg-light rounded-3 border">
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label fw-bold text-secondary small">Event Title <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold text-secondary small">News Title <span class="text-danger">*</span></label>
                             <input type="text" name="title" class="form-control rounded-3" required placeholder="e.g., Annual Sports Day 2026">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-bold text-secondary small">Event Date <span class="text-danger">*</span></label>
-                            <input type="date" name="event_date" class="form-control rounded-3" required>
+                            <label class="form-label fw-bold text-secondary small">Published Date <span class="text-danger">*</span></label>
+                            <input type="date" name="event_date" class="form-control rounded-3 bg-light" value="{% now 'Y-m-d' %}" readonly>
                         </div>
 
                         <div class="col-md-12">
-                            <label class="form-label fw-bold text-secondary small">Event Cover Banner</label>
+                            <label class="form-label fw-bold text-secondary small">News Cover Banner</label>
                             <input type="file" name="image" class="form-control rounded-3" accept="image/*">
                         </div>
 
                         <div class="col-md-12">
-                            <label class="form-label fw-bold text-secondary small">Event Details / Description <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold text-secondary small">News Details / Description <span class="text-danger">*</span></label>
                             <textarea name="description" class="form-control rounded-3" rows="3" required placeholder="Enter event details..."></textarea>
                         </div>
                     </div>

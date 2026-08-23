@@ -8,45 +8,60 @@
 
     <div class="text-center mb-5">
         <h2 class="fw-bold" style="color: #0d2c54;">News & Upcoming School Events</h2>
-        <p class="text-muted">Stay updated with the latest happenings and announcements at our school</p>
-        <div style="width: 60px; height: 3px; background: #f4b41a; margin: 0 auto;"></div>
     </div>
 
-    <div class="row g-4">
-        {% for event in events %}
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden bg-white" style="border: 1px solid rgba(0,0,0,0.05) !important;">
 
-                <div style="height: 220px; background-color: #f8f9fa; position: relative;">
-                    {% if event.image %}
-                        <img src="{{ event.image.url }}" class="w-100 h-100" style="object-fit: cover;" alt="{{ event.title }}">
-                    {% else %}
-                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-secondary">
-                            <i class="fa-solid fa-bullhorn fa-3x" style="color: #0d2c54; opacity: 0.2;"></i>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for nw in news %}
+        <div class="col">
+            {% if nw.image %}
+                <a href="{% url 'news_detail' nw.pk %}" class="text-decoration-none color-dark">
+                    <div class="card h-100 border-0 rounded-4 overflow-hidden gallery-card">
+                        <div class="position-relative" style="height: 240px;">
+                            {% if nw.image %}
+                                <img src="{{ nw.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ nw.title }}">
+                            {% endif %}
                         </div>
-                    {% endif %}
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold text-dark mb-2">{{ nw.title }}</h5>
+                            <p class="text-muted small mb-3">{{ nw.description|default:""|truncatewords:12 }}</p>
+                            <p class="text-muted small mb-3">Published Date : {{ nw.event_date }}</p>
+                            <span class="text-primary fw-semibold small">View Details &rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            {% else %}
+                    <a href="{% url 'news_detail' nw.pk %}" class="text-decoration-none color-dark">
+                        <div class="card h-100 border-0 rounded-4 overflow-hidden gallery-card shadow-sm">
+                            <div class="card-body p-4 d-flex flex-column">
 
-                    <span class="position-absolute top-0 start-0 m-3 badge bg-warning text-dark fw-bold px-3 py-2 shadow-sm rounded-3">
-                        <i class="fa-regular fa-calendar me-1"></i> {{ event.event_date }}
-                    </span>
-                </div>
+                                <!-- Main Content (Centered Vertically in Card Body) -->
+                                <div class="my-auto">
+                                    <h5 class="fw-bold text-dark mb-2">{{ nw.title }}</h5>
+                                    <p class="text-muted small mb-2">{{ nw.description|default:""|truncatewords:12 }}</p>
+                                    <p class="text-muted small mb-0">Published Date: {{ nw.event_date|date:"M d, Y" }}</p>
+                                </div>
 
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3" style="color: #0d2c54; line-height: 1.4;">{{ event.title }}</h5>
-                    <p class="text-secondary small mb-0" style="text-align: justify; line-height: 1.6;">
-                        {{ event.description|linebreaksbr }}
-                    </p>
-                </div>
-            </div>
+                                <!-- Footer Action Link (Pinned to Bottom) -->
+                                <div class="pt-3 mt-auto">
+                                    <span class="text-primary fw-semibold small">View Details &rarr;</span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </a>
+            {% endif %}
         </div>
         {% empty %}
-        <div class="col-12 text-center py-5 text-muted">
-            <i class="fa-solid fa-calendar-xmark fa-4x mb-3" style="color: #0d2c54; opacity: 0.2;"></i>
-            <h5 class="fw-bold">No Upcoming Events Scheduled</h5>
-            <p class="small">Please check back later for updates and official school announcements.</p>
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No News available.</p>
         </div>
         {% endfor %}
     </div>
-
+    <br>
+    <br>
+    <div class="text-center mb-5">
+        <p class="text-muted">Stay updated with the latest happenings and announcements at our school</p>
+    </div>
 </div>
 {% endblock %}

@@ -7,7 +7,7 @@
 <div class="container py-5" style="font-family: 'Poppins', sans-serif;">
 
     <div class="text-center mb-5">
-        <h2 class="fw-bold" style="color: #0d2c54;">Meet Our Faculty</h2>
+        <h2 class="fw-bold" style="color: #0d2c54;">Meet Our Teachers</h2>
         <p class="text-muted">Dedicated educators shaping the future leaders of tomorrow</p>
         <div style="width: 60px; height: 3px; background: #f4b41a; margin: 0 auto;"></div>
     </div>
@@ -29,7 +29,7 @@
 
                 <div class="card-body p-4">
                     <h4 class="fw-bold mb-2" style="color: #0d2c54;">{{ teacher.first_name }} {{ teacher.last_name }}</h4>
-                    <p class="text-muted small mb-3">{{ teacher.bio|default:"No biography details available at the moment." }}</p>
+                    <p class="text-muted small mb-3">{{ teacher.bio|default:" " }}</p>
 
                     <hr class="text-muted opacity-25">
 

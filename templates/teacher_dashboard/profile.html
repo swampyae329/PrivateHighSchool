@@ -11,35 +11,43 @@
             <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
                 <h5 class="fw-bold m-0" style="color: #0d2c54;">
                     <i class="fa-solid fa-lock me-2 text-warning"></i>Official & Legal Records
+                    <span class="badge bg-light text-secondary border px-3 py-1.5 rounded-3 fw-bold"><i class="fa-solid fa-shield-halved me-1 text-primary"></i>Read-Only (Managed by Admin)</span>
                 </h5>
-                <span class="badge bg-light text-secondary border px-3 py-1.5 rounded-3 fw-bold"><i class="fa-solid fa-shield-halved me-1 text-primary"></i>Read-Only (Managed by Admin)</span>
             </div>
 
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label fw-bold text-secondary small">Full Name</label>
-                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.name|default:request.user.get_full_name }}" readonly>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ request.user.get_full_name|default:teacher.name }}" readonly>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label fw-bold text-secondary small">System Email Address</label>
-                    <input type="email" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.email|default:request.user.email }}" readonly>
+                    <input type="email" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ request.user.email }}" readonly>
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label fw-bold text-secondary small">Date of Birth</label>
-                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.date_of_birth|date:'d M Y'|default:'Not Specified' }}" readonly>
+                    <!-- 🌟 request.user.date_of_birth သို့ ပြောင်းလဲခေါ်ဆိုပါ 🌟 -->
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ request.user.date_of_birth|date:'d M Y'|default:'Not Specified' }}" readonly>
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-secondary small">NRC / Passport Number</label>
-                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.nrc_number|default:teacher.passport_number|default:'Not Specified' }}" readonly>
+                    <label class="form-label fw-bold text-secondary small">NRC / Number</label>
+                    <!-- 🌟 request.user.nrc_number သို့ ပြောင်းလဲခေါ်ဆိုပါ 🌟 -->
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ request.user.nrc_number|default:request.user.passport_number|default:'Not Specified' }}" readonly>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">Passport / National ID</label>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ request.user.passport_number|default:'Not Specified' }}" readonly>
                 </div>
 
                 <div class="col-md-12">
                     <label class="form-label fw-bold text-secondary small">Official Joining Date</label>
-                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ teacher.date_joined_organization|date:'d M Y'|default:'Not Specified' }}" readonly>
+                    <input type="text" class="form-control rounded-3 bg-light border-0 py-2.5" value="{{ request.user.date_joined_organization|date:'d M Y'|default:'Not Specified' }}" readonly>
                 </div>
+            </div>
                  <!-- 🌟 Teaching Level / Role (Read-Only) -->
 
                 <div class="col-md-6">
@@ -50,7 +58,7 @@
                     {{ request.user.get_teaching_level_display|default:'မူလတန်းပြ (Primary Teacher)' }}
                 </div>
             </div>
-            </div>
+
         </div>
 
 
@@ -66,26 +74,26 @@
                 <div class="row g-3">
                     <div class="col-md-12">
                         <label class="form-label fw-bold text-secondary small">Phone Number</label>
-                        <input type="text" name="phone" class="form-control rounded-3 py-2" value="{{ teacher.phone|default:'' }}" placeholder="e.g., 09123456789">
+                        <input type="text" name="phone" class="form-control rounded-3 py-2" value="{{ request.user.phone|default:teacher.phone|default:'' }}" placeholder="e.g., 09123456789">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-secondary small">Emergency Contact Person</label>
-                        <input type="text" name="emergency_contact_name" class="form-control rounded-3 py-2" value="{{ teacher.emergency_contact_name|default:'' }}" placeholder="Name of emergency contact">
+                        <input type="text" name="emergency_contact_name" class="form-control rounded-3 py-2" value="{{ request.user.emergency_contact_name|default:teacher.emergency_contact_name|default:'' }}" placeholder="Name of emergency contact">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-secondary small">Emergency Phone Number</label>
-                        <input type="text" name="emergency_contact_phone" class="form-control rounded-3 py-2" value="{{ teacher.emergency_contact_phone|default:'' }}" placeholder="Emergency phone">
+                        <input type="text" name="emergency_contact_phone" class="form-control rounded-3 py-2" value="{{ request.user.emergency_contact_phone|default:teacher.emergency_contact_phone|default:'' }}" placeholder="Emergency phone">
                     </div>
 
                     <div class="col-md-12">
                         <label class="form-label fw-bold text-secondary small">Permanent Residential Address</label>
-                        <textarea name="permanent_address" class="form-control rounded-3" rows="2" placeholder="Enter full address...">{{ teacher.permanent_address|default:'' }}</textarea>
+                        <textarea name="permanent_address" class="form-control rounded-3" rows="2" placeholder="Enter full address...">{{ request.user.permanent_address|default:teacher.permanent_address|default:'' }}</textarea>
                     </div>
 
                     <div class="col-md-12">
                         <label class="form-label fw-bold text-secondary small">Biography / Academic Qualifications</label>
-                        <textarea name="bio" class="form-control rounded-3" rows="3" placeholder="Enter your academic details, experience...">{{ teacher.bio|default:'' }}</textarea>
+                        <textarea name="bio" class="form-control rounded-3" rows="3" placeholder="Enter your academic details, experience...">{{ request.user.bio|default:teacher.bio|default:'' }}</textarea>
                     </div>
 
                     <div class="col-md-12 mb-2">
@@ -101,7 +109,6 @@
                 </div>
             </form>
         </div>
-
     </div>
 </div>
 

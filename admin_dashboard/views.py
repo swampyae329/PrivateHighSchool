@@ -2,7 +2,8 @@ import string
 import secrets
 from django.db import transaction
 
-from core.models import AboutPage, StudentApplication, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool
+from core.models import AboutPage, StudentApplication, Classroom, Subject, ClassAssignment,SchoolEvent, PrivateHighSchool, ContactMessage
+from accounts.models import CustomUser
 from django.contrib.auth import get_user_model
 from django.db.models import Prefetch
 from django.shortcuts import render, redirect, get_object_or_404
@@ -15,6 +16,8 @@ from admissions.models import (
     AdmissionApplication
 )
 from gallery.models import Album,GalleryImage
+from core.models import SchoolEvent, NewsImage
+from .forms import SchoolEventForm, NewsImageForm
 
 
 
@@ -165,7 +168,7 @@ def admin_dashboard_manage_faculty(request,section='school'):
     school_info = PrivateHighSchool.objects.first()
     teachers = Teacher.objects.filter(
         role=Teacher.Role.TEACHER,  # Teacher တွေကိုပဲ သီးသန့်စစ်ထုတ်ခြင်း
-        is_active=True
+
     ).prefetch_related(
         Prefetch(
             'classassignment_set',
@@ -175,7 +178,6 @@ def admin_dashboard_manage_faculty(request,section='school'):
     )
     admins = Admin.objects.filter(
         role=Admin.Role.SUPER_ADMIN,
-        is_active=True
     )
 
 
@@ -833,6 +835,40 @@ def reset_teacher_password(request, teacher_id):
 
     return redirect("admin_dashboard_manage_faculty")
 
+# 🔄 Toggle Teacher Duty Status (Active <-> Inactive)
+def toggle_admin_status(request, admin_id):
+    teacher = get_object_or_404(User, id=admin_id, role=User.Role.SUPER_ADMIN)
+    teacher.is_active = not teacher.is_active
+    teacher.save()
+
+    display_name = teacher.get_full_name() or teacher.email
+    status_str = (
+        "Returned to Active Duty"
+        if teacher.is_active
+        else "Set to Inactive (Suspended)"
+    )
+    messages.warning(
+        request, f'Status of "{display_name}" changed to {status_str}.'
+    )
+    return redirect("admin_dashboard_manage_faculty")
+
+
+# 🔑 Reset Teacher Password to Default / Random
+def reset_admin_password(request, admin_id):
+    teacher = get_object_or_404(User, id=admin_id, role=User.Role.SUPER_ADMIN)
+
+    new_random_password = generate_random_password()
+    teacher.set_password(new_random_password)
+    teacher.save()
+
+    display_name = teacher.get_full_name() or teacher.email
+    messages.success(
+        request,
+        f'🔑 Password for "{display_name}" has been successfully reset to: "{new_random_password}"',
+    )
+
+    return redirect("admin_dashboard_manage_faculty")
+
 
 def add_classroom_dashboard(request):
     if request.method == 'POST':
@@ -916,29 +952,64 @@ def add_event_dashboard(request):
     if request.method == 'POST':
         title = request.POST.get('title')
         description = request.POST.get('description')
-        event_date = request.POST.get('event_date')
         image = request.FILES.get('image')
 
-        SchoolEvent.objects.create(title=title, description=description, event_date=event_date, image=image)
+        SchoolEvent.objects.create(title=title, description=description,  image=image)
         messages.success(request, f'New Event "{title}" published successfully!')
     return redirect('admin_dashboard_school_events')
 
-
 def edit_event_dashboard(request, event_id):
+    event = get_object_or_404(SchoolEvent, pk=event_id)
     if request.method == 'POST':
-        event = get_object_or_404(SchoolEvent, id=event_id)
-        event.title = request.POST.get('title')
-        event.description = request.POST.get('description')
-        event.event_date = request.POST.get('event_date')
-
-        # 📷 Banner ပုံအသစ်တင်ရင် အစားထိုးပေးခြင်း
-        if request.FILES.get('image'):
-            event.image = request.FILES.get('image')
-
-        event.save()
-        messages.success(request, f'Event "{event.title}" updated successfully!')
+        form = SchoolEventForm(request.POST, request.FILES, instance=event)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Event details updated successfully!')
+        else:
+            messages.error(request, 'Failed to update event. Please check the inputs.')
     return redirect('admin_dashboard_school_events')
 
+# --- NEWS IMAGE GALLERY ACTIONS ---
+def add_news_images(request, pk):
+    event = get_object_or_404(SchoolEvent, pk=pk)
+    if request.method == 'POST':
+        form = NewsImageForm(request.POST, request.FILES)
+        if form.is_valid():
+            news_image = form.save(commit=False)
+            news_image.news = event
+            news_image.save()
+            messages.success(request, 'Photo added to event gallery!')
+        else:
+            messages.error(request, 'Failed to upload photo.')
+    return redirect('admin_dashboard_school_events')
+
+def edit_news_image_dashboard(request, pk):
+    photo = get_object_or_404(NewsImage, pk=pk)
+    if request.method == 'POST':
+        # Fallback to keep existing image if no new file uploaded
+        if 'news_image' in request.FILES:
+            photo.news_image = request.FILES['news_image']
+        photo.caption = request.POST.get('caption', photo.caption)
+        photo.save()
+        messages.success(request, 'Gallery photo updated successfully!')
+    return redirect('admin_dashboard_school_events')
+
+def delete_news_image_dashboard(request, pk):
+    photo = get_object_or_404(NewsImage, pk=pk)
+    photo.delete()
+    messages.success(request, 'Gallery photo deleted!')
+    return redirect('admin_dashboard_school_events')
+
+
+def delete_application_dashboard(request, app_id):
+    application =get_object_or_404(AdmissionApplication, id=app_id)
+    student_name = application.student_name
+    student_nrc = application.student_nrc
+    father_name = application.father_name
+    application.delete()
+    messages.success(request, f'Application for"{student_name}"NRC: "{student_nrc}" Father: "{father_name}" deleted successfully!')
+
+    return redirect('admin_dashboard_admissions')
 
 # 🗑️ Delete Event Permanently
 def delete_event_dashboard(request, event_id):
@@ -953,7 +1024,8 @@ def delete_event_dashboard(request, event_id):
     messages.error(request, f'Event "{title}" has been permanently deleted.')
     return redirect('admin_dashboard_school_events')
 
-# 🗑️ Delete Event Permanently
+
+
 def reject_event_dashboard(request, event_id):
     event = get_object_or_404(SchoolEvent, id=event_id)
     title = event.title
@@ -1381,3 +1453,73 @@ def delete_gallery_image_dashboard(request, image_id):
         image.delete()
         messages.success(request, "Photo deleted successfully!")
     return redirect('admin_dashboard_gallery')
+
+
+@login_required
+def admin_contact_list(request):
+    """Lists all contact messages for the dashboard."""
+    messages_list = ContactMessage.objects.all().order_by('-submitted_at')
+    school_info = PrivateHighSchool.objects.first()
+
+
+    context = {
+        'messages_list': messages_list,
+        'school_info': school_info,
+    }
+    return render(request, 'admin_dashboard/contact_list.html', context)
+
+
+@login_required
+def admin_contact_detail(request, pk):
+    """Displays the full details of a single contact message."""
+    message = get_object_or_404(ContactMessage, pk=pk)
+    school_info = PrivateHighSchool.objects.first()
+
+    context = {
+        'message': message,
+        'school_info': school_info,
+    }
+    return render(request, 'admin_dashboard/contact_detail.html', context)
+
+
+@login_required
+def admin_contact_delete(request, pk):
+    """Deletes a contact message. The post_delete signal handles file cleanup."""
+    message = get_object_or_404(ContactMessage, pk=pk)
+    school_info = PrivateHighSchool.objects.first()
+
+    if request.method == 'POST':
+        message.delete()
+        return redirect('admin_contact_list')
+
+    return render(request, 'admin_dashboard/contact_confirm_delete.html', {'message': message, 'school_info': school_info})
+
+@login_required
+def delete_course_assignment(request, pk):
+    course_assignment = get_object_or_404(ClassAssignment, id=pk)
+    course_assignment.delete()
+
+    return redirect('admin_dashboard_course_allocation')
+
+
+@login_required
+def delete_teacher(request, email):
+    # Fetch user matching email AND role=TEACHER to avoid deleting admins by mistake
+    teacher = get_object_or_404(CustomUser, email=email, role=CustomUser.Role.TEACHER)
+
+    teacher_name = teacher.get_full_name() or teacher.email
+    teacher.delete()
+
+    messages.success(request, f"Teacher '{teacher_name}' was successfully deleted.")
+    return redirect('admin_dashboard_manage_faculty')
+
+@login_required
+def delete_admin(request, email):
+    # Fetch user matching email AND role=TEACHER to avoid deleting admins by mistake
+    teacher = get_object_or_404(CustomUser, email=email, role=CustomUser.Role.SUPER_ADMIN)
+
+    teacher_name = teacher.get_full_name() or teacher.email
+    teacher.delete()
+
+    messages.success(request, f"Teacher '{teacher_name}' was successfully deleted.")
+    return redirect('admin_dashboard_manage_faculty')

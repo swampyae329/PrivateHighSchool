@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils.translation import gettext_lazy as _
+from core.models import SchoolEvent, NewsImage
+
 
 class CustomAdminLoginForm(AuthenticationForm):
     """Custom Login Form using Email as the primary username field."""
@@ -104,3 +106,17 @@ class ProfileEditForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ['username', 'first_name', 'last_name', 'bio', 'phone', 'profile_picture']
+
+
+
+
+class SchoolEventForm(forms.ModelForm):
+    class Meta:
+        model = SchoolEvent
+        fields = ['title', 'image', 'description']
+
+
+class NewsImageForm(forms.ModelForm):
+    class Meta:
+        model = NewsImage
+        fields = ['news_image', 'caption']

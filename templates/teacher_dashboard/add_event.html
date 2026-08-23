@@ -1,12 +1,12 @@
 {% extends 'teacher_dashboard/teacher_base.html' %}
 
-{% block title %}Submit News / Event{% endblock %}
+{% block title %}Submit News{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
         <div class="bg-white p-4 rounded-4 shadow-sm border">
-            <h5 class="fw-bold mb-3" style="color: #0d2c54;"><i class="fa-solid fa-bullhorn me-2 text-warning"></i>Submit New School Event or Announcement</h5>
+            <h5 class="fw-bold mb-3" style="color: #0d2c54;"><i class="fa-solid fa-bullhorn me-2 text-warning"></i>Submit News or Announcement</h5>
             <p class="text-muted small mb-4">Content submitted here will be sent to Admin for review before going live.</p>
 
             <form method="POST" enctype="multipart/form-data">
@@ -15,9 +15,9 @@
                     <label class="form-label fw-bold text-secondary">Title</label>
                     <input type="text" name="title" class="form-control rounded-3" placeholder="e.g., Grade 10 Science Exhibition" required>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary">Scheduled Date</label>
-                    <input type="date" name="event_date" class="form-control rounded-3" required>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-secondary small">Published Date <span class="text-danger">*</span></label>
+                    <input type="date" name="event_date" class="form-control rounded-3 bg-light" value="{% now 'Y-m-d' %}" readonly>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold text-secondary">Full Description</label>

@@ -47,6 +47,18 @@
             </div>
         </section>
         {% endif %}
+        {% if about.story %}
+        <section class="container mb-5">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-md-5 border">
+                <h2 class="fw-bold mb-4 text-center" style="color: #0d2c54;">
+                    {% if about.title %}{{ about.title }}{% else %}Our Story{% endif %}
+                </h2>
+                <p class="text-muted fs-6" style="line-height: 1.8; text-align: justify; white-space: pre-line;">
+                    {{ about.story }}
+                </p>
+            </div>
+        </section>
+        {% endif %}
 
         {% if about.vision or about.mission %}
         <section class="container mb-5">

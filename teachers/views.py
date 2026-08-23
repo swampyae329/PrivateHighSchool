@@ -1,16 +1,19 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from core.models import ClassAssignment, SchoolEvent,Teacher
+
+from accounts.views import school_info
+from core.models import ClassAssignment, SchoolEvent,Teacher,PrivateHighSchool
 from django.db.models import Q
 import random
 from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth import update_session_auth_hash
-
 # 1️⃣ TEACHER DASHBOARD HOME
+
 @login_required
 def teacher_dashboard(request):
+    school_info = PrivateHighSchool.objects.first()
     user_obj = request.user
     if not user_obj.role == 'TEACHER':
         return redirect('logout')
@@ -36,6 +39,7 @@ def teacher_dashboard(request):
         approved_events_count = SchoolEvent.objects.filter(author=teacher, status='approved').count() if teacher else 0
 
     context = {
+        'school_info': school_info,
         'teacher': teacher,
         'assignments_count': assignments_count,
         'pending_events_count': pending_events_count,
@@ -43,9 +47,9 @@ def teacher_dashboard(request):
     }
     return render(request, 'teacher_dashboard/dashboard.html', context)
 
-
 @login_required
 def teacher_profile(request):
+    school_info = PrivateHighSchool.objects.first()
     user_obj = request.user
     teacher = getattr(user_obj, 'teacher_profile', None) or Teacher.objects.filter(user=user_obj).first()
 
@@ -69,6 +73,12 @@ def teacher_profile(request):
         emergency_contact_phone = request.POST.get('emergency_contact_phone', '').strip()
         permanent_address = request.POST.get('permanent_address', '').strip()
         bio = request.POST.get('bio', '').strip()
+
+        # 🌟 Date of Birth နှင့် NRC Number များကို ဤနေရာတွင် ထပ်မံဖမ်းယူပါ 🌟
+        date_of_birth = request.POST.get('date_of_birth')
+        nrc_number = request.POST.get('nrc_number')
+        passport_number = request.POST.get('passport_number')
+
         image = request.FILES.get('image')
 
         # 🌟 1. CustomUser (User Model) Data
@@ -77,6 +87,11 @@ def teacher_profile(request):
         if hasattr(user_obj, 'emergency_contact_phone'): user_obj.emergency_contact_phone = emergency_contact_phone
         if hasattr(user_obj, 'permanent_address'): user_obj.permanent_address = permanent_address
         if hasattr(user_obj, 'bio'): user_obj.bio = bio
+
+        # User Model ထဲတွင်ပါရှိလျှင် သိမ်းရန်
+        if date_of_birth and hasattr(user_obj, 'date_of_birth'): user_obj.date_of_birth = date_of_birth
+        if nrc_number and hasattr(user_obj, 'nrc_number'): user_obj.nrc_number = nrc_number
+        if passport_number and hasattr(user_obj, 'passport_number'): user_obj.passport_number = passport_number
 
         if image and hasattr(user_obj, 'profile_picture'):
             user_obj.profile_picture = image
@@ -89,6 +104,11 @@ def teacher_profile(request):
         teacher.emergency_contact_phone = emergency_contact_phone
         teacher.permanent_address = permanent_address
         teacher.bio = bio
+
+        # Teacher Model ထဲတွင်ပါရှိလျှင် သိမ်းရန်
+        if date_of_birth and hasattr(teacher, 'date_of_birth'): teacher.date_of_birth = date_of_birth
+        if nrc_number and hasattr(teacher, 'nrc_number'): teacher.nrc_number = nrc_number
+        if passport_number and hasattr(teacher, 'passport_number'): teacher.passport_number = passport_number
 
         # Point to user_obj's saved profile picture field instead of re-reading request.FILES
         if image:
@@ -106,13 +126,13 @@ def teacher_profile(request):
     is_locked_out = failed_attempts >= 3
 
     context = {
+        'school_info': school_info,
         'teacher': teacher,
         'failed_attempts': failed_attempts,
         'is_locked_out': is_locked_out,
         'show_otp_modal': request.session.pop('show_otp_modal', False),
         'show_forgot_otp_modal': request.session.pop('show_forgot_otp_modal', False),
         'show_new_password_modal': request.session.pop('show_new_password_modal', False),
-
     }
     return render(request, 'teacher_dashboard/profile.html', context)
 
@@ -189,6 +209,7 @@ def change_password_by_old(request):
 
 @login_required
 def teacher_classes(request):
+    school_info = PrivateHighSchool.objects.first()
     user_obj = request.user
     teacher = getattr(user_obj, 'teacher_profile', None) or Teacher.objects.filter(user=user_obj).first()
 
@@ -200,6 +221,7 @@ def teacher_classes(request):
 
     # 🌟 HTML Template ထဲတွင် ခေါ်ထားနိုင်သည့် Variable နာမည်များ အကုန် Safe ဖြစ်အောင် ပိုပေးခြင်း
     context = {
+        'school_info': school_info,
         'teacher': teacher,
         'assigned_classes': assigned_classes,
         'classes': assigned_classes,
@@ -210,13 +232,13 @@ def teacher_classes(request):
 # 4️⃣ SUBMIT NEWS / EVENT FORM
 @login_required
 def add_event_submission(request):
+    school_info = PrivateHighSchool.objects.first()
     user_obj = request.user
     teacher = getattr(user_obj, 'teacher_profile', None) or Teacher.objects.filter(user=user_obj).first()
 
     if request.method == 'POST':
         title = request.POST.get('title')
         description = request.POST.get('description')
-        event_date = request.POST.get('event_date')
         image = request.FILES.get('image')
 
         # 🌟 author field က CustomUser ရော Teacher Model ပါ Safe ဖြစ်အောင် စစ်သိမ်းခြင်း
@@ -225,7 +247,6 @@ def add_event_submission(request):
                 author=user_obj,  # 👈 request.user (CustomUser) ကို ထည့်ပေးရပါမည်
                 title=title,
                 description=description,
-                event_date=event_date,
                 image=image,
                 status='pending'  # Admin ဘက်သို Pending အဖြစ် ရောက်သွားမည်
             )
@@ -234,7 +255,6 @@ def add_event_submission(request):
                 author=teacher,
                 title=title,
                 description=description,
-                event_date=event_date,
                 image=image,
                 status='pending'
             )
@@ -242,10 +262,11 @@ def add_event_submission(request):
         messages.success(request, f'Event "{title}" submitted successfully for review!')
         return redirect('submission_history')
 
-    return render(request, 'teacher_dashboard/add_event.html', {'teacher': teacher})
+    return render(request, 'teacher_dashboard/add_event.html', {'teacher': teacher, 'school_info': school_info})
 # 5️⃣ SUBMISSION HISTORY TRACKER
 @login_required
 def submission_history(request):
+    school_info = PrivateHighSchool.objects.first()
     user_obj = request.user
 
     # 1️⃣ Login ဝင်ထားသော User ၏ Teacher Profile ကို ရှာထုတ်ခြင်း
@@ -262,6 +283,7 @@ def submission_history(request):
         submissions = SchoolEvent.objects.filter(author=teacher).order_by('-created_at') if teacher else []
 
     context = {
+        'school_info': school_info,
         'teacher': teacher,
         'submissions': submissions,
         'events': submissions,  # Template ထဲတွင် 'events' ဟု သုံးထားပါကပါ အဆင်ပြေစေရန်

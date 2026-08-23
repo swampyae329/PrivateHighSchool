@@ -391,13 +391,6 @@ class StudentApplication(models.Model):
 # =========================================================================
 
 
-class Subject(models.Model):
-    name = models.CharField(max_length=100)
-    code = models.CharField(max_length=10, unique=True)
-
-    def str(self):
-        return self.name
-
 
 
 class Classroom(models.Model):
@@ -405,6 +398,13 @@ class Classroom(models.Model):
     room_number = models.CharField(max_length=20, blank=True, null=True)
 
     def str(self): # ✅ Fixed str
+        return self.name
+
+class Subject(models.Model):
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=10, unique=True)
+
+    def str(self):
         return self.name
 
 
@@ -430,7 +430,7 @@ class SchoolEvent(models.Model):
 
     title = models.CharField(max_length=200)
     description = models.TextField()
-    event_date = models.DateField()
+    event_date = models.DateField(auto_now_add=True)
     image = models.ImageField(upload_to='events/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -450,6 +450,83 @@ class SchoolEvent(models.Model):
 
     def __str__(self):  # Fixed typo: double underscores (__str__) are required
         return self.title
+
+def image_path(instance, filename):
+    ext = filename.split('.')[-1]
+    slug = instance.slug or 'events'
+    return f'events_{slug}.{ext}'
+
+@receiver(pre_save, sender=SchoolEvent)
+def delete_old_image_on_change(sender, instance, **kwargs):
+    """
+    Deletes the old principal image from storage when a new one is uploaded.
+    """
+    if not instance.pk:
+        return False  # Instance is new, no existing old file to delete
+
+    try:
+        old_instance = SchoolEvent.objects.get(pk=instance.pk)
+    except AboutPage.DoesNotExist:
+        return False
+
+    # Check if principal_image was changed or replaced
+    if old_instance.image and old_instance.image != instance.image:
+        if os.path.isfile(old_instance.image.path):
+            os.remove(old_instance.image.path)
+
+
+@receiver(post_delete, sender=SchoolEvent)
+def delete_image_on_delete(sender, instance, **kwargs):
+    """
+    Deletes the principal image file from storage when the model instance is deleted.
+    """
+    if instance.image and os.path.isfile(instance.image.path):
+        os.remove(instance.image.path)
+
+class NewsImage(models.Model):
+    news = models.ForeignKey(SchoolEvent, related_name='images', on_delete=models.CASCADE)
+    news_image = models.ImageField(upload_to='news/')
+    caption = models.TextField(blank=True, null=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Image for {self.news.title}"
+
+def news_image_path(instance, filename):
+    ext = filename.split('.')[-1]
+    slug = instance.slug or 'news'
+    return f'news_{slug}.{ext}'
+
+@receiver(pre_save, sender=NewsImage)
+def delete_old_image_on_change(sender, instance, **kwargs):
+    """
+    Deletes the old principal image from storage when a new one is uploaded.
+    """
+    if not instance.pk:
+        return False  # Instance is new, no existing old file to delete
+
+    try:
+        old_instance = NewsImage.objects.get(pk=instance.pk)
+    except AboutPage.DoesNotExist:
+        return False
+
+    # Check if principal_image was changed or replaced
+    if old_instance.news_image and old_instance.news_image != instance.news_image:
+        if os.path.isfile(old_instance.news_image.path):
+            os.remove(old_instance.news_image.path)
+
+
+@receiver(post_delete, sender=NewsImage)
+def delete_image_on_delete(sender, instance, **kwargs):
+    """
+    Deletes the principal image file from storage when the model instance is deleted.
+    """
+    if instance.news_image and os.path.isfile(instance.news_image.path):
+        os.remove(instance.news_image.path)
+
+
+
+
 
 
 class Teacher(models.Model):
