@@ -24,7 +24,7 @@ from .models import ContactMessage
 def home(request):
     school_info = PrivateHighSchool.objects.first()
 
-    upcoming_events = SchoolEvent.objects.filter(status='approved').order_by('event_date')[:3]
+    upcoming_events = SchoolEvent.objects.filter(status='approved').order_by('-event_date')[:3]
     return render(request, 'core/home.html', {'news': upcoming_events, 'school_info': school_info})
 
 

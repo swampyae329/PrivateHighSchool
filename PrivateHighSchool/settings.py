@@ -32,7 +32,7 @@ SECRET_KEY = 'django-insecure-q8+!4b!$1*hwzrz03y-4z5_6$zbgptu*t&8jkzuccv%&mgnkqn
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["192.168.97.125","127.0.0.1", "localhost", "admin.local", "teacher.local", "publicuser.local","10.146.129.135"]
+ALLOWED_HOSTS = ["admin.local","127.0.0.1","teacher.local","172.20.10.4","192.168.97.125","172.20.10.4"]
 # -----------------------------------------------------------------------------
 # Custom User Model
 # -----------------------------------------------------------------------------
@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
 
     # Your Custom App
     'core',

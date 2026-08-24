@@ -2,11 +2,11 @@
 {% load static %}
 {% block extra_css %}
 <style>
-    /* Modal PDF Layout Responsive & Scale Styling */
+/* Modal PDF Layout Responsive & Scale Styling */
 .pdf-modal-container {
     max-width: 850px;
     margin: 0 auto;
-    font-size: 0.875rem; /* Base Text Size နည်းနည်း သေးထားသည် */
+    font-size: 0.875rem;
 }
 
 /* Card Padding & Gap Scaling */
@@ -35,24 +35,24 @@
 /* Small Screens (Mobile) Optimizations */
 @media (max-width: 576px) {
     .pdf-modal-card {
-        padding: 1rem !important;
+        padding: 0.85rem !important;
     }
 
     .pdf-header-title {
-        font-size: 1.1rem !important;
+        font-size: 1rem !important;
     }
 
     .pdf-photo-box {
-        width: 42px;
-        height: 55px;
+        width: 36px;
+        height: 48px;
     }
 
     .pdf-info-box small {
-        font-size: 8.5px !important;
+        font-size: 8px !important;
     }
 
     .pdf-info-box span {
-        font-size: 0.8rem !important;
+        font-size: 0.75rem !important;
     }
 }
 </style>
@@ -60,7 +60,7 @@
 
 {% block contents %}
 
-<div class="mb-4 p-4 p-md-5 bg-white rounded-3 border shadow-sm">
+<div class="mb-4 p-3 p-md-5 bg-white rounded-3 border shadow-sm">
 
     <!-- Header Controls -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -143,12 +143,14 @@
         </div>
     </div>
 
-    <!-- 3. STUDENT APPLICATIONS TABLE -->
+    <!-- 3. STUDENT APPLICATIONS SECTION -->
     <div class="card border rounded-3 shadow-sm mb-4">
         <div class="card-header bg-light py-2.5">
             <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-file-signature me-2 text-primary"></i>Submitted Student Applications</h6>
         </div>
-        <div class="card-body p-0">
+
+        <!-- DESKTOP TABLE VIEW -->
+        <div class="card-body p-0 d-none d-md-block">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 small">
                     <thead class="table-light">
@@ -179,10 +181,8 @@
                                         <span class="badge bg-warning text-dark">Pending</span>
                                     {% endif %}
                                 </td>
-
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1 align-items-center">
-
                                         <button type="button" class="btn btn-outline-primary btn-sm rounded-2 py-0" data-bs-toggle="modal" data-bs-target="#appDetailModal{{ app.id }}">
                                             <i class="fa-solid fa-eye me-1"></i> View
                                         </button>
@@ -194,203 +194,12 @@
                                                 <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Reject</option>
                                             </select>
                                         </form>
-                                        <a href="{% url 'delete_application_dashboard' app.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Are you sure you want to delete this application?');">
-                                                <i class="fa-solid fa-trash-can"></i> Delete
+                                        <a href="{% url 'delete_application_dashboard' app.id %}" class="btn btn-sm btn-outline-danger rounded-2 py-0" onclick="return confirm('Are you sure you want to delete this application?');">
+                                            <i class="fa-solid fa-trash-can"></i>
                                         </a>
                                     </div>
                                 </td>
                             </tr>
-                                 <!-- Application Detail Modal Structure -->
-                            <div class="modal fade" id="appDetailModal{{ app.id }}" tabindex="-1" aria-labelledby="appDetailModalLabel{{ app.id }}" aria-hidden="true">
-                                <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                                    <div class="modal-content border-0 shadow-lg rounded-4">
-
-                                        <!-- Modal Header -->
-                                        <div class="modal-header bg-light border-bottom px-3 py-2">
-                                            <h6 class="modal-title fw-bold text-dark mb-0" id="appDetailModalLabel{{ app.id }}">
-                                                <i class="fa-solid fa-file-invoice me-2 text-primary"></i>Application Preview - #APP-{{ app.id }}
-                                            </h6>
-                                            <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-
-                                        <!-- Modal Body (Scaled PDF Card) -->
-                                        <div class="modal-body p-2 p-md-3 bg-light">
-                                            <div class="pdf-modal-container">
-                                                <div class="pdf-modal-card bg-white rounded-3 shadow-sm border">
-
-                                                    <!-- Document Header -->
-                                                    <div class="text-center border-bottom pb-3 mb-3">
-                                                        <h4 class="fw-bold text-primary mb-1 pdf-header-title" style="font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.5px;">
-                                                            KAN ZUN AHIN PRIVATE HIGH SCHOOL
-                                                        </h4>
-                                                        <p class="text-muted mb-1 fw-semibold" style="font-size: 11px;">Official Student Registration & Admission Application Form</p>
-                                                        <div class="d-flex justify-content-center align-items-center flex-wrap gap-1 mt-2">
-                                                            <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill" style="font-size: 10px;">
-                                                                ID: <strong>#APP-{{ app.id }}</strong>
-                                                            </span>
-                                                            <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill" style="font-size: 10px;">
-                                                                Date: <strong>{{ app.created_at|date:"d M Y" }}</strong>
-                                                            </span>
-                                                            <span class="badge {% if app.status == 'approved' %}bg-success-subtle text-success border-success{% elif app.status == 'rejected' %}bg-danger-subtle text-danger border-danger{% else %}bg-warning-subtle text-warning border-warning{% endif %} border px-2 py-1 rounded-pill" style="font-size: 10px;">
-                                                                Status: <strong class="text-uppercase">{{ app.status }}</strong>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Section 1: Student Information -->
-                                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                                        <h6 class="fw-bold text-dark border-start border-3 border-primary ps-2 m-0 align-self-center fs-6">
-                                                            1. Student Information <br>
-                                                            <small class="text-muted fw-normal" style="font-size: 10px;">(ကျောင်းသား/သူ အချက်အလက်)</small>
-                                                        </h6>
-
-                                                        <!-- Photo Attachment Slots -->
-                                                        <div class="d-flex gap-1">
-                                                            <div class="border border-secondary-subtle rounded bg-light text-center d-flex flex-column justify-content-center align-items-center pdf-photo-box">
-                                                                <small class="text-muted fw-bold">Photo<br>(1)</small>
-                                                            </div>
-                                                            <div class="border border-secondary-subtle rounded bg-light text-center d-flex flex-column justify-content-center align-items-center pdf-photo-box">
-                                                                <small class="text-muted fw-bold">Photo<br>(2)</small>
-                                                            </div>
-                                                            <div class="border border-secondary-subtle rounded bg-light text-center d-flex flex-column justify-content-center align-items-center pdf-photo-box">
-                                                                <small class="text-muted fw-bold">Photo<br>(3)</small>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Student Data Grid -->
-                                                    <div class="row g-2 mb-3">
-                                                        <div class="col-12 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Student Full Name</small>
-                                                                <span class="fw-bold text-dark">{{ app.student_name }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-3">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Date of Birth</small>
-                                                                <span class="fw-semibold text-dark">{{ app.date_of_birth|date:"d M Y" }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-3">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Gender</small>
-                                                                <span class="fw-semibold text-dark">{{ app.get_gender_display|default:app.gender }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Student NRC / Birth Cert</small>
-                                                                <span class="fw-semibold text-dark">{{ app.student_nrc|default:"Not Provided" }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Grade Applying For</small>
-                                                                <span class="badge bg-primary px-2 py-0.5 rounded fw-semibold" style="font-size: 11px;">{{ app.grade_applying_for }}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Section 2: Parents & Guardian Information -->
-                                                    <h6 class="fw-bold text-dark border-start border-3 border-primary ps-2 mb-2 fs-6">
-                                                        2. Parents & Guardian Details <small class="text-muted fw-normal" style="font-size: 10px;">(မိဘနှင့် အုပ်ထိန်းသူ အချက်အလက်)</small>
-                                                    </h6>
-                                                    <div class="row g-2 mb-3">
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Father's Name</small>
-                                                                <span class="fw-bold text-dark">{{ app.father_name }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Father's NRC</small>
-                                                                <span class="fw-semibold text-dark">{{ app.father_nrc }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Mother's Name</small>
-                                                                <span class="fw-bold text-dark">{{ app.mother_name }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Mother's NRC</small>
-                                                                <span class="fw-semibold text-dark">{{ app.mother_nrc }}</span>
-                                                            </div>
-                                                        </div>
-                                                        {% if app.guardian_name %}
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Guardian's Name</small>
-                                                                <span class="fw-bold text-dark">{{ app.guardian_name }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Guardian's NRC</small>
-                                                                <span class="fw-semibold text-dark">{{ app.guardian_nrc|default:"Not Provided" }}</span>
-                                                            </div>
-                                                        </div>
-                                                        {% endif %}
-                                                    </div>
-
-                                                    <!-- Section 3: Contact & Address Information -->
-                                                    <h6 class="fw-bold text-dark border-start border-3 border-primary ps-2 mb-2 fs-6">
-                                                        3. Contact & Address <small class="text-muted fw-normal" style="font-size: 10px;">(ဆက်သွယ်ရန်နှင့် နေရပ်လိပ်စာ)</small>
-                                                    </h6>
-                                                    <div class="row g-2 mb-3">
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Phone Number</small>
-                                                                <span class="fw-semibold text-dark">{{ app.phone }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 col-md-6">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Email Address</small>
-                                                                <span class="fw-semibold text-dark text-break">{{ app.email|default:"Not Provided" }}</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-12">
-                                                            <div class="pdf-info-box">
-                                                                <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Current Address</small>
-                                                                <span class="fw-semibold text-dark">{{ app.address }}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Section 4: Official Signatures Preview -->
-                                                    <div class="mt-4 pt-3 border-top">
-                                                        <div class="row text-center">
-                                                            <div class="col-6 px-2">
-                                                                <p class="mb-3 text-muted fw-semibold" style="font-size: 10px;">Parent / Guardian Signature</p>
-                                                                 <div class="border-bottom border-dark border-1 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
-                                                                <small class="text-dark fw-bold" style="font-size: 9px;">( Signature & Date )</small>
-                                                            </div>
-                                                            <div class="col-6 px-2">
-                                                                <p class="mb-3 text-muted fw-semibold" style="font-size: 10px;">Authorized Officer</p>
-                                                                <div class="border-bottom border-dark border-1 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
-                                                                <small class="text-dark fw-bold" style="font-size: 9px;">( Signature & Stamp )</small>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Modal Footer -->
-                                        <div class="modal-footer bg-light border-0 px-3 py-2 d-flex justify-content-between">
-                                            <small class="text-muted" style="font-size: 10px;">Record ID: #APP-{{ app.id }}</small>
-                                            <button type="button" class="btn btn-secondary rounded-2 px-3 fw-bold btn-sm" data-bs-dismiss="modal">Close</button>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </div>
                         {% empty %}
                             <tr>
                                 <td colspan="7" class="text-center text-muted py-4">No student applications submitted yet.</td>
@@ -400,8 +209,250 @@
                 </table>
             </div>
         </div>
+
+        <!-- MOBILE CARD VIEW -->
+        <div class="card-body p-3 d-block d-md-none bg-light">
+            {% for app in applications %}
+                <div class="card mb-3 border shadow-sm rounded-3">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">{{ app.student_name }}</h6>
+                                <span class="badge bg-secondary-subtle text-dark border mt-1" style="font-size: 10px;">{{ app.grade_applying_for }}</span>
+                            </div>
+                            {% if app.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif app.status == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="small text-muted mb-3">
+                            <div><i class="fa-solid fa-phone me-1"></i>{{ app.phone }}</div>
+                            <div><i class="fa-regular fa-calendar me-1"></i>{{ app.created_at|date:"d M Y" }}</div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 pt-2 border-top">
+                            <button type="button" class="btn btn-sm btn-primary rounded-2 fw-bold w-100" data-bs-toggle="modal" data-bs-target="#appDetailModal{{ app.id }}">
+                                <i class="fa-solid fa-eye me-1"></i> View Full Application Details
+                            </button>
+                            <div class="d-flex gap-2">
+                                <form method="POST" action="{% url 'update_application_status_dashboard' app.id %}" class="flex-grow-1">
+                                    {% csrf_token %}
+                                    <select name="status" class="form-select form-select-sm rounded-2 fw-bold" onchange="this.form.submit()">
+                                        <option value="pending" {% if app.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="approved" {% if app.status == 'approved' %}selected{% endif %}>Approve</option>
+                                        <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Reject</option>
+                                    </select>
+                                </form>
+                                <a href="{% url 'delete_application_dashboard' app.id %}" class="btn btn-sm btn-outline-danger rounded-2" onclick="return confirm('Delete this application?');">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-center text-muted py-4">No student applications submitted yet.</div>
+            {% endfor %}
+        </div>
     </div>
 </div>
+
+<!-- ==================== ALL APPLICATION DETAILS MODALS ==================== -->
+{% for app in applications %}
+    <div class="modal fade" id="appDetailModal{{ app.id }}" tabindex="-1" aria-labelledby="appDetailModalLabel{{ app.id }}" aria-hidden="true" style="z-index: 1065;">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+
+                <!-- Modal Header -->
+                <div class="modal-header bg-light border-bottom px-3 py-2">
+                    <h6 class="modal-title fw-bold text-dark mb-0" id="appDetailModalLabel{{ app.id }}">
+                        <i class="fa-solid fa-file-invoice me-2 text-primary"></i>Application Preview - #APP-{{ app.id }}
+                    </h6>
+                    <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body p-2 p-md-3 bg-light">
+                    <div class="pdf-modal-container">
+                        <div class="pdf-modal-card bg-white rounded-3 shadow-sm border">
+
+                            <!-- Document Header -->
+                            <div class="text-center border-bottom pb-3 mb-3">
+                                <h4 class="fw-bold text-primary mb-1 pdf-header-title" style="font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.5px;">
+                                    KAN ZUN AHIN PRIVATE HIGH SCHOOL
+                                </h4>
+                                <p class="text-muted mb-1 fw-semibold" style="font-size: 11px;">Official Student Registration & Admission Application Form</p>
+                                <div class="d-flex justify-content-center align-items-center flex-wrap gap-1 mt-2">
+                                    <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill" style="font-size: 10px;">
+                                        ID: <strong>#APP-{{ app.id }}</strong>
+                                    </span>
+                                    <span class="badge bg-light text-secondary border px-2 py-1 rounded-pill" style="font-size: 10px;">
+                                        Date: <strong>{{ app.created_at|date:"d M Y" }}</strong>
+                                    </span>
+                                    <span class="badge {% if app.status == 'approved' %}bg-success-subtle text-success border-success{% elif app.status == 'rejected' %}bg-danger-subtle text-danger border-danger{% else %}bg-warning-subtle text-warning border-warning{% endif %} border px-2 py-1 rounded-pill" style="font-size: 10px;">
+                                        Status: <strong class="text-uppercase">{{ app.status }}</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Section 1: Student Information -->
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-bold text-dark border-start border-3 border-primary ps-2 m-0 align-self-center fs-6">
+                                    1. Student Information <br>
+                                    <small class="text-muted fw-normal" style="font-size: 10px;">(ကျောင်းသား/သူ အချက်အလက်)</small>
+                                </h6>
+
+                                <div class="d-flex gap-1">
+                                    <div class="border border-secondary-subtle rounded bg-light text-center d-flex flex-column justify-content-center align-items-center pdf-photo-box">
+                                        <small class="text-muted fw-bold">Photo<br>(1)</small>
+                                    </div>
+                                    <div class="border border-secondary-subtle rounded bg-light text-center d-flex flex-column justify-content-center align-items-center pdf-photo-box">
+                                        <small class="text-muted fw-bold">Photo<br>(2)</small>
+                                    </div>
+                                    <div class="border border-secondary-subtle rounded bg-light text-center d-flex flex-column justify-content-center align-items-center pdf-photo-box">
+                                        <small class="text-muted fw-bold">Photo<br>(3)</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Student Data Grid -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-12 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Student Full Name</small>
+                                        <span class="fw-bold text-dark">{{ app.student_name }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Date of Birth</small>
+                                        <span class="fw-semibold text-dark">{{ app.date_of_birth|date:"d M Y" }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Gender</small>
+                                        <span class="fw-semibold text-dark">{{ app.get_gender_display|default:app.gender }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Student NRC / Birth Cert</small>
+                                        <span class="fw-semibold text-dark">{{ app.student_nrc|default:"Not Provided" }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Grade Applying For</small>
+                                        <span class="badge bg-primary px-2 py-0.5 rounded fw-semibold" style="font-size: 11px;">{{ app.grade_applying_for }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Parents & Guardian Information -->
+                            <h6 class="fw-bold text-dark border-start border-3 border-primary ps-2 mb-2 fs-6">
+                                2. Parents & Guardian Details <small class="text-muted fw-normal" style="font-size: 10px;">(မိဘနှင့် အုပ်ထိန်းသူ အချက်အလက်)</small>
+                            </h6>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Father's Name</small>
+                                        <span class="fw-bold text-dark">{{ app.father_name }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Father's NRC</small>
+                                        <span class="fw-semibold text-dark">{{ app.father_nrc }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Mother's Name</small>
+                                        <span class="fw-bold text-dark">{{ app.mother_name }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Mother's NRC</small>
+                                        <span class="fw-semibold text-dark">{{ app.mother_nrc }}</span>
+                                    </div>
+                                </div>
+                                {% if app.guardian_name %}
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Guardian's Name</small>
+                                        <span class="fw-bold text-dark">{{ app.guardian_name }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Guardian's NRC</small>
+                                        <span class="fw-semibold text-dark">{{ app.guardian_nrc|default:"Not Provided" }}</span>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Section 3: Contact & Address Information -->
+                            <h6 class="fw-bold text-dark border-start border-3 border-primary ps-2 mb-2 fs-6">
+                                3. Contact & Address <small class="text-muted fw-normal" style="font-size: 10px;">(ဆက်သွယ်ရန်နှင့် နေရပ်လိပ်စာ)</small>
+                            </h6>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Phone Number</small>
+                                        <span class="fw-semibold text-dark">{{ app.phone }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-6">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Email Address</small>
+                                        <span class="fw-semibold text-dark text-break">{{ app.email|default:"Not Provided" }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="pdf-info-box">
+                                        <small class="text-muted d-block fw-bold text-uppercase" style="font-size: 9px;">Current Address</small>
+                                        <span class="fw-semibold text-dark">{{ app.address }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 4: Official Signatures Preview -->
+                            <div class="mt-4 pt-3 border-top">
+                                <div class="row text-center">
+                                    <div class="col-6 px-2">
+                                        <p class="mb-3 text-muted fw-semibold" style="font-size: 10px;">Parent / Guardian Signature</p>
+                                        <div class="border-bottom border-dark border-1 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
+                                        <small class="text-dark fw-bold" style="font-size: 9px;">( Signature & Date )</small>
+                                    </div>
+                                    <div class="col-6 px-2">
+                                        <p class="mb-3 text-muted fw-semibold" style="font-size: 10px;">Authorized Officer</p>
+                                        <div class="border-bottom border-dark border-1 w-75 mx-auto mb-1" style="border-style: dashed !important;"></div>
+                                        <small class="text-dark fw-bold" style="font-size: 9px;">( Signature & Stamp )</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="modal-footer bg-light border-0 px-3 py-2 d-flex justify-content-between">
+                    <small class="text-muted" style="font-size: 10px;">Record ID: #APP-{{ app.id }}</small>
+                    <button type="button" class="btn btn-secondary rounded-2 px-3 fw-bold btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endfor %}
 
 <!-- MODAL: EDIT HERO SECTION -->
 <div class="modal fade" id="editHeroModal" tabindex="-1" aria-hidden="true">
@@ -451,7 +502,6 @@
 <!-- MODAL: ADD REQUIREMENT -->
 <div class="modal fade" id="addReqModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <!-- Notice action="...#admissions-pane" -->
         <form method="POST" action="{% url 'add_requirement_dashboard' %}#admissions-pane" class="modal-content rounded-4 border-0">
             {% csrf_token %}
             <div class="modal-header border-0 px-4 pt-4">
@@ -475,6 +525,7 @@
         </form>
     </div>
 </div>
+
 <!-- MODAL: ADD FAQ -->
 <div class="modal fade" id="addFaqModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -517,6 +568,7 @@
         </form>
     </div>
 </div>
+
 <!-- MODAL: ADD IMPORTANT NOTICE -->
 <div class="modal fade" id="addNoticeModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -543,6 +595,5 @@
         </form>
     </div>
 </div>
-
 
 {% endblock %}

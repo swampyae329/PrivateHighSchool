@@ -564,40 +564,84 @@ def add_teacher_dashboard(request):
 
     return redirect('admin_dashboard_manage_faculty')
 
-# Action View: Add Teacher directly from Dashboard
+# Action View: Add Admin directly from Dashboard
 @login_required(login_url='login')
 def add_admin_dashboard(request):
     if request.method == 'POST':
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        bio = request.POST.get('bio')
-        image = request.FILES.get('image')
+        # 1. HTML Form ထဲမှ Data များကို ရယူခြင်း
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        raw_password = request.POST.get('password', '').strip()
 
-        # Username ဖန်တီးခြင်း
-        base_username = name.lower().replace(" ", "")
+        phone = request.POST.get('phone', '').strip()
+        date_of_birth = request.POST.get('date_of_birth') or None
+        nrc_number = request.POST.get('nrc_number', '').strip()
+        passport_number = request.POST.get('passport_number', '').strip()
+        image = request.FILES.get('image') or request.FILES.get('profile_picture')
+
+
+        # 2. Validation Checks
+        if not first_name or not email:
+            messages.error(request, "First Name နှင့် Email Address သည် မဖြစ်မနေ ဖြည့်သွင်းရပါမည်။")
+            return redirect('admin_dashboard_manage_faculty')
+
+        if CustomUser.objects.filter(email=email).exists():
+            messages.error(request, f"Email '{email}' ဖြင့် အကောင့်ဖွင့်ထားပြီး ဖြစ်ပါသည်။")
+            return redirect('admin_dashboard_manage_faculty')
+
+        # NRC ထပ်နေခြင်း ရှိ/မရှိ စစ်ဆေးခြင်း (NRC ဖြည့်ထားခဲ့လျှင်)
+        if nrc_number and CustomUser.objects.filter(nrc_number=nrc_number).exists():
+            messages.error(request, f"NRC နံပါတ် '{nrc_number}' ဖြင့် အကောင့်ရှိပြီး ဖြစ်ပါသည်။")
+            return redirect('admin_dashboard_manage_faculty')
+
+        # Passport ထပ်နေခြင်း ရှိ/မရှိ စစ်ဆေးခြင်း (Passport ဖြည့်ထားခဲ့လျှင်)
+        if passport_number and CustomUser.objects.filter(passport_number=passport_number).exists():
+            messages.error(request, f"Passport/ID နံပါတ် '{passport_number}' ဖြင့် အကောင့်ရှိပြီး ဖြစ်ပါသည်။")
+            return redirect('admin_dashboard_manage_faculty')
+
+
+
+        # 3. Username ဖန်တီးခြင်း
+        base_username = first_name.lower().replace(" ", "")
         username = base_username
-        User = get_user_model()
         counter = 1
-        while User.objects.filter(username=username).exists():
+        while CustomUser.objects.filter(username=username).exists():
             username = f"{base_username}{counter}"
             counter += 1
 
-        # 🎲 🌟 အသစ်ဆောက်ထားသော Random Password ကို လှမ်းခေါ်ခြင်း
-        generated_password = generate_random_password()
+        # 4. Password သတ်မှတ်ခြင်း (မဖြည့်ပါက HTML Placeholder အတိုင်း Default ပေးခြင်း)
+        final_password = raw_password if raw_password else "Admin@2026"
 
-        # အကောင့်ဆောက်ခြင်း
-        user_obj = User.objects.create_admin(username=username, email=email, password=generated_password)
-        Admin.objects.create(user=user_obj, name=name, bio=bio, image=image)
+        try:
+            with transaction.atomic():
+                # 5. CustomUser Model ကို အသုံးပြု၍ Super Admin Create လုပ်ခြင်း
+                admin_user = CustomUser.objects.create_superuser(
+                    email=email,
+                    password=final_password,
+                    username=username,
+                    first_name=first_name,
+                    last_name=last_name,
+                    role=CustomUser.Role.SUPER_ADMIN,
+                    phone=phone if phone else None,
+                    date_of_birth=date_of_birth,
+                    nrc_number=nrc_number if nrc_number else None,
+                    passport_number=passport_number if passport_number else None,
+                    profile_picture = image if image else None
 
-        # 📢 မျက်နှာပြင်ပေါ်တွင် ၎င်း Random Password အား Copy ကူးရန် တန်းပြပေးခြင်း
-        messages.success(
-            request,
-            f'Admin "{name}" added successfully! 🔑 Portal Account -> Username: {username} | Password: {generated_password}'
-        )
+
+                )
+            # 6. အောင်မြင်ကြောင်း Message ထုတ်ပြခြင်း
+            full_name = admin_user.get_full_name() or first_name
+            messages.success(
+                request,
+                f'Admin "{full_name}" ကို အောင်မြင်စွာ စာရင်းသွင်းလိုက်ပါပြီ! 🔑 Portal Credentials -> Email: {email} | Password: {final_password}'
+            )
+
+        except Exception as e:
+            messages.error(request, f"Admin ထည့်သွင်းရာတွင် အမှားအယွင်း ရှိနေပါသည်: {str(e)}")
 
     return redirect('admin_dashboard_manage_faculty')
-
-
 
 def generate_random_password(length=10):
     """Generates a secure random temp password if not provided."""

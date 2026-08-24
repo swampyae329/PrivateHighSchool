@@ -10,11 +10,13 @@
     {% else %}
         <link rel="icon" type="image/x-icon" href="{% static 'images/default-favicon.ico' %}">
     {% endif %}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link href="{% static 'css/teacher_base.css' %}" rel="stylesheet">
 
     <style>
+
+
         body {
             font-family: 'Poppins', sans-serif;
             background-color: #f4f6f9;
@@ -129,54 +131,56 @@
                 <a class="nav-link {% if request.resolver_match.url_name == 'submission_history' %}active{% endif %}" href="{% url 'submission_history' %}">
                     <i class="fa-solid fa-clock-rotate-left"></i> Submission History
                 </a>
+                    <div class="px-3">
+                    <a href="{% url 'home' %}" target="_blank" class="btn btn-outline-light w-100 rounded-3 text-start px-3">
+                    <i class="fa-solid fa-house me-2"></i> Main Website
+                    </a>
+                    </div>
             </nav>
         </div>
 
-        <div class="px-3">
-            <a href="{% url 'home' %}" target="_blank" class="btn btn-outline-light w-100 rounded-3 text-start px-3">
-                <i class="fa-solid fa-house me-2"></i> Main Website
-            </a>
-        </div>
+
     </aside>
 
     <main class="main-content">
         <!-- 🌟 TOP NAVBAR WITH MOBILE TOGGLE & DROPDOWN -->
-        <div class="top-navbar d-flex justify-content-between align-items-center border gap-2">
-
+        <div class="top-navbar d-flex justify-content-between align-items-center border gap-2 sticky-top bg-white z-3 shadow-sm">
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-light d-lg-none border rounded-3 px-2.5 py-1.5" id="sidebarToggle">
                     <i class="fa-solid fa-bars fs-5 text-dark"></i>
                 </button>
 
-                <span class="fw-semibold text-secondary small d-none d-sm-inline">
-                    <i class="fa-regular fa-calendar-check me-1"></i>Academic Session 2026-2027
-                </span>
+                <!-- 🖼️ LOGO IMAGE -->
+
             </div>
+            <a class="d-flex align-items-center text-decoration-none">
+                    <img src="{{ school_info.logo_url }}" alt="{{ school_info.name_en }} Logo" style="height: 40px; width: auto;" class="object-fit-contain">
+            </a>
 
           <!-- 👤 TOP RIGHT PROFILE DROPDOWN TRIGGER -->
-<div class="dropdown">
-    <div class="d-flex align-items-center gap-2 p-1 rounded-3 profile-hover cursor-pointer" id="topProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
-        <div class="text-end lh-1 d-none d-sm-block">
-            <span class="fw-bold d-block text-dark small">
-                {{ request.user.teacher_profile.name|default:request.user.get_full_name|default:request.user.username }}
-            </span>
-            <!-- 🌟 Badge နေရာတွင် မူလအတိုင်း စာသားအသေးလေးသာ ပြန်ထားခြင်း -->
-            <small class="text-muted" style="font-size: 11px;">
-                Faculty Member <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
-            </small>
-        </div>
-        <div class="rounded-circle overflow-hidden border shadow-sm" style="width: 40px; height: 40px; flex-shrink: 0;">
-            {% if request.user.profile_picture %}
-                <img src="{{ request.user.profile_picture.url }}" class="w-100 h-100 object-fit-cover">
-            {% elif request.user.teacher_profile.image %}
-                <img src="{{ request.user.teacher_profile.image.url }}" class="w-100 h-100 object-fit-cover">
-            {% else %}
-                <div class="bg-dark text-white w-100 h-100 d-flex align-items-center justify-content-center">
-                    <i class="fa-solid fa-user-tie"></i>
+            <div class="dropdown">
+                <div class="d-flex align-items-center gap-2 p-1 rounded-3 profile-hover cursor-pointer" id="topProfileDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+                    <div class="text-end lh-1 d-none d-sm-block">
+                        <span class="fw-bold d-block text-dark small">
+                            {{ request.user.teacher_profile.name|default:request.user.get_full_name|default:request.user.username }}
+                        </span>
+                        <!-- 🌟 Badge နေရာတွင် မူလအတိုင်း စာသားအသေးလေးသာ ပြန်ထားခြင်း -->
+                        <small class="text-muted" style="font-size: 11px;">
+                            Faculty Member <i class="fa-solid fa-chevron-down ms-1" style="font-size: 9px;"></i>
+                        </small>
+                    </div>
+                    <div class="rounded-circle overflow-hidden border shadow-sm" style="width: 40px; height: 40px; flex-shrink: 0;">
+                        {% if request.user.profile_picture %}
+                            <img src="{{ request.user.profile_picture.url }}" class="w-100 h-100 object-fit-cover">
+                        {% elif request.user.teacher_profile.image %}
+                            <img src="{{ request.user.teacher_profile.image.url }}" class="w-100 h-100 object-fit-cover">
+                        {% else %}
+                            <div class="bg-dark text-white w-100 h-100 d-flex align-items-center justify-content-center">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                        {% endif %}
+                    </div>
                 </div>
-            {% endif %}
-        </div>
-    </div>
             <!-- 📜 PROFILE POPUP CARD MENU -->
                 <div class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 p-3 mt-2" aria-labelledby="topProfileDropdown" style="width: 290px; z-index: 1060;">
                     <div class="text-center pb-3 border-bottom">
@@ -235,16 +239,16 @@
             </div>
         </div>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
 
-        {% block content %}{% endblock %}
+            {% block content %}{% endblock %}
     </main>
 
    <!-- ==================== ALL MODALS (ဖိုင်၏ အောက်ခြေတွင်သာ ထားပါ) ==================== -->
@@ -398,7 +402,7 @@
         });
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 
 
 
