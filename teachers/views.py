@@ -3,7 +3,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 from accounts.views import school_info
-from core.models import ClassAssignment, SchoolEvent,Teacher,PrivateHighSchool
+from admin_dashboard.forms import SchoolEventForm, NewsImageForm
+from core.models import ClassAssignment, SchoolEvent,Teacher,PrivateHighSchool,NewsImage
 from django.db.models import Q
 import random
 from django.core.mail import send_mail
@@ -250,6 +251,7 @@ def add_event_submission(request):
                 image=image,
                 status='pending'  # Admin ဘက်သို Pending အဖြစ် ရောက်သွားမည်
             )
+
         except ValueError:
             SchoolEvent.objects.create(
                 author=teacher,
@@ -277,7 +279,14 @@ def submission_history(request):
     # 2️⃣ Submissions (SchoolEvents) များကို Safe ဖြစ်အောင် ဆွဲထုတ်ခြင်း
     try:
         # author field က CustomUser/UserModel ဖြစ်နေပါက
-        submissions = SchoolEvent.objects.filter(author=user_obj).order_by('-created_at')
+        all_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved','pending'],author=user_obj).order_by('-created_at')
+
+        pending_events = SchoolEvent.objects.filter(status__iexact='pending',author=user_obj).order_by('-created_at')
+        reject_events = SchoolEvent.objects.filter(status__iexact='Rejected',author=user_obj).order_by('-created_at')
+
+        # Approve / Live ဖြစ်ပြီးသား Event များ
+        published_events = SchoolEvent.objects.filter(status__in=['approved', 'published', 'Approved'],author=user_obj).order_by(
+            '-event_date')
     except ValueError:
         # author field က Teacher Model ဖြစ်နေပါက
         submissions = SchoolEvent.objects.filter(author=teacher).order_by('-created_at') if teacher else []
@@ -285,11 +294,82 @@ def submission_history(request):
     context = {
         'school_info': school_info,
         'teacher': teacher,
-        'submissions': submissions,
-        'events': submissions,  # Template ထဲတွင် 'events' ဟု သုံးထားပါကပါ အဆင်ပြေစေရန်
+        'pending_events': pending_events,
+        'published_events': published_events,
+        'reject_events': reject_events,
+        'all_events': all_events,
     }
+
+
     return render(request, 'teacher_dashboard/submission_history.html', context)
 
+# --- NEWS IMAGE GALLERY ACTIONS ---
+def teacher_add_news_images(request, event_id):
+    event = get_object_or_404(SchoolEvent, pk=event_id)
+
+    if request.method == 'POST':
+        form = NewsImageForm(request.POST, request.FILES, instance=event )
+        if form.is_valid():
+            event.status = 'pending'
+            news_image = form.save(commit=False)
+            news_image.news = event
+            news_image.save()
+            messages.success(request, 'Photo added to event gallery and change status pending!')
+        else:
+            messages.error(request, 'Failed to upload photo.')
+    return redirect('submission_history')
+
+def teacher_delete_news_image_dashboard(request,event_id, pk):
+    photo = get_object_or_404(NewsImage, pk=pk)
+    event = get_object_or_404(SchoolEvent, pk=event_id)
+
+    photo.delete()
+    event.status = 'pending'
+    event.save()
+    messages.success(request, 'Gallery photo deleted and change status pending!')
+    return redirect('submission_history')
+
+def teacher_edit_news_image_dashboard(request,event_id, pk):
+    event = get_object_or_404(SchoolEvent, pk=event_id)
+
+    photo = get_object_or_404(NewsImage, pk=pk)
+
+    if request.method == 'POST':
+        # Fallback to keep existing image if no new file uploaded
+        if 'news_image' in request.FILES:
+            photo.news_image = request.FILES['news_image']
+            photo.caption = request.POST.get('caption', photo.caption)
+            photo.save()
+            event.status = 'pending'
+            event.save()
+            messages.success(request, 'Gallery photo updated successfully and change status pending!')
+    return redirect('submission_history')
+
+def teacher_edit_event_dashboard(request, event_id):
+    event = get_object_or_404(SchoolEvent, pk=event_id)
+    if request.method == 'POST':
+        form = SchoolEventForm(request.POST, request.FILES, instance=event)
+        if form.is_valid():
+            event.status = 'pending'
+            form.save()
+            messages.success(request, 'News details updated successfully and change status pending!')
+        else:
+            messages.error(request, 'Failed to update event. Please check the inputs.')
+    return redirect('submission_history')
+
+
+# 🗑️ Delete Event Permanently
+def teacher_delete_event_dashboard(request, event_id):
+    event = get_object_or_404(SchoolEvent, id=event_id)
+    title = event.title
+
+    # Storage ထဲက Banner ပုံပါ တစ်ပါတည်း ဖျက်ချခြင်း
+    if event.image:
+        event.image.delete(save=False)
+
+    event.delete()
+    messages.error(request, f'Event "{title}" has been permanently deleted.')
+    return redirect('submission_history')
 
 
 

@@ -131,11 +131,12 @@
                 <a class="nav-link {% if request.resolver_match.url_name == 'submission_history' %}active{% endif %}" href="{% url 'submission_history' %}">
                     <i class="fa-solid fa-clock-rotate-left"></i> Submission History
                 </a>
-                    <div class="px-3">
+                <br>
+                <div class="px-3">
                     <a href="{% url 'home' %}" target="_blank" class="btn btn-outline-light w-100 rounded-3 text-start px-3">
                     <i class="fa-solid fa-house me-2"></i> Main Website
                     </a>
-                    </div>
+                </div>
             </nav>
         </div>
 

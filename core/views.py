@@ -85,20 +85,6 @@ def contact_view(request):
                                    'Invalid file type. Only PDF and Word documents (.pdf, .doc, .docx) are allowed.')
                     return render(request, 'contact/contact_us.html', {'form': form, 'school_info': school_info})
             # -------------------------------------
-
-            # --- RATE LIMIT CHECK (Max 5 per day) ---
-            one_day_ago = timezone.now() - timedelta(days=1)
-            recent_messages_count = ContactMessage.objects.filter(
-                email=email,
-                submitted_at__gte=one_day_ago
-            ).count()
-
-            if recent_messages_count >= 3:
-                messages.error(request,
-                               'You have reached the maximum limit of 3 contact messages per day. Please try again tomorrow.')
-                return render(request, 'contact/contact_us.html', {'form': form, 'school_info': school_info})
-            # ----------------------------------------
-
             # 1. Handle file temporary storage if uploaded
             file_path = None
             if 'attachment' in request.FILES:
