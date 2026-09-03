@@ -67,6 +67,16 @@ class CustomUserManager(BaseUserManager):
 
         return self.create_user(email, password, **extra_fields)
 
+    def create_default_super_admin(self, email, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        extra_fields.setdefault('is_active', True)
+        extra_fields.setdefault('is_email_verified', True)
+        extra_fields.setdefault('role', 'DEFAULT_SUPER_ADMIN')
+
+        return self.create_user(email, password, **extra_fields)
+
+
 class CustomUser(AbstractUser):
     class TeachingLevel(models.TextChoices):
         PRIMARY = 'primary', _('မူလတန်းပြ (Primary Teacher)')
@@ -78,7 +88,7 @@ class CustomUser(AbstractUser):
     class Role(models.TextChoices):
         SUPER_ADMIN = 'SUPER_ADMIN', _('Super Admin / System Administrator')
         TEACHER = 'TEACHER', _('Teacher / Educator')
-
+        DEFAULT_SUPER_ADMIN = 'DEFAULT_SUPER_ADMIN', _('Default Super Admin')
     # --- Authentication & Core Fields ---
     teaching_level = models.CharField(
         _('Teaching Level / Role'),
@@ -225,7 +235,7 @@ class CustomUser(AbstractUser):
     # --- Helper Properties ---
     @property
     def is_admin_level(self):
-        return self.role == self.Role.SUPER_ADMIN or self.is_superuser
+        return self.role in [self.Role.DEFAULT_SUPER_ADMIN, self.Role.SUPER_ADMIN] or self.is_superuser
 
     @property
     def is_teacher(self):

@@ -19,7 +19,7 @@ def login_view(request):
     if request.user.is_authenticated:
         if request.user.role == 'TEACHER':
             return redirect('teacher_dashboard')
-        if request.user.role == 'SUPER_ADMIN':
+        if request.user.role == 'SUPER_ADMIN' or request.user.role == 'DEFAULT_SUPER_ADMIN':
             return redirect('admin_dashboard')
 
     if request.method == 'POST':

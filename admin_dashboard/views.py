@@ -179,7 +179,12 @@ def admin_dashboard_manage_faculty(request,section='school'):
     admins = Admin.objects.filter(
         role=Admin.Role.SUPER_ADMIN,
     )
-
+    default_admin = Admin.objects.filter(
+        role=Admin.Role.DEFAULT_SUPER_ADMIN,
+    )
+    all_admin = Admin.objects.filter(
+        role__in=[Admin.Role.SUPER_ADMIN, Admin.Role.DEFAULT_SUPER_ADMIN]
+    )
 
 
     subjects = Subject.objects.all()
@@ -210,6 +215,8 @@ def admin_dashboard_manage_faculty(request,section='school'):
         'faqs': FAQ.objects.all(),
         'applications': AdmissionApplication.objects.all().order_by('-created_at'),
         'admins': admins,
+        'default_admin': default_admin,
+        'all_admin': all_admin,
         # ... မိမိ၏ တခြား context များ (teachers, classrooms, etc.) ...
     }
 
