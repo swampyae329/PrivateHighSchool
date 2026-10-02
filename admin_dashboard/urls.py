@@ -57,7 +57,7 @@ urlpatterns = [
     # FAQs
     path('admissions/faq/add/', views.add_faq_dashboard, name='add_faq_dashboard'),
     path('admissions/faq/delete/<int:faq_id>/', views.delete_faq_dashboard, name='delete_faq_dashboard'),
-
+    path('delete/all_applications/', views.delete_all_application_dashboard, name='delete_all_application_dashboard'),
     # Application Status
     path('admissions/application/status/<int:app_id>/', views.update_application_status_dashboard, name='update_application_status_dashboard'),
     path('application/delete/<int:app_id>/', views.delete_application_dashboard, name='delete_application_dashboard'),
@@ -74,4 +74,5 @@ urlpatterns = [
     path('contacts/', views.admin_contact_list, name='admin_contact_list'),
     path('contacts/<int:pk>/', views.admin_contact_detail, name='admin_contact_detail'),
     path('contacts/<int:pk>/delete/', views.admin_contact_delete, name='admin_contact_delete'),
+    path('delete_all_contacts/', views.delete_all_contact_dashboard, name='delete_all_contact_dashboard'),
 ]

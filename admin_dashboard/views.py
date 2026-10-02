@@ -513,6 +513,12 @@ def update_application_status_dashboard(request, app_id):
 
     return redirect('admin_dashboard_admissions')
 
+login_required(login_url='login')(update_application_status_dashboard)
+def delete_all_application_dashboard(request):
+    if request.method == 'POST':
+        AdmissionApplication.objects.all().delete()
+    return redirect('admin_dashboard_admissions')
+
 def generate_random_password():
     # စာလုံးအသေး ၄ လုံးကို Random ရွေးချယ်ခြင်း
     random_letters = ''.join(secrets.choice(string.ascii_lowercase) for _ in range(4))
@@ -1544,6 +1550,13 @@ def admin_contact_delete(request, pk):
         return redirect('admin_contact_list')
 
     return render(request, 'admin_dashboard/contact_confirm_delete.html', {'message': message, 'school_info': school_info})
+
+@login_required
+def delete_all_contact_dashboard(request,):
+    if request.method == 'POST':
+        ContactMessage.objects.all().delete()
+
+    return redirect('admin_contact_list')
 
 @login_required
 def delete_course_assignment(request, pk):
