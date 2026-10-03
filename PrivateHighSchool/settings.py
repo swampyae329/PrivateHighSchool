@@ -39,6 +39,10 @@ ALLOWED_HOSTS = ["admin.local","127.0.0.1","teacher.local","172.20.10.4","192.16
 # Format: 'app_name.ModelName'
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://kza.swampyaeaung.site",
+]
+
 # -----------------------------------------------------------------------------
 # Application Definition
 # -----------------------------------------------------------------------------
