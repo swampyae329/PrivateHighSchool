@@ -1,26 +1,79 @@
-# PrivateHighSchool Project Description
+# PrivateHighSchool
 
-## Project Overview
-PrivateHighSchool is a website designed to present a private high school to prospective students, parents, and the wider community. The site introduces the school, highlights its values, and provides essential information about academics, admissions, and school life.
+## Project Description
+PrivateHighSchool is a Django-based school management and website project for a private high school. The system combines a public-facing school website with administrative tools for managing school information, admissions, teacher accounts, events, gallery content, and student-related processes.
+
+The project is designed to provide a modern and professional online presence while supporting the internal management needs of the school.
 
 ## Objective
-The main objective of this project is to create a professional and welcoming online presence for the school. The website should:
+The main objective of this project is to create a complete school portal that allows:
 
-- Inform visitors about the school’s mission and vision
-- Showcase academic programs and school activities
-- Provide admissions and enrollment information
-- Make it easy for parents and students to contact the school
-- Present the institution in a clear, modern, and engaging way
+- Visitors to learn about the school and its programs
+- Parents and students to view school information and admissions details
+- Administrators to manage teachers, staff, admissions, gallery, and school content
+- Teachers to manage their profile, class assignments, and event submissions
+- The school to publish updates, notices, and academic announcements
 
 ## User Requirements
-The website should meet the following user needs:
+The application should meet the following requirements:
 
-- A clean, attractive, and easy-to-navigate layout
-- Information that is readable on desktop and mobile devices
-- Clear sections for school introduction, programs, and admissions
-- Contact details and location information for visitors
-- A professional look that reflects the quality of the school
-- A user-friendly experience for parents, students, and staff
+- A clean and modern user interface for website visitors
+- Mobile-friendly and desktop-friendly design
+- Easy navigation for school information and admissions
+- Clear public pages for About, Home, Gallery, and Admissions
+- Secure login and role-based user access
+- Admin dashboard for managing school settings and content
+- Teacher dashboard for managing profile, classes, and announcements
+- School event and gallery management
+- Student admission workflow with application processing
+- Contact form and communication support
+
+## Admin Functions
+The admin module provides complete management of the school system. It includes:
+
+- Managing school settings and profile information
+- Managing admissions information, notices, requirements, and FAQs
+- Reviewing and approving or rejecting teacher-submitted events
+- Managing teachers and admins
+- Creating and updating teacher profiles and passwords
+- Assigning courses and classes to teachers
+- Managing classrooms and subjects
+- Managing gallery albums and images
+- Handling contact messages from website visitors
+- Monitoring school news and public announcements
+
+## Teacher Functions
+The teacher module allows teachers to manage their specific responsibilities. It includes:
+
+- Teacher dashboard overview
+- Updating teacher profile information
+- Viewing assigned classes
+- Submitting school news or event content for review
+- Tracking submitted events and their approval status
+- Managing event gallery photos
+- Editing or deleting submitted events
+- Changing password and resetting password through OTP workflow
+
+## Project Structure
+The project is organized into Django apps, including:
+
+- `accounts` - user authentication and account management
+- `admin_dashboard` - admin management features
+- `teachers` - teacher dashboard and functions
+- `core` - main school data and public site content
+- `admissions` - admission form and requirements
+- `gallery` - image and album management
+- `templates` - HTML templates for each module
+- `static` - CSS, JS, and image assets
+
+## Technology Stack
+- Python
+- Django
+- SQLite database
+- HTML
+- CSS
+- JavaScript
+- Bootstrap
 
 ## Summary
-This project aims to build a simple but effective school website that communicates the school’s identity, values, and offerings while making important information easily accessible to users.
+PrivateHighSchool is a full-school website and management system designed to support both external communication and internal school administration. It combines a professional public website with a structured dashboard for administrative and teacher operations.
