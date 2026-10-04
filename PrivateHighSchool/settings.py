@@ -10,12 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
-"""
-Django settings for the project.
-Generated for custom auth, OTP verification, and profile management.
-"""
-
-import os
+import os,ssl
 from pathlib import Path
 
 # -----------------------------------------------------------------------------
@@ -32,11 +27,20 @@ SECRET_KEY = 'django-insecure-q8+!4b!$1*hwzrz03y-4z5_6$zbgptu*t&8jkzuccv%&mgnkqn
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["admin.local","127.0.0.1","teacher.local","172.20.10.4","192.168.97.125","172.20.10.4",  '0.0.0.0', 'kza.swampyaeaung.site']
+ALLOWED_HOSTS = [
+    "admin.local",
+    "127.0.0.1",
+    "localhost",
+    "teacher.local",
+    "172.20.10.4",
+    "192.168.97.125",
+    "0.0.0.0",
+    "kza.swampyaeaung.site",
+]
+
 # -----------------------------------------------------------------------------
 # Custom User Model
 # -----------------------------------------------------------------------------
-# Format: 'app_name.ModelName'
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
 CSRF_TRUSTED_ORIGINS = [
@@ -55,14 +59,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-
-    # Your Custom App
+    # Custom Apps
     'core',
     'accounts',
     'admissions',
     'teachers',
     'gallery',
-    'admin_dashboard',      # <--- Replace with your app's actual name
+    'admin_dashboard',
+    'anymail'
 ]
 
 MIDDLEWARE = [
@@ -77,11 +81,10 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'PrivateHighSchool.urls'
 
-
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, 'templates')], # Root templates folder support
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -89,14 +92,13 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'django.template.context_processors.media', # Provides {{ MEDIA_URL }} in templates
+                'django.template.context_processors.media',
             ],
         },
     },
 ]
 
 WSGI_APPLICATION = 'PrivateHighSchool.wsgi.application'
-
 
 # -----------------------------------------------------------------------------
 # Database (Default: SQLite3)
@@ -137,32 +139,23 @@ TIME_ZONE = 'Asia/Yangon'
 USE_I18N = True
 
 USE_TZ = True
+
 # -----------------------------------------------------------------------------
-# Static Files (CSS, JavaScript, Images)
+# Static & Media Files
 # -----------------------------------------------------------------------------
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
-# -----------------------------------------------------------------------------
-# Media Files (Profile Picture Uploads)
-# -----------------------------------------------------------------------------
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# -----------------------------------------------------------------------------
-# Email Configuration (for Sending OTPs)
-# -----------------------------------------------------------------------------
+EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
 
-# Option 2: Production SMTP (Un-comment and fill in when deploying)
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'kkixx1934@gmail.com'
-EMAIL_HOST_PASSWORD = 'pprhzirkptvjfkpu'  # Generated from App Passwords in Google
-DEFAULT_FROM_EMAIL = 'Private High School <your-email@gmail.com>'
+ANYMAIL = { "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"), }
 
+DEFAULT_FROM_EMAIL = os.environ.get( "DEFAULT_FROM_EMAIL", "Private High School noreply@swampyaeaung.site" )
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # -----------------------------------------------------------------------------
 # Authentication Redirects
 # -----------------------------------------------------------------------------
@@ -174,5 +167,3 @@ LOGOUT_REDIRECT_URL = 'login'
 # Default Primary Key Field Type
 # -----------------------------------------------------------------------------
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-
