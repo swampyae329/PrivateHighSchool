@@ -154,7 +154,7 @@ EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
 
 ANYMAIL = { "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"), }
 
-DEFAULT_FROM_EMAIL = os.environ.get( "DEFAULT_FROM_EMAIL", "Private High School <noreply@swampyaeaung.site>" )
+DEFAULT_FROM_EMAIL = os.environ.get( "DEFAULT_FROM_EMAIL", "Private High School <online@swampyaeaung.site>" )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # -----------------------------------------------------------------------------
 # Authentication Redirects
