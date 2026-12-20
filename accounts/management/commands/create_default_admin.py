@@ -9,7 +9,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         admin_email = os.environ.get('DEFAULT_ADMIN_EMAIL', 'rootadmin@example.com')
-        admin_password = os.environ.get('DEFAULT_ADMIN_PASSWORD', 'SecureRootPassword123!')
+        admin_password = os.environ["DEFAULT_ADMIN_PASSWORD"]
 
         # Check if a default super admin already exists
         if User.objects.filter(role=User.Role.DEFAULT_SUPER_ADMIN).exists():

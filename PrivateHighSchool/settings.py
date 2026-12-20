@@ -12,17 +12,19 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 import os,ssl
 from pathlib import Path
+from dotenv import load_dotenv
 
 # -----------------------------------------------------------------------------
 # Base Directories
 # -----------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 # -----------------------------------------------------------------------------
 # Security Settings
 # -----------------------------------------------------------------------------
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-q8+!4b!$1*hwzrz03y-4z5_6$zbgptu*t&8jkzuccv%&mgnkqn'
+SECRET_KEY = os.environ["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -152,9 +154,9 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
 
-ANYMAIL = { "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"), }
+ANYMAIL = {"RESEND_API_KEY": os.environ.get("RESEND_API_KEY", "")}
 
-DEFAULT_FROM_EMAIL = os.environ.get( "DEFAULT_FROM_EMAIL", "Private High School <online@swampyaeaung.site>" )
+DEFAULT_FROM_EMAIL = os.environ.get( "DEFAULT_FROM_EMAIL", "Private High School <travel@swampyaeaung.site>" )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 # -----------------------------------------------------------------------------
 # Authentication Redirects
